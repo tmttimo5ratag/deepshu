@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">DSH Mobile</string>
+    <string name="app_name" translatable="false">DeepSHU</string>
     <string name="common_cancel">Cancel</string>
     <string name="common_ok">OK</string>
     <string name="common_save">Save</string>
@@ -228,7 +228,7 @@
     <string name="scan_from_photo">Choose a photo</string>
     <string name="scan_type_instead">Type the code instead</string>
     <string name="scan_camera_title">Camera is off</string>
-    <string name="scan_camera_body">To read the relay\'s pairing code, DSH Mobile needs the camera. You can type the eight-digit code instead. It\'s the same code.</string>
+    <string name="scan_camera_body">To read the relay\'s pairing code, DeepSHU needs the camera. You can type the eight-digit code instead. It\'s the same code.</string>
     <string name="scan_camera_allow">Allow camera</string>
     <string name="scan_camera_settings">Open settings</string>
     <string name="scan_camera_denied">Camera access is blocked. Allow it in Settings, or type the code instead.</string>
@@ -424,6 +424,11 @@
     <string name="quota_rate_limited">Rate limited, try again shortly</string>
     <string name="quota_limit_short">Limit reached</string>
     <string name="quota_rate_short">Rate limited</string>
+    <string name="quota_compact_day">d</string>
+    <string name="quota_compact_hour">h</string>
+    <string name="quota_compact_minute">m</string>
+    <string name="quota_compact_session">5h</string>
+    <string name="quota_compact_week">week</string>
     <string name="permission_preset_workspace_write">Workspace Write</string>
     <string name="shortcuts_group_message">Message box</string>
     <string name="shortcuts_group_sessions">Sessions</string>
@@ -448,7 +453,7 @@
     <string name="chatlist_unpin">Unpin chat list</string>
     <string name="support_tip_row">Leave a tip</string>
     <string name="support_tip_title">Leave a tip</string>
-    <string name="support_tip_note">Tips are optional and don’t unlock anything. They just help keep DSH Mobile going.</string>
+    <string name="support_tip_note">Tips are optional and don’t unlock anything. They just help keep DeepSHU going.</string>
     <string name="support_tip_thanks">Thank you! That really helps.</string>
     <string name="support_tip_pending">Thanks! Your tip will go through once the payment clears.</string>
     <string name="support_tip_unavailable">Tips aren’t available right now.</string>

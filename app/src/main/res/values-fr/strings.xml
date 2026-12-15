@@ -221,7 +221,7 @@
     <string name="scan_from_photo">Choisir une photo</string>
     <string name="scan_type_instead">Saisir le code à la place</string>
     <string name="scan_camera_title">La caméra est désactivée</string>
-    <string name="scan_camera_body">Pour lire le code d\'appairage du relais, DSH Mobile a besoin de la caméra. Vous pouvez aussi saisir le code à huit chiffres : c\'est le même.</string>
+    <string name="scan_camera_body">Pour lire le code d\'appairage du relais, DeepSHU a besoin de la caméra. Vous pouvez aussi saisir le code à huit chiffres : c\'est le même.</string>
     <string name="scan_camera_allow">Autoriser la caméra</string>
     <string name="scan_camera_settings">Ouvrir les paramètres</string>
     <string name="scan_camera_denied">L\'accès à la caméra est bloqué. Autorisez-le dans les paramètres, ou saisissez le code à la place.</string>
@@ -440,7 +440,7 @@
     <string name="chatlist_unpin">Détacher la liste des discussions</string>
     <string name="support_tip_row">Laisser un pourboire</string>
     <string name="support_tip_title">Laisser un pourboire</string>
-    <string name="support_tip_note">Les pourboires sont facultatifs et ne débloquent rien. Ils aident simplement DSH Mobile à continuer.</string>
+    <string name="support_tip_note">Les pourboires sont facultatifs et ne débloquent rien. Ils aident simplement DeepSHU à continuer.</string>
     <string name="support_tip_thanks">Merci ! Ça aide vraiment.</string>
     <string name="support_tip_pending">Merci ! Votre pourboire sera envoyé dès que le paiement sera validé.</string>
     <string name="support_tip_unavailable">Les pourboires ne sont pas disponibles pour le moment.</string>

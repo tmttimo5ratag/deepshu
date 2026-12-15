@@ -28,12 +28,12 @@
     <string name="update_install_anyway">پھر بھی انسٹال کریں</string>
     <string name="update_ready">ڈاؤن لوڈ اور جانچ ہو گئی۔ انسٹال کے لیے تیار۔</string>
     <string name="update_install">انسٹال کریں</string>
-    <string name="update_permission">DSH Mobile اپ ڈیٹس انسٹال کر سکے، اس کے لیے Android کو آپ کی اجازت درکار ہے۔ اجازت دیں پر ٹیپ کریں، کھلنے والے صفحے پر سوئچ آن کریں، پھر واپس آئیں۔ یہ صرف ایک بار کرنا ہوگا۔</string>
+    <string name="update_permission">DeepSHU اپ ڈیٹس انسٹال کر سکے، اس کے لیے Android کو آپ کی اجازت درکار ہے۔ اجازت دیں پر ٹیپ کریں، کھلنے والے صفحے پر سوئچ آن کریں، پھر واپس آئیں۔ یہ صرف ایک بار کرنا ہوگا۔</string>
     <string name="update_permission_allow">اجازت دیں</string>
     <string name="update_permission_still_off">اس ایپ سے اپ ڈیٹس انسٹال کرنا ابھی بھی بند ہے۔</string>
     <string name="update_installing">انسٹال ہو رہا ہے۔ Android آپ سے تصدیق مانگ سکتا ہے۔</string>
     <string name="update_installing_stalled">ابھی بھی Android کا انتظار ہے۔ اگر آپ نے اس کا پیغام بند کر دیا تھا تو دوبارہ کوشش کریں۔</string>
-    <string name="update_installed">انسٹال ہو گیا۔ DSH Mobile نئے ورژن پر کھلے گا۔</string>
+    <string name="update_installed">انسٹال ہو گیا۔ DeepSHU نئے ورژن پر کھلے گا۔</string>
     <string name="update_failed_aborted">اپ ڈیٹ منسوخ ہو گئی۔ کچھ نہیں بدلا۔</string>
     <string name="update_failed_verification">آپ کے فون کی سیکیورٹی جانچ نے انسٹال کی منظوری نہیں دی، یا جواب دینے میں بہت دیر لگائی۔ دوبارہ کوشش کریں۔</string>
     <string name="update_failed_blocked">اس ڈیوائس نے انسٹال روک دیا۔ شاید ورک پروفائل یا کوئی سیکیورٹی سیٹنگ اس کی اجازت نہیں دیتی۔</string>
@@ -48,7 +48,7 @@
     <string name="update_rejected_size">ڈاؤن لوڈ کا سائز ریلیز میں درج سائز جیسا نہیں تھا، اس لیے اسے حذف کر دیا گیا۔</string>
     <string name="update_rejected_host">ڈاؤن لوڈ کو %1$s پر بھیجا گیا، جو GitHub نہیں ہے، اس لیے ایپ نے اسے روک کر حذف کر دیا۔</string>
     <string name="update_rejected_package">یہ فائل کوئی دوسری ایپ ہے (%1$s)، اس لیے اسے انسٹال نہیں کیا جائے گا۔</string>
-    <string name="update_rejected_debug">آپ DSH Mobile کا ٹیسٹ بلڈ چلا رہے ہیں۔ ریلیز اس کی جگہ نہیں لے سکتی، کیونکہ Android کسی ایپ کو صرف اسی کلید سے سائن شدہ بلڈ سے اپ ڈیٹ ہونے دیتا ہے۔ اس کے بجائے ریلیز صفحے سے ریلیز انسٹال کریں۔</string>
+    <string name="update_rejected_debug">آپ DeepSHU کا ٹیسٹ بلڈ چلا رہے ہیں۔ ریلیز اس کی جگہ نہیں لے سکتی، کیونکہ Android کسی ایپ کو صرف اسی کلید سے سائن شدہ بلڈ سے اپ ڈیٹ ہونے دیتا ہے۔ اس کے بجائے ریلیز صفحے سے ریلیز انسٹال کریں۔</string>
     <string name="update_rejected_not_newer">یہ فائل ورژن %1$s ہے، جو آپ کے موجودہ ورژن سے نیا نہیں ہے۔</string>
     <string name="update_rejected_signature">یہ فائل آپ کی ایپ سے مختلف کلید سے سائن کی گئی ہے، اس لیے Android اسے رد کر دے گا۔ اسے انسٹال نہیں کیا گیا۔</string>
     <string name="update_rejected_unreadable">Android اس فائل کو ایپ کے طور پر نہیں پڑھ سکا۔ ہو سکتا ہے یہ خراب ہو۔</string>
@@ -58,11 +58,11 @@
     <string name="update_updated_body">اب آپ نئے ورژن پر ہیں۔</string>
     <string name="update_view_changes">دیکھیں کیا بدلا</string>
     <string name="update_done">ہو گیا</string>
-    <string name="update_settings_available">DSH Mobile %1$s دستیاب ہے۔</string>
+    <string name="update_settings_available">DeepSHU %1$s دستیاب ہے۔</string>
     <string name="update_no_apk">اس ریلیز میں ڈاؤن لوڈ کے لیے کوئی APK نہیں ہے۔ اس کے بجائے ریلیز صفحہ کھولیں۔</string>
     <string name="settings_update_notify">ایپ کے نئے ورژن کی اطلاع دیں</string>
     <string name="settings_update_notify_hint">دن میں ایک بار پس منظر میں چیک کرتا ہے اور نیا ورژن آنے پر اطلاع دکھاتا ہے۔</string>
     <string name="notif_channel_updates">ایپ اپ ڈیٹس</string>
-    <string name="notif_update_title">DSH Mobile %1$s آ گیا ہے</string>
+    <string name="notif_update_title">DeepSHU %1$s آ گیا ہے</string>
     <string name="notif_update_text">ایپ چھوڑے بغیر اپ ڈیٹ کرنے کے لیے ٹیپ کریں۔</string>
 </resources>

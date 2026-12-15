@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Account: DeepSeek sign-in, in Harness settings. -->
+    <string name="acct_title">Akun</string>
+    <string name="acct_summary">Masuk ke DeepSeek dan lihat saldo Anda.</string>
+    <string name="acct_unavailable">Harness ini tidak bisa masuk ke DeepSeek. Mungkin versinya lebih lama, atau plugin akunnya dimatikan.</string>
+
+    <!-- Signed out. -->
+    <string name="acct_signed_out_title">Belum masuk</string>
+    <string name="acct_signed_out_body">Masuk dengan akun DeepSeek untuk memakainya di harness ini. Proyek dan berkas tetap di tempatnya.</string>
+    <string name="acct_sign_in">Masuk</string>
+    <string name="acct_sign_in_again">Masuk lagi</string>
+    <string name="acct_session_ended">Sesi DeepSeek kamu berakhir. Masuk lagi untuk melanjutkan.</string>
+
+    <!-- How the last sign-in ended, and why. -->
+    <string name="acct_outcome_failed">Proses masuk terakhir tidak selesai.</string>
+    <string name="acct_outcome_expired">Proses masuk terakhir kehabisan waktu. Mulai lagi saat kamu siap.</string>
+    <string name="acct_outcome_cancelled">Proses masuk terakhir dibatalkan.</string>
+    <string name="acct_reason_platform">Harness tidak bisa menghubungi DeepSeek. Periksa koneksi internetnya dan coba lagi.</string>
+    <string name="acct_reason_storage">Harness tidak bisa menyimpan sesi masuk. Pastikan ada ruang kosong dan ia bisa menulis ke foldernya.</string>
+    <string name="acct_reason_generic">Jawaban DeepSeek tidak bisa dipakai harness. Coba lagi.</string>
+
+    <!-- A harness on another device: the browser cannot be sent back to it from this phone. -->
+    <string name="acct_remote_title">Masuk di komputer harness</string>
+    <string name="acct_remote_body">Proses masuk diakhiri dengan mengirim browser kembali ke harness lewat alamat yang hanya berlaku di perangkat yang sama. Dari ponsel ini perangkat itu adalah ponselnya, bukan harness. Selesaikan proses masuk di komputer yang menjalankan harness: buka di sana, masuk ke Pengaturan, lalu Akun, dan masuk. Halaman ini diperbarui setelah selesai.</string>
+    <string name="acct_check_again">Periksa lagi</string>
+
+    <!-- A sign-in in progress. -->
+    <string name="acct_progress_title">Sedang masuk</string>
+    <string name="acct_progress_starting">Memulai proses masuk…</string>
+    <string name="acct_progress_browser">Selesaikan proses masuk di browser kamu, lalu kembali ke aplikasi ini.</string>
+    <string name="acct_progress_remote">Menunggu proses masuk selesai di komputer harness.</string>
+    <string name="acct_progress_finishing">Menyelesaikan proses masuk…</string>
+    <string name="acct_open_browser">Buka browser</string>
+    <string name="acct_copy_link">Salin tautan masuk</string>
+    <string name="acct_link_copied">Tautan disalin</string>
+    <string name="acct_browser_missing">Tidak ada browser yang terbuka. Salin tautannya dan buka sendiri di browser.</string>
+    <string name="acct_link_refused">Tautan masuk tidak bisa dipakai. Coba lagi untuk mendapatkan yang baru.</string>
+    <string name="acct_cancel_sign_in">Batalkan proses masuk</string>
+    <string name="acct_try_again">Coba lagi</string>
+
+    <!-- Signed in: profile, balance, bonus notices, sign out. -->
+    <string name="acct_signed_in">Sudah masuk</string>
+    <string name="acct_name_fallback">Akun DeepSeek</string>
+    <string name="acct_profile_unavailable">Detail akun sedang tidak tersedia.</string>
+    <string name="acct_balance_none">Tidak ada saldo untuk ditampilkan.</string>
+    <string name="acct_bonus_title">Bonus sudah masuk</string>
+    <string name="acct_bonus_dismiss">Mengerti</string>
+    <string name="acct_sign_out">Keluar</string>
+    <string name="acct_sign_out_title">Keluar dari DeepSeek?</string>
+    <string name="acct_sign_out_idle">Keluar tidak menghapus data apa pun. Kamu bisa masuk lagi.</string>
+    <string name="acct_sign_out_running">Ada tugas yang berjalan dengan akun ini. Keluar akan menghentikannya.</string>
+    <string name="acct_sign_out_unknown">Tidak bisa memeriksa tugas yang berjalan. Keluar mungkin menghentikan tugas yang memakai akun ini.</string>
+
+    <!-- A call that did not go through. -->
+    <string name="acct_fail_rejected">Harness tidak bisa melakukan itu. Coba lagi.</string>
+    <string name="acct_fail_unreachable">Tidak bisa menghubungi harness. Tidak ada yang berubah.</string>
+</resources>

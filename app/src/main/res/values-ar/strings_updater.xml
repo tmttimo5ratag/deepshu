@@ -28,12 +28,12 @@
     <string name="update_install_anyway">التثبيت على أي حال</string>
     <string name="update_ready">تم التنزيل والفحص. جاهز للتثبيت.</string>
     <string name="update_install">تثبيت</string>
-    <string name="update_permission">يحتاج Android إلى موافقتك قبل أن يتمكن DSH Mobile من تثبيت التحديثات. اضغط على السماح، وفعّل المفتاح في الصفحة التي تُفتح، ثم ارجع. لن تحتاج إلى ذلك إلا مرة واحدة.</string>
+    <string name="update_permission">يحتاج Android إلى موافقتك قبل أن يتمكن DeepSHU من تثبيت التحديثات. اضغط على السماح، وفعّل المفتاح في الصفحة التي تُفتح، ثم ارجع. لن تحتاج إلى ذلك إلا مرة واحدة.</string>
     <string name="update_permission_allow">السماح</string>
     <string name="update_permission_still_off">لا يزال تثبيت التحديثات من هذا التطبيق متوقفًا.</string>
     <string name="update_installing">جارٍ التثبيت. قد يطلب منك Android التأكيد.</string>
     <string name="update_installing_stalled">ما زلنا ننتظر Android. إذا أغلقت نافذته، فأعد المحاولة.</string>
-    <string name="update_installed">تم التثبيت. سيُفتح DSH Mobile على الإصدار الجديد.</string>
+    <string name="update_installed">تم التثبيت. سيُفتح DeepSHU على الإصدار الجديد.</string>
     <string name="update_failed_aborted">أُلغي التحديث. لم يتغير شيء.</string>
     <string name="update_failed_verification">لم يوافق فحص الأمان في هاتفك على التثبيت، أو تأخر في الرد. أعد المحاولة.</string>
     <string name="update_failed_blocked">منع هذا الجهاز التثبيت. ربما لا يسمح به ملف العمل أو أحد إعدادات الأمان.</string>
@@ -48,7 +48,7 @@
     <string name="update_rejected_size">لم يكن حجم التنزيل مطابقًا لما يذكره الإصدار، لذا حُذف.</string>
     <string name="update_rejected_host">أُعيد توجيه التنزيل إلى %1$s، وهو ليس GitHub، لذا أوقفه التطبيق وحذفه.</string>
     <string name="update_rejected_package">الملف تطبيق مختلف (%1$s)، لذا لن يُثبَّت.</string>
-    <string name="update_rejected_debug">أنت تستخدم نسخة تجريبية من DSH Mobile. لا يمكن لإصدار رسمي أن يحل محلها، لأن Android لا يسمح بتحديث التطبيق إلا بنسخة موقّعة بالمفتاح نفسه. ثبّت الإصدار من صفحة الإصدار بدلًا من ذلك.</string>
+    <string name="update_rejected_debug">أنت تستخدم نسخة تجريبية من DeepSHU. لا يمكن لإصدار رسمي أن يحل محلها، لأن Android لا يسمح بتحديث التطبيق إلا بنسخة موقّعة بالمفتاح نفسه. ثبّت الإصدار من صفحة الإصدار بدلًا من ذلك.</string>
     <string name="update_rejected_not_newer">الملف هو الإصدار %1$s، وهو ليس أحدث من الإصدار الذي لديك.</string>
     <string name="update_rejected_signature">الملف موقّع بمفتاح مختلف عن التطبيق المثبت لديك، لذا سيرفضه Android. لم يُثبَّت.</string>
     <string name="update_rejected_unreadable">تعذّر على Android قراءة الملف كتطبيق. ربما يكون تالفًا.</string>
@@ -58,11 +58,11 @@
     <string name="update_updated_body">أنت الآن على الإصدار الجديد.</string>
     <string name="update_view_changes">عرض ما تغيّر</string>
     <string name="update_done">تم</string>
-    <string name="update_settings_available">DSH Mobile %1$s متاح.</string>
+    <string name="update_settings_available">DeepSHU %1$s متاح.</string>
     <string name="update_no_apk">لا يحتوي هذا الإصدار على حزمة APK للتنزيل. افتح صفحة الإصدار بدلًا من ذلك.</string>
     <string name="settings_update_notify">إشعاري بإصدارات التطبيق الجديدة</string>
     <string name="settings_update_notify_hint">يتحقق مرة واحدة يوميًا في الخلفية ويعرض إشعارًا عند صدور إصدار جديد.</string>
     <string name="notif_channel_updates">تحديثات التطبيق</string>
-    <string name="notif_update_title">صدر DSH Mobile %1$s</string>
+    <string name="notif_update_title">صدر DeepSHU %1$s</string>
     <string name="notif_update_text">اضغط للتحديث دون مغادرة التطبيق.</string>
 </resources>

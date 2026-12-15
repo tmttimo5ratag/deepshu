@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="balance_currency_title">Juga tampilkan saldo dalam</string>
+    <string name="balance_currency_hint">Menambahkan perkiraan di samping saldo DeepSeek kamu. Kurs dari layanan publik, diambil sekali sehari, dan tidak ada data kamu yang dikirim.</string>
+    <string name="balance_currency_off">Mati</string>
+    <string name="balance_currency_region">Ikuti region saya</string>
+    <string name="balance_currency_region_hint">Region ponsel kamu memakai %1$s</string>
+    <string name="balance_currency_region_none">Tidak ada mata uang untuk region kamu</string>
+    <string name="balance_estimate">≈ %1$s</string>
+    <string name="balance_rates_source">Kurs dari ExchangeRate-API, diperbarui %1$s</string>
+    <string name="balance_rates_source_fallback">Kurs dari Currency API, diperbarui %1$s</string>
+    <string name="balance_rates_credit">Kurs dari ExchangeRate-API</string>
+</resources>

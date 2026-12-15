@@ -221,7 +221,7 @@
     <string name="scan_from_photo">Escolher uma foto</string>
     <string name="scan_type_instead">Digitar o código</string>
     <string name="scan_camera_title">A câmera está desligada</string>
-    <string name="scan_camera_body">Para ler o código de pareamento do relay, o DSH Mobile precisa da câmera. Você também pode digitar o código de oito dígitos, que é o mesmo.</string>
+    <string name="scan_camera_body">Para ler o código de pareamento do relay, o DeepSHU precisa da câmera. Você também pode digitar o código de oito dígitos, que é o mesmo.</string>
     <string name="scan_camera_allow">Permitir câmera</string>
     <string name="scan_camera_settings">Abrir configurações</string>
     <string name="scan_camera_denied">O acesso à câmera está bloqueado. Permita nas configurações ou digite o código.</string>
@@ -440,7 +440,7 @@
     <string name="chatlist_unpin">Desafixar lista de chats</string>
     <string name="support_tip_row">Deixar uma gorjeta</string>
     <string name="support_tip_title">Deixar uma gorjeta</string>
-    <string name="support_tip_note">As gorjetas são opcionais e não liberam nada. Elas só ajudam o DSH Mobile a continuar.</string>
+    <string name="support_tip_note">As gorjetas são opcionais e não liberam nada. Elas só ajudam o DeepSHU a continuar.</string>
     <string name="support_tip_thanks">Obrigado! Isso ajuda muito.</string>
     <string name="support_tip_pending">Obrigado! Sua gorjeta será enviada assim que o pagamento for confirmado.</string>
     <string name="support_tip_unavailable">As gorjetas não estão disponíveis agora.</string>

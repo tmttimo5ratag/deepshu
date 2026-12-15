@@ -221,7 +221,7 @@
     <string name="scan_from_photo">เลือกรูปภาพ</string>
     <string name="scan_type_instead">พิมพ์รหัสแทน</string>
     <string name="scan_camera_title">กล้องปิดอยู่</string>
-    <string name="scan_camera_body">DSH Mobile ต้องใช้กล้องเพื่ออ่านรหัสจับคู่ของรีเลย์ หรือจะพิมพ์รหัสแปดหลักแทนก็ได้ เป็นรหัสเดียวกัน</string>
+    <string name="scan_camera_body">DeepSHU ต้องใช้กล้องเพื่ออ่านรหัสจับคู่ของรีเลย์ หรือจะพิมพ์รหัสแปดหลักแทนก็ได้ เป็นรหัสเดียวกัน</string>
     <string name="scan_camera_allow">อนุญาตกล้อง</string>
     <string name="scan_camera_settings">เปิดการตั้งค่า</string>
     <string name="scan_camera_denied">แอปยังเข้าถึงกล้องไม่ได้ อนุญาตได้ในการตั้งค่า หรือพิมพ์รหัสแทน</string>
@@ -440,7 +440,7 @@
     <string name="chatlist_unpin">เลิกปักหมุดรายการแชต</string>
     <string name="support_tip_row">ให้ทิป</string>
     <string name="support_tip_title">ให้ทิป</string>
-    <string name="support_tip_note">การให้ทิปเป็นเรื่องไม่บังคับ และไม่ได้ปลดล็อกอะไรเพิ่ม เป็นเพียงการช่วยให้ DSH Mobile เดินต่อไปได้</string>
+    <string name="support_tip_note">การให้ทิปเป็นเรื่องไม่บังคับ และไม่ได้ปลดล็อกอะไรเพิ่ม เป็นเพียงการช่วยให้ DeepSHU เดินต่อไปได้</string>
     <string name="support_tip_thanks">ขอบคุณมาก! ช่วยได้จริง ๆ</string>
     <string name="support_tip_pending">ขอบคุณ! ทิปของคุณจะส่งไปเมื่อการชำระเงินเสร็จสมบูรณ์</string>
     <string name="support_tip_unavailable">ตอนนี้ยังให้ทิปไม่ได้</string>

@@ -221,7 +221,7 @@
     <string name="scan_from_photo">Elegir una foto</string>
     <string name="scan_type_instead">Escribir el código</string>
     <string name="scan_camera_title">La cámara está apagada</string>
-    <string name="scan_camera_body">Para leer el código de emparejamiento del relay, DSH Mobile necesita la cámara. También puedes escribir el código de ocho dígitos, que es el mismo.</string>
+    <string name="scan_camera_body">Para leer el código de emparejamiento del relay, DeepSHU necesita la cámara. También puedes escribir el código de ocho dígitos, que es el mismo.</string>
     <string name="scan_camera_allow">Permitir cámara</string>
     <string name="scan_camera_settings">Abrir ajustes</string>
     <string name="scan_camera_denied">El acceso a la cámara está bloqueado. Permítelo en Ajustes o escribe el código.</string>
@@ -440,7 +440,7 @@
     <string name="chatlist_unpin">Desanclar lista de chats</string>
     <string name="support_tip_row">Dejar una propina</string>
     <string name="support_tip_title">Dejar una propina</string>
-    <string name="support_tip_note">Las propinas son opcionales y no desbloquean nada. Solo ayudan a que DSH Mobile siga adelante.</string>
+    <string name="support_tip_note">Las propinas son opcionales y no desbloquean nada. Solo ayudan a que DeepSHU siga adelante.</string>
     <string name="support_tip_thanks">¡Gracias! Me ayuda mucho.</string>
     <string name="support_tip_pending">¡Gracias! Tu propina se enviará en cuanto se confirme el pago.</string>
     <string name="support_tip_unavailable">Las propinas no están disponibles por ahora.</string>

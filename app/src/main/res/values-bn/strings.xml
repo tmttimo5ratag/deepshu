@@ -221,7 +221,7 @@
     <string name="scan_from_photo">একটি ছবি বেছে নিন</string>
     <string name="scan_type_instead">এর বদলে কোডটি টাইপ করুন</string>
     <string name="scan_camera_title">ক্যামেরা বন্ধ আছে</string>
-    <string name="scan_camera_body">রিলের পেয়ারিং কোড পড়তে DSH Mobile-এর ক্যামেরা দরকার। আট অঙ্কের কোডটি টাইপ করলেও চলবে, ওটা একই কোড।</string>
+    <string name="scan_camera_body">রিলের পেয়ারিং কোড পড়তে DeepSHU-এর ক্যামেরা দরকার। আট অঙ্কের কোডটি টাইপ করলেও চলবে, ওটা একই কোড।</string>
     <string name="scan_camera_allow">ক্যামেরার অনুমতি দিন</string>
     <string name="scan_camera_settings">সেটিংস খুলুন</string>
     <string name="scan_camera_denied">ক্যামেরার অনুমতি বন্ধ আছে। সেটিংসে গিয়ে অনুমতি দিন, অথবা কোডটি টাইপ করুন।</string>
@@ -440,7 +440,7 @@
     <string name="chatlist_unpin">চ্যাট তালিকার পিন সরান</string>
     <string name="support_tip_row">টিপ দিন</string>
     <string name="support_tip_title">টিপ দিন</string>
-    <string name="support_tip_note">টিপ দেওয়া ঐচ্ছিক, এতে কিছু আনলক হয় না। এটা শুধু DSH Mobile চালু রাখতে সাহায্য করে।</string>
+    <string name="support_tip_note">টিপ দেওয়া ঐচ্ছিক, এতে কিছু আনলক হয় না। এটা শুধু DeepSHU চালু রাখতে সাহায্য করে।</string>
     <string name="support_tip_thanks">ধন্যবাদ! এতে সত্যিই অনেক সাহায্য হয়।</string>
     <string name="support_tip_pending">ধন্যবাদ! পেমেন্ট সম্পন্ন হলেই আপনার টিপ পৌঁছে যাবে।</string>
     <string name="support_tip_unavailable">এখন টিপ দেওয়া যাচ্ছে না।</string>

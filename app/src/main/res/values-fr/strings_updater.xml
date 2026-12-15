@@ -28,12 +28,12 @@
     <string name="update_install_anyway">Installer quand même</string>
     <string name="update_ready">Téléchargée et vérifiée. Prête à être installée.</string>
     <string name="update_install">Installer</string>
-    <string name="update_permission">Android a besoin de votre accord pour que DSH Mobile installe des mises à jour. Touchez Autoriser, activez l\'interrupteur sur la page qui s\'ouvre, puis revenez. Une seule fois suffit.</string>
+    <string name="update_permission">Android a besoin de votre accord pour que DeepSHU installe des mises à jour. Touchez Autoriser, activez l\'interrupteur sur la page qui s\'ouvre, puis revenez. Une seule fois suffit.</string>
     <string name="update_permission_allow">Autoriser</string>
     <string name="update_permission_still_off">L\'installation de mises à jour par cette appli est toujours désactivée.</string>
     <string name="update_installing">Installation en cours. Android peut vous demander de confirmer.</string>
     <string name="update_installing_stalled">Toujours en attente d\'Android. Si vous avez fermé sa fenêtre, réessayez.</string>
-    <string name="update_installed">Installée. DSH Mobile s\'ouvrira sur la nouvelle version.</string>
+    <string name="update_installed">Installée. DeepSHU s\'ouvrira sur la nouvelle version.</string>
     <string name="update_failed_aborted">La mise à jour a été annulée. Rien n\'a changé.</string>
     <string name="update_failed_verification">Le contrôle de sécurité du téléphone n\'a pas approuvé l\'installation, ou a mis trop de temps à répondre. Réessayez.</string>
     <string name="update_failed_blocked">Cet appareil a bloqué l\'installation. Un profil professionnel ou un réglage de sécurité ne l\'autorise peut-être pas.</string>
@@ -48,7 +48,7 @@
     <string name="update_rejected_size">Le téléchargement n\'avait pas la taille indiquée par la version, il a donc été supprimé.</string>
     <string name="update_rejected_host">Le téléchargement a été redirigé vers %1$s, qui n\'est pas GitHub : l\'appli l\'a arrêté et supprimé.</string>
     <string name="update_rejected_package">Le fichier est une autre appli (%1$s), il ne sera donc pas installé.</string>
-    <string name="update_rejected_debug">Vous utilisez une version de test de DSH Mobile. Une version publiée ne peut pas la remplacer, car Android ne laisse mettre à jour une appli que par une version signée avec la même clé. Installez plutôt la version depuis sa page.</string>
+    <string name="update_rejected_debug">Vous utilisez une version de test de DeepSHU. Une version publiée ne peut pas la remplacer, car Android ne laisse mettre à jour une appli que par une version signée avec la même clé. Installez plutôt la version depuis sa page.</string>
     <string name="update_rejected_not_newer">Le fichier est la version %1$s, qui n\'est pas plus récente que la vôtre.</string>
     <string name="update_rejected_signature">Le fichier est signé avec une autre clé que l\'appli installée, Android le refuserait donc. Il n\'a pas été installé.</string>
     <string name="update_rejected_unreadable">Android n\'a pas pu lire le fichier comme une appli. Il est peut-être abîmé.</string>
@@ -58,11 +58,11 @@
     <string name="update_updated_body">Vous utilisez maintenant la nouvelle version.</string>
     <string name="update_view_changes">Voir ce qui a changé</string>
     <string name="update_done">OK</string>
-    <string name="update_settings_available">DSH Mobile %1$s est disponible.</string>
+    <string name="update_settings_available">DeepSHU %1$s est disponible.</string>
     <string name="update_no_apk">Cette version n\'a pas d\'APK à télécharger. Ouvrez plutôt sa page.</string>
     <string name="settings_update_notify">Me prévenir des nouvelles versions de l’app</string>
     <string name="settings_update_notify_hint">Vérifie une fois par jour en arrière-plan et affiche une notification quand une nouvelle version sort.</string>
     <string name="notif_channel_updates">Mises à jour de l\'appli</string>
-    <string name="notif_update_title">DSH Mobile %1$s est disponible</string>
+    <string name="notif_update_title">DeepSHU %1$s est disponible</string>
     <string name="notif_update_text">Touchez pour mettre à jour sans quitter l\'appli.</string>
 </resources>

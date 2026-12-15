@@ -221,7 +221,7 @@
     <string name="scan_from_photo">Выбрать фото</string>
     <string name="scan_type_instead">Ввести код вручную</string>
     <string name="scan_camera_title">Камера выключена</string>
-    <string name="scan_camera_body">Чтобы прочитать код сопряжения реле, DSH Mobile нужна камера. Можно и ввести восьмизначный код: это тот же код.</string>
+    <string name="scan_camera_body">Чтобы прочитать код сопряжения реле, DeepSHU нужна камера. Можно и ввести восьмизначный код: это тот же код.</string>
     <string name="scan_camera_allow">Разрешить камеру</string>
     <string name="scan_camera_settings">Открыть настройки</string>
     <string name="scan_camera_denied">Доступ к камере заблокирован. Разрешите его в настройках или введите код вручную.</string>
@@ -440,7 +440,7 @@
     <string name="chatlist_unpin">Открепить дерево чатов</string>
     <string name="support_tip_row">Оставить чаевые</string>
     <string name="support_tip_title">Оставить чаевые</string>
-    <string name="support_tip_note">Чаевые необязательны и ничего не открывают. Они просто помогают развивать DSH Mobile.</string>
+    <string name="support_tip_note">Чаевые необязательны и ничего не открывают. Они просто помогают развивать DeepSHU.</string>
     <string name="support_tip_thanks">Спасибо! Это правда помогает.</string>
     <string name="support_tip_pending">Спасибо! Чаевые поступят, как только платёж пройдёт.</string>
     <string name="support_tip_unavailable">Сейчас чаевые недоступны.</string>

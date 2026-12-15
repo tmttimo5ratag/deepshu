@@ -221,7 +221,7 @@
     <string name="scan_from_photo">اختيار صورة</string>
     <string name="scan_type_instead">اكتب الرمز بدلًا من ذلك</string>
     <string name="scan_camera_title">الكاميرا غير مفعّلة</string>
-    <string name="scan_camera_body">يحتاج DSH Mobile إلى الكاميرا لقراءة رمز اقتران المُرحِّل. يمكنك أيضًا كتابة الرمز المكوّن من ثمانية أرقام، فهو الرمز نفسه.</string>
+    <string name="scan_camera_body">يحتاج DeepSHU إلى الكاميرا لقراءة رمز اقتران المُرحِّل. يمكنك أيضًا كتابة الرمز المكوّن من ثمانية أرقام، فهو الرمز نفسه.</string>
     <string name="scan_camera_allow">السماح بالكاميرا</string>
     <string name="scan_camera_settings">فتح الإعدادات</string>
     <string name="scan_camera_denied">الوصول إلى الكاميرا محظور. اسمح به من الإعدادات، أو اكتب الرمز بدلًا من ذلك.</string>
@@ -440,7 +440,7 @@
     <string name="chatlist_unpin">إلغاء تثبيت قائمة الدردشات</string>
     <string name="support_tip_row">اترك بقشيشًا</string>
     <string name="support_tip_title">اترك بقشيشًا</string>
-    <string name="support_tip_note">البقشيش اختياري ولا يفتح لك أي شيء. هو فقط يساعد DSH Mobile على الاستمرار.</string>
+    <string name="support_tip_note">البقشيش اختياري ولا يفتح لك أي شيء. هو فقط يساعد DeepSHU على الاستمرار.</string>
     <string name="support_tip_thanks">شكرًا لك! هذا يساعد فعلًا.</string>
     <string name="support_tip_pending">شكرًا! سيصل بقشيشك بمجرد اكتمال الدفع.</string>
     <string name="support_tip_unavailable">البقشيش غير متاح الآن.</string>

@@ -221,7 +221,7 @@
     <string name="scan_from_photo">选择照片</string>
     <string name="scan_type_instead">改为输入配对码</string>
     <string name="scan_camera_title">摄像头已关闭</string>
-    <string name="scan_camera_body">要读取中继的配对码，DSH Mobile 需要使用摄像头。你也可以直接输入八位数字码，两者是同一个码。</string>
+    <string name="scan_camera_body">要读取中继的配对码，DeepSHU 需要使用摄像头。你也可以直接输入八位数字码，两者是同一个码。</string>
     <string name="scan_camera_allow">允许使用摄像头</string>
     <string name="scan_camera_settings">打开设置</string>
     <string name="scan_camera_denied">摄像头权限被禁止了。请在设置中开启，或改为输入配对码。</string>
@@ -440,7 +440,7 @@
     <string name="chatlist_unpin">取消固定聊天列表</string>
     <string name="support_tip_row">打赏一下</string>
     <string name="support_tip_title">打赏一下</string>
-    <string name="support_tip_note">打赏完全自愿，也不会解锁任何功能，只是帮 DSH Mobile 继续做下去。</string>
+    <string name="support_tip_note">打赏完全自愿，也不会解锁任何功能，只是帮 DeepSHU 继续做下去。</string>
     <string name="support_tip_thanks">谢谢！这真的帮了大忙。</string>
     <string name="support_tip_pending">谢谢！付款完成后，你的打赏就会到账。</string>
     <string name="support_tip_unavailable">暂时无法打赏。</string>

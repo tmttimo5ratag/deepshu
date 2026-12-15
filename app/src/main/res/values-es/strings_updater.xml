@@ -28,12 +28,12 @@
     <string name="update_install_anyway">Instalar de todos modos</string>
     <string name="update_ready">Descargada y comprobada. Lista para instalar.</string>
     <string name="update_install">Instalar</string>
-    <string name="update_permission">Android necesita tu permiso para que DSH Mobile pueda instalar actualizaciones. Toca Permitir, activa el interruptor en la página que se abre y vuelve. Solo tienes que hacerlo una vez.</string>
+    <string name="update_permission">Android necesita tu permiso para que DeepSHU pueda instalar actualizaciones. Toca Permitir, activa el interruptor en la página que se abre y vuelve. Solo tienes que hacerlo una vez.</string>
     <string name="update_permission_allow">Permitir</string>
     <string name="update_permission_still_off">La instalación de actualizaciones desde esta app sigue desactivada.</string>
     <string name="update_installing">Instalando. Es posible que Android te pida confirmarlo.</string>
     <string name="update_installing_stalled">Todavía esperando a Android. Si cerraste su aviso, vuelve a intentarlo.</string>
-    <string name="update_installed">Instalada. DSH Mobile se abrirá con la nueva versión.</string>
+    <string name="update_installed">Instalada. DeepSHU se abrirá con la nueva versión.</string>
     <string name="update_failed_aborted">Se canceló la actualización. No cambió nada.</string>
     <string name="update_failed_verification">La comprobación de seguridad del teléfono no aprobó la instalación o tardó demasiado en responder. Vuelve a intentarlo.</string>
     <string name="update_failed_blocked">Este dispositivo bloqueó la instalación. Puede que un perfil de trabajo o un ajuste de seguridad no lo permita.</string>
@@ -48,7 +48,7 @@
     <string name="update_rejected_size">La descarga no tenía el tamaño que indica la versión, así que se eliminó.</string>
     <string name="update_rejected_host">La descarga se redirigió a %1$s, que no es GitHub, así que la app la detuvo y la eliminó.</string>
     <string name="update_rejected_package">El archivo es otra app (%1$s), así que no se instalará.</string>
-    <string name="update_rejected_debug">Estás usando una versión de prueba de DSH Mobile. Una versión publicada no puede reemplazarla, porque Android solo deja actualizar una app con una compilación firmada con la misma clave. Instala la versión desde su página.</string>
+    <string name="update_rejected_debug">Estás usando una versión de prueba de DeepSHU. Una versión publicada no puede reemplazarla, porque Android solo deja actualizar una app con una compilación firmada con la misma clave. Instala la versión desde su página.</string>
     <string name="update_rejected_not_newer">El archivo es la versión %1$s, que no es más reciente que la que tienes.</string>
     <string name="update_rejected_signature">El archivo está firmado con una clave distinta a la de tu app, así que Android lo rechazaría. No se instaló.</string>
     <string name="update_rejected_unreadable">Android no pudo leer el archivo como una app. Puede que esté dañado.</string>
@@ -58,11 +58,11 @@
     <string name="update_updated_body">Ya tienes la nueva versión.</string>
     <string name="update_view_changes">Ver qué cambió</string>
     <string name="update_done">Listo</string>
-    <string name="update_settings_available">DSH Mobile %1$s está disponible.</string>
+    <string name="update_settings_available">DeepSHU %1$s está disponible.</string>
     <string name="update_no_apk">Esta versión no tiene un APK para descargar. Abre su página en su lugar.</string>
     <string name="settings_update_notify">Avisarme de nuevas versiones de la app</string>
     <string name="settings_update_notify_hint">Comprueba una vez al día en segundo plano y muestra una notificación cuando sale una versión nueva.</string>
     <string name="notif_channel_updates">Actualizaciones de la app</string>
-    <string name="notif_update_title">Ya salió DSH Mobile %1$s</string>
+    <string name="notif_update_title">Ya salió DeepSHU %1$s</string>
     <string name="notif_update_text">Toca para actualizar sin salir de la app.</string>
 </resources>

@@ -28,12 +28,12 @@
     <string name="update_install_anyway">ติดตั้งเลย</string>
     <string name="update_ready">ดาวน์โหลดและตรวจสอบแล้ว พร้อมติดตั้ง</string>
     <string name="update_install">ติดตั้ง</string>
-    <string name="update_permission">Android ต้องได้รับความยินยอมจากคุณก่อน DSH Mobile จึงจะติดตั้งอัปเดตได้ แตะอนุญาต เปิดสวิตช์ในหน้าที่เปิดขึ้น แล้วกลับมาที่นี่ ทำแค่ครั้งเดียว</string>
+    <string name="update_permission">Android ต้องได้รับความยินยอมจากคุณก่อน DeepSHU จึงจะติดตั้งอัปเดตได้ แตะอนุญาต เปิดสวิตช์ในหน้าที่เปิดขึ้น แล้วกลับมาที่นี่ ทำแค่ครั้งเดียว</string>
     <string name="update_permission_allow">อนุญาต</string>
     <string name="update_permission_still_off">การติดตั้งอัปเดตจากแอปนี้ยังปิดอยู่</string>
     <string name="update_installing">กำลังติดตั้ง Android อาจขอให้คุณยืนยัน</string>
     <string name="update_installing_stalled">ยังรอ Android อยู่ ถ้าคุณปิดหน้าต่างยืนยันไปแล้ว ให้ลองใหม่</string>
-    <string name="update_installed">ติดตั้งแล้ว DSH Mobile จะเปิดในเวอร์ชันใหม่</string>
+    <string name="update_installed">ติดตั้งแล้ว DeepSHU จะเปิดในเวอร์ชันใหม่</string>
     <string name="update_failed_aborted">ยกเลิกการอัปเดตแล้ว ไม่มีอะไรเปลี่ยนแปลง</string>
     <string name="update_failed_verification">การตรวจสอบความปลอดภัยของโทรศัพท์ไม่อนุมัติการติดตั้ง หรือใช้เวลาตอบนานเกินไป ลองใหม่</string>
     <string name="update_failed_blocked">อุปกรณ์นี้บล็อกการติดตั้ง โปรไฟล์งานหรือการตั้งค่าความปลอดภัยอาจไม่อนุญาต</string>
@@ -48,7 +48,7 @@
     <string name="update_rejected_size">ไฟล์ที่ดาวน์โหลดมีขนาดไม่ตรงกับที่รุ่นนี้ระบุ จึงถูกลบทิ้ง</string>
     <string name="update_rejected_host">การดาวน์โหลดถูกส่งต่อไปที่ %1$s ซึ่งไม่ใช่ GitHub แอปจึงหยุดและลบไฟล์ทิ้ง</string>
     <string name="update_rejected_package">ไฟล์นี้เป็นแอปอื่น (%1$s) จึงจะไม่ติดตั้ง</string>
-    <string name="update_rejected_debug">คุณกำลังใช้ DSH Mobile รุ่นทดสอบ รุ่นเผยแพร่ไม่สามารถแทนที่ได้ เพราะ Android ให้อัปเดตแอปได้เฉพาะด้วยบิลด์ที่เซ็นด้วยคีย์เดียวกัน ให้ติดตั้งรุ่นเผยแพร่จากหน้ารุ่นแทน</string>
+    <string name="update_rejected_debug">คุณกำลังใช้ DeepSHU รุ่นทดสอบ รุ่นเผยแพร่ไม่สามารถแทนที่ได้ เพราะ Android ให้อัปเดตแอปได้เฉพาะด้วยบิลด์ที่เซ็นด้วยคีย์เดียวกัน ให้ติดตั้งรุ่นเผยแพร่จากหน้ารุ่นแทน</string>
     <string name="update_rejected_not_newer">ไฟล์นี้เป็นเวอร์ชัน %1$s ซึ่งไม่ใหม่กว่าเวอร์ชันที่คุณมี</string>
     <string name="update_rejected_signature">ไฟล์นี้เซ็นด้วยคีย์คนละตัวกับแอปที่คุณมี Android จึงจะปฏิเสธ ไม่ได้ติดตั้ง</string>
     <string name="update_rejected_unreadable">Android อ่านไฟล์นี้เป็นแอปไม่ได้ ไฟล์อาจเสียหาย</string>
@@ -58,11 +58,11 @@
     <string name="update_updated_body">ตอนนี้คุณใช้เวอร์ชันใหม่แล้ว</string>
     <string name="update_view_changes">ดูว่ามีอะไรเปลี่ยนไป</string>
     <string name="update_done">เสร็จ</string>
-    <string name="update_settings_available">มี DSH Mobile %1$s ให้ใช้แล้ว</string>
+    <string name="update_settings_available">มี DeepSHU %1$s ให้ใช้แล้ว</string>
     <string name="update_no_apk">รุ่นนี้ไม่มี APK ให้ดาวน์โหลด ให้เปิดหน้ารุ่นแทน</string>
     <string name="settings_update_notify">แจ้งเตือนเมื่อมีแอปเวอร์ชันใหม่</string>
     <string name="settings_update_notify_hint">ตรวจสอบในเบื้องหลังวันละครั้ง และแจ้งเตือนเมื่อมีเวอร์ชันใหม่ออกมา</string>
     <string name="notif_channel_updates">อัปเดตแอป</string>
-    <string name="notif_update_title">DSH Mobile %1$s ออกแล้ว</string>
+    <string name="notif_update_title">DeepSHU %1$s ออกแล้ว</string>
     <string name="notif_update_text">แตะเพื่ออัปเดตโดยไม่ต้องออกจากแอป</string>
 </resources>

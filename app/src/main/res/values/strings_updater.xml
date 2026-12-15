@@ -29,12 +29,12 @@
     <string name="update_install_anyway">Install anyway</string>
     <string name="update_ready">Downloaded and checked. Ready to install.</string>
     <string name="update_install">Install</string>
-    <string name="update_permission">Android needs your OK before DSH Mobile can install updates. Tap Allow, turn on the switch on the page that opens, then come back. You only do this once.</string>
+    <string name="update_permission">Android needs your OK before DeepSHU can install updates. Tap Allow, turn on the switch on the page that opens, then come back. You only do this once.</string>
     <string name="update_permission_allow">Allow</string>
     <string name="update_permission_still_off">Installing updates from this app is still turned off.</string>
     <string name="update_installing">Installing. Android may ask you to confirm.</string>
     <string name="update_installing_stalled">Still waiting for Android. If you closed its prompt, try again.</string>
-    <string name="update_installed">Installed. DSH Mobile opens on the new version.</string>
+    <string name="update_installed">Installed. DeepSHU opens on the new version.</string>
     <string name="update_failed_aborted">The update was cancelled. Nothing changed.</string>
     <string name="update_failed_verification">Your phone\'s security check didn\'t approve the install, or took too long to answer. Try again.</string>
     <string name="update_failed_blocked">This device blocked the install. A work profile or a security setting may not allow it.</string>
@@ -49,7 +49,7 @@
     <string name="update_rejected_size">The download wasn\'t the size the release lists, so it was deleted.</string>
     <string name="update_rejected_host">The download was sent to %1$s, which isn\'t GitHub, so the app stopped and deleted it.</string>
     <string name="update_rejected_package">The file is a different app (%1$s), so it won\'t be installed.</string>
-    <string name="update_rejected_debug">You\'re running a test build of DSH Mobile. A release can\'t replace it, because Android only lets an app be updated by a build signed with the same key. Install the release from the release page instead.</string>
+    <string name="update_rejected_debug">You\'re running a test build of DeepSHU. A release can\'t replace it, because Android only lets an app be updated by a build signed with the same key. Install the release from the release page instead.</string>
     <string name="update_rejected_not_newer">The file is version %1$s, which isn\'t newer than the one you have.</string>
     <string name="update_rejected_signature">The file is signed with a different key than the app you have, so Android would refuse it. It wasn\'t installed.</string>
     <string name="update_rejected_unreadable">Android couldn\'t read the file as an app. It may be damaged.</string>
@@ -59,11 +59,11 @@
     <string name="update_updated_body">You\'re on the new version now.</string>
     <string name="update_view_changes">See what changed</string>
     <string name="update_done">Done</string>
-    <string name="update_settings_available">DSH Mobile %1$s is available.</string>
+    <string name="update_settings_available">DeepSHU %1$s is available.</string>
     <string name="update_no_apk">This release has no APK to download. Open the release page instead.</string>
     <string name="settings_update_notify">Notify me about new app versions</string>
     <string name="settings_update_notify_hint">Checks once a day in the background and shows a notification when a new version is out.</string>
     <string name="notif_channel_updates">App updates</string>
-    <string name="notif_update_title">DSH Mobile %1$s is out</string>
+    <string name="notif_update_title">DeepSHU %1$s is out</string>
     <string name="notif_update_text">Tap to update without leaving the app.</string>
 </resources>
