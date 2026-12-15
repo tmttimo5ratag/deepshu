@@ -1,0 +1,77 @@
+# VERIFY BUILD — Fase 10b (Verifikasi bertingkat, eksekusi nyata)
+
+Repo: `fork/dev` @ `<repo-root>`, basis `9f90da4` (HEAD = basis).
+Eksekusi oleh thread utama (worker subagent diblokir monitor bash; 2x gagal: PI_AI_ERROR, TRANSPORT).
+JAVA_HOME: Temurin 17.0.21 (`~/tools/jdk-17*`), ANDROID_HOME: SDK lokal. `--no-daemon` semua run.
+
+## Riwayat run
+
+| Run | Perintah | Hasil | Bukti |
+|---|---|---|---|
+| Baseline (2026-12-14) | rantai fase 4 | :core:jvmTest PASS 1373/0; :app 1208/0; APK 32.676.194 B | STATE.md fase 4 |
+| Run-5 (f10-run5.log) | `:app:testPlayDebugUnitTest :app:assembleGithubRelease` setelah fix lint | 939 test, 1 failed (PluginPresentation:445 zona terlarang), lint fix: 5 key quota_compact_* EN ditambah ke values/strings.xml → ExtraTranslation hilang | /tmp/dshu-run5.log |
+| Run-6 (run6-release/play.log) | `:app:assembleGithubRelease` + `:app:assemblePlayDebug` | keduanya PASS exit 0: `app-github-release-unsigned.apk` 23.386.075 B sha256 `463a93f9...b46f5`; `app-play-debug.apk` 34.581.427 B sha256 `b3432dd8...61aa3` | /tmp/dshu-run6-*.log |
+| Run-7 (run7-core.log) | `:core:jvmTest` konfirmasi ulang | PASS exit 0, BUILD SUCCESSFUL | /tmp/dshu-run7-core.log |
+| Run-1 (f10-gradle.log) | `./gradlew :core:jvmTest :app:testGithubDebugUnitTest :app:assembleGithubDebug --no-daemon` | :core:jvmTest PASS (1373 test, 0 fail, 3 skip — 121 XML); :app 1208 test, **9 failed**, 4 skipped → BUILD FAILED 3m20s, GRADLE_EXIT=1. APK tidak di-rebuild (baseline utuh, sha256 `2fd57fe948b0a05a...87e6`) | XML test-results + /tmp/dshu-f10-gradle.log |
+| Run-2 (f10-run2.log) | rantai sama setelah batch 3 terjemahan values-in | 1208 test, **2 failed** (ManifestVerifierTest sig invalid karena manifest resource diedit; PluginPresentationTest count 11 vs 12), 4 skipped → BUILD FAILED 4m33s. APK rebuild: sha256 `b76ea778d08273d2...a84d71` | /tmp/dshu-f10-run2.log |
+| Fix sig | manifest .json dikembalikan ke upstream (git checkout) + ManifestPolicyTest replace sorsama→tmttimo5ratag in-memory | sig Ed25519 valid lagi; policy tetap menguji host fork | git diff ManifestPolicyTest |
+| Run-3 (f10-run3.log) | `./gradlew :app:testGithubDebugUnitTest :app:assembleGithubDebug --no-daemon` | 1208 test, **2 failed**: RuntimeEngineTest (flake race :191), PluginPresentationTest:445 (zona terlarang) → BUILD FAILED 2m, GRADLE_EXIT=1 | /tmp/dshu-f10-run3.log |
+| Run-4 (isolasi) | `./gradlew :app:testGithubDebugUnitTest --tests "com.labteto.dshmobile.runtime.RuntimeEngineTest" --no-daemon` | **EXIT=0** — RuntimeEngineTest lolos saat isolasi = flake paralel yang sudah ada di baseline upstream, bukan regresi fork | /tmp/dshu-run4-engine.log |
+
+## Artefak
+
+| Item | Nilai |
+|---|---|
+| APK debug (github) | `app/build/outputs/apk/github/debug/app-github-debug.apk` 32.676.194 B, sha256 run-2 `b76ea778...a84d71` |
+| APK release (github, unsigned) | `app/build/outputs/apk/github/release/app-github-release-unsigned.apk` 23.386.075 B, sha256 `463a93f92ecd32a7ff0c7fb0f6e8c79a6ab79a35bcb9de16e6231af5f98b46f5` |
+| APK debug (play) | `app/build/outputs/apk/play/debug/app-play-debug.apk` 34.581.427 B, sha256 `b3432dd8ddc3247a4a0e00f75ac16324514ede053a945a21bb87c57e19961aa3` |
+| Signing | release = unsigned (tanpa `DSH_KEYSTORE`); debug = debug keystore default |
+
+## Matriks lapisan (Bagian 10)
+
+| Lapisan | Perintah | Status |
+|---|---|---|
+| Unit test core | `:core:jvmTest` | PASS exit 0, 1373 test, 0 fail, 3 skip |
+| Unit test app (github) | `:app:testGithubDebugUnitTest` | 1206/1208 PASS, 2 sisa (flint flake upstream, 1 konflik zona) |
+| Unit test app (play) | `:app:testPlayDebugUnitTest` | 938/939 PASS, 1 sisa (PluginPresentation:445 zona) |
+| Build debug (github) | `:app:assembleGithubDebug` | PASS exit 0 |
+| Build debug (play) | `:app:assemblePlayDebug` | PASS exit 0 |
+| Build release (github) | `:app:assembleGithubRelease` | PASS exit 0 (lint vital hijau setelah fix ExtraTranslation) |
+| Lint vital | bagian dari release | PASS setelah 5 key EN ditambah ke values/ |
+| Conformance | `DSH_HARNESS_SRC=... :conformance:test` | UNTESTED (butuh checkout DSHU teruji) |
+| Perangkat | install + connect | UNTESTED (tanpa emulator/perangkat; service DSHU inactive) |
+| CI | fork-build.yml | UNTESTED (belum push/trigger) |
+
+## Kesimpulan
+
+- :core:jvmTest: **PASS** penuh (1373/0).
+- :app:testGithubDebugUnitTest: 1206/1208 PASS (2 sisa: 1 flake upstream yang lolos saat isolasi,
+  1 konflik zona terlarang PluginPresentationTest:445 — usulan patch 2 baris di catatan konflik, tidak diterapkan).
+- :app:testPlayDebugUnitTest: 938/939 PASS (1 sisa konflik zona sama).
+- :app:assembleGithubDebug / assemblePlayDebug / assembleGithubRelease: **PASS** (3 APK, checksum dicatat).
+- Lint vital release: hijau setelah 5 key quota_compact_* EN ditambah ke values/strings.xml.
+- Tidak ada test yang dinonaktifkan untuk hasil hijau.
+
+## Putaran A (update terbaru)
+
+Setelah patch PluginPresentationTest:445 (`11 → 12`, keputusan pemilik) dan perbaikan A1:
+
+| Run | Perintah | Hasil |
+|---|---|---|
+| A1-conf | `DSH_HARNESS_SRC=<harness checkout> ./gradlew --no-daemon :conformance:test` | **EXIT=0, 24/24 PASS** (12 suite; sebelumnya 21/23). AgentPreset 2/2 (termasuk test regresi baru security-entry handshake), HarnessAlpha2 1/1 (`workspace-root/change`). Log `/tmp/dshu-a1-conf-full.log` |
+| A1-core | `./gradlew --no-daemon :core:jvmTest` | EXIT=0, 1373/0/3skip (parity RPC security-entry tidak merusak apa pun) |
+| A1-gh | `./gradlew --no-daemon :app:testGithubDebugUnitTest` | EXIT=1 → 1208 test, 1 failed = flake upstream RuntimeEngineTest:191; isolasi ulang **EXIT=0** |
+| A1-play | `./gradlew --no-daemon :app:testPlayDebugUnitTest` | EXIT=0, 939/0/4skip |
+
+Rebuild Putaran A (setelah semua patch, `assembleGithubDebug + assemblePlayDebug + assembleGithubRelease`, EXIT=0, 8m57s):
+
+| APK | Ukuran (B) | SHA-256 |
+|---|---|---|
+| app-github-debug.apk | 35.295.300 | `42013c8dc141981cb69bd3dbae298b191511acb9c171eae4829341e314494871` |
+| app-play-debug.apk | 34.581.427 | `7bde3eac4f6d7db10674903ee3572de1ab147f5708d0e9be0be4f5b90a53ab4d` |
+| app-github-release-unsigned.apk | 23.392.743 | `0d16f4e58dd462ab380bc5723ec49af3876ba15f3c9456cd7a8ed1fd2ca15e6d` |
+
+## Sisa
+
+1. Verifikasi perangkat: cold start/updater-off/riwayat sesi/streaming sudah PASS (uji Tailscale pemilik). Memulai **percakapan baru** di perangkat = **UNTESTED**.
+2. CI fork-build.yml: ditulis + lolos pemeriksaan lokal; belum pernah jalan (UNTESTED, tidak push tanpa izin).
