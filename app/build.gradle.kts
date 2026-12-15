@@ -34,7 +34,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.timo.deepshu.mobile"
+        applicationId = "com.deepshu.mobile"
         minSdk = 26
         targetSdk = 35
         versionCode = dshVersionCode

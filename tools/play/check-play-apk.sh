@@ -51,12 +51,12 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 unzip -q -o "$apk" 'classes*.dex' -d "$tmp"
 for needle in \
-  'Lcom/timo/deepshu/mobile/runtime/HarnessRuntimeController' \
-  'Lcom/timo/deepshu/mobile/runtime/RuntimeInstaller' \
-  'Lcom/timo/deepshu/mobile/runtime/ProotCommand' \
-  'Lcom/timo/deepshu/mobile/update/InAppUpdater' \
-  'Lcom/timo/deepshu/mobile/update/PackageInstallerGateway' \
-  'Lcom/timo/deepshu/mobile/ui/update/'; do
+  'Lcom/labteto/dshmobile/runtime/HarnessRuntimeController' \
+  'Lcom/labteto/dshmobile/runtime/RuntimeInstaller' \
+  'Lcom/labteto/dshmobile/runtime/ProotCommand' \
+  'Lcom/labteto/dshmobile/update/InAppUpdater' \
+  'Lcom/labteto/dshmobile/update/PackageInstallerGateway' \
+  'Lcom/labteto/dshmobile/ui/update/'; do
   if grep -aq "$needle" "$tmp"/classes*.dex; then
     echo "FAIL: the Play APK's dex contains $needle" >&2
     fail=1

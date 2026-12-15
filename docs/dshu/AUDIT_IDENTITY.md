@@ -1,12 +1,12 @@
 # AUDIT IDENTITY — Fase 6
 
-Repo: fork/dev @ mobile. Target: applicationId `com.timo.deepshu.mobile`, label `DeepSHU`, namespace Kotlin TIDAK diubah (tetap `com.labteto.dshmobile`).
+Repo: fork/dev @ mobile. Target: applicationId `com.deepshu.mobile` (Putaran C4b), label `DeepSHU`, namespace Kotlin TIDAK diubah (tetap `com.labteto.dshmobile`).
 
 ## Temuan
 
 | Item | Nilai | Status |
 |---|---|---|
-| applicationId | `com.timo.deepshu.mobile` (app/build.gradle.kts) | PASS |
+| applicationId | `com.deepshu.mobile` (app/build.gradle.kts) | PASS |
 | app_name | `DeepSHU` (res/values*/strings.xml, 11 locale) | PASS |
 | Namespace | `com.labteto.dshmobile` (tidak diubah, sesuai batas modul) | PASS |
 | Package source | `com.labteto.dshmobile` (tidak diubah) | PASS |
@@ -20,7 +20,7 @@ Repo: fork/dev @ mobile. Target: applicationId `com.timo.deepshu.mobile`, label 
 
 ```
 grep -rn "com.labteto.dshmobile" app/build.gradle.kts        → namespace saja, bukan applicationId
-grep -n "applicationId" app/build.gradle.kts                  → com.timo.deepshu.mobile
+grep -n "applicationId" app/build.gradle.kts                  → com.deepshu.mobile
 grep -rn "DSH Mobile" app/src/main/res/ core/                 → 0 match
 grep -rn "DSHMobile" app/src --include=*.kt                   → 0 match (selain nama xcodeproj historis di iosApp)
 grep -n "app_name" app/src/main/res/values/strings.xml        → DeepSHU
