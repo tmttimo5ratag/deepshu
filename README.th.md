@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/images/banner.jpg" alt="DSH Mobile นำ DeepSeek Harness มาไว้บนมือถือของคุณ" width="100%">
+  <img src="docs/images/banner.jpg" alt="DeepSHU นำ DeepSeek Harness มาไว้บนมือถือของคุณ" width="100%">
 </p>
 
-<h1 align="center">DSH Mobile</h1>
+<h1 align="center">DeepSHU</h1>
 
 <p align="center">
   แอป Android สำหรับสั่งงาน <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a> จากมือถือของคุณ
@@ -11,8 +11,8 @@
 <p align="center">
   <a href="https://dshm.zyphite.com"><img alt="Website" src="https://img.shields.io/badge/website-dshm.zyphite.com-4176E6?style=flat-square"></a>
   <a href="https://discord.gg/KNQSuDfhYv"><img alt="Discord" src="https://img.shields.io/badge/Discord-join%20the%20chat-5865F2?style=flat-square&logo=discord&logoColor=white"></a>
-  <a href="https://github.com/sorsama/deepseek-harness-mobile/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/sorsama/deepseek-harness-mobile?style=flat-square"></a>
-  <a href="https://github.com/sorsama/deepseek-harness-mobile/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/sorsama/deepseek-harness-mobile/ci.yml?branch=main&style=flat-square"></a>
+  <a href="https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/tmttimo5ratag/deepseek-harness-uncensored-id?style=flat-square"></a>
+  <a href="https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/tmttimo5ratag/deepseek-harness-uncensored-id/ci.yml?branch=main&style=flat-square"></a>
   <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square">
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square"></a>
 </p>
@@ -27,7 +27,7 @@
 </p>
 
 DeepSeek Harness คือเอเจนต์เขียนโค้ดด้วย AI ที่รันอยู่บนคอมพิวเตอร์ของคุณและมีหน้าเว็บไว้ใช้งาน
-DSH Mobile เชื่อมต่อกับ harness ตัวนั้น แล้วให้คุณสั่งงานได้แบบเดียวกันผ่านแอป Android แบบเนทีฟ
+DeepSHU เชื่อมต่อกับ harness ตัวนั้น แล้วให้คุณสั่งงานได้แบบเดียวกันผ่านแอป Android แบบเนทีฟ
 คุณเริ่มงานไว้ที่โต๊ะทำงานได้ จากนั้นก็ตามดูงาน ตอบคำถาม และอนุมัติคำสั่งของมันจากมือถือ
 
 ไม่ต้องมีคอมพิวเตอร์ก็ได้ บนมือถือ Android ส่วนใหญ่ แอปรัน harness เองได้ แค่แตะ **ตั้งค่า** ครั้งเดียว
@@ -37,7 +37,7 @@ Wi-Fi หรือจากที่ไหนก็ได้ผ่านรี�
 แอปนี้ไม่ใช่แอปทางการ แต่เป็นแอปที่ชุมชนสร้างขึ้น
 
 [เว็บไซต์ของโปรเจกต์](https://dshm.zyphite.com) สรุปภาพรวมไว้ในหน้าเดียว ส่วน
-[wiki](https://github.com/sorsama/deepseek-harness-mobile/wiki) มีคู่มือผู้ใช้ฉบับเต็ม
+[wiki](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki) มีคู่มือผู้ใช้ฉบับเต็ม
 
 มีคำถาม ติดปัญหา หรืออยากคุยเล่น มาที่ [Discord](https://discord.gg/KNQSuDfhYv) ได้เลย
 
@@ -109,7 +109,7 @@ Wi-Fi หรือจากที่ไหนก็ได้ผ่านรี�
 - **คำสั่ง** คุณเลือกได้ว่าเมื่อเอเจนต์อยากรันคำสั่งจะให้ทำอย่างไร: **รันเลย** หรือ **ถามฉันก่อน** ซึ่งจะแสดงคำสั่ง
   ครบทั้งหมดและรอให้คุณอนุญาตหรือปฏิเสธ ไม่ว่าแบบไหน harness ก็อยู่ในแอป แต่คำสั่งใช้อินเทอร์เน็ตได้และแก้ไฟล์
   กับโปรเจกต์ของ harness เองได้
-- **ไฟล์ของคุณ** โปรเจกต์อยู่ในแอป และแสดงในแอปไฟล์ของระบบในชื่อ **DSH Mobile** เปิดดู คัดลอกไฟล์เข้าออก
+- **ไฟล์ของคุณ** โปรเจกต์อยู่ในแอป และแสดงในแอปไฟล์ของระบบในชื่อ **DeepSHU** เปิดดู คัดลอกไฟล์เข้าออก
   หรือแชร์โปรเจกต์เป็น zip ได้
 - **อัปเดต** harness เวอร์ชันใหม่มาได้โดยไม่ต้องอัปเดตแอป แอปจะบอกครั้งเดียวและติดตั้งเมื่อคุณแตะอัปเดต (หรือติดตั้ง
   เองตอนใช้ Wi-Fi ถ้าเปิดไว้) ถ้าเวอร์ชันใหม่เริ่มไม่ได้ เวอร์ชันก่อนหน้าจะกลับมาเอง ส่วนตัวแอปอัปเดตได้ที่
@@ -123,7 +123,7 @@ Wi-Fi หรือจากที่ไหนก็ได้ผ่านรี�
 
 ### 1. ติดตั้งแอป
 
-ดาวน์โหลด APK จาก [รุ่นล่าสุด](https://github.com/sorsama/deepseek-harness-mobile/releases/latest)
+ดาวน์โหลด APK จาก [รุ่นล่าสุด](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/releases/latest)
 แล้วติดตั้ง ต้องใช้ Android 8.0 ขึ้นไป
 
 ### 2. ทำให้แอปเข้าถึง harness ได้
@@ -153,7 +153,7 @@ dsh web --host 192.168.1.20
 
 ติดตั้ง [dsh-relay](https://github.com/sorsama/deepseek-harness-relay)
 ซึ่งเป็นปลั๊กอินของ harness ที่เพิ่มรหัสผ่าน การเข้ารหัส และการจับคู่อุปกรณ์
-จากนั้นเลือก **รีเลย์** ในแอปแล้วสแกนคิวอาร์โค้ดสำหรับจับคู่ [หน้า Relay ใน wiki](https://github.com/sorsama/deepseek-harness-mobile/wiki/Relay)
+จากนั้นเลือก **รีเลย์** ในแอปแล้วสแกนคิวอาร์โค้ดสำหรับจับคู่ [หน้า Relay ใน wiki](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki/Relay)
 อธิบายขั้นตอนไว้ทีละขั้น
 
 #### สาย USB หรืออีมูเลเตอร์
@@ -180,14 +180,14 @@ dsh web --host 192.168.1.20
 
 เลือกเซสชันจากรายการ (ปัดเข้ามาจากขอบซ้าย) หรือเริ่มเซสชันใหม่
 ถ้าเชื่อมต่อไม่สำเร็จ แอปจะบอกสาเหตุ และ
-[หน้าการแก้ปัญหา](https://github.com/sorsama/deepseek-harness-mobile/wiki/Troubleshooting) ใน wiki
+[หน้าการแก้ปัญหา](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki/Troubleshooting) ใน wiki
 ก็จัดเรียงตามข้อความเหล่านั้น
 
 ## ชุมชนและความช่วยเหลือ
 
 - **ถามคำถาม ขอความช่วยเหลือ และพูดคุย:** [เซิร์ฟเวอร์ Discord](https://discord.gg/KNQSuDfhYv)
-- **บั๊กและคำขอฟีเจอร์:** [GitHub Issues](https://github.com/sorsama/deepseek-harness-mobile/issues)
-- **ปัญหาด้านความปลอดภัย:** แจ้งแบบส่วนตัวผ่าน[นโยบายความปลอดภัย](https://github.com/sorsama/deepseek-harness-mobile/security/policy) ไม่ใช่ใน Discord หรือ issue สาธารณะ
+- **บั๊กและคำขอฟีเจอร์:** [GitHub Issues](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/issues)
+- **ปัญหาด้านความปลอดภัย:** แจ้งแบบส่วนตัวผ่าน[นโยบายความปลอดภัย](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/security/policy) ไม่ใช่ใน Discord หรือ issue สาธารณะ
 
 ## ความปลอดภัย
 
@@ -204,7 +204,7 @@ dsh web --host 192.168.1.20
 
 ## ความเข้ากันได้
 
-DSH Mobile ทดสอบกับ **DeepSeek Harness 0.2.2-rc.5** ส่วน harness เวอร์ชันเก่าย้อนไปถึง
+DeepSHU ทดสอบกับ **DeepSeek Harness 0.2.2-rc.5** ส่วน harness เวอร์ชันเก่าย้อนไปถึง
 0.1.6 ส่วนใหญ่ยังใช้งานได้ แต่ฟีเจอร์ใหม่ ๆ ต้องใช้ harness ที่ใหม่กว่า
 [ตารางความเข้ากันได้](docs/COMPATIBILITY.md) บอกว่าแอปเวอร์ชันไหนใช้คู่กับ harness เวอร์ชันไหน
 

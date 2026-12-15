@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/images/banner.jpg" alt="DSH Mobile, the DeepSeek Harness on your phone" width="100%">
+  <img src="docs/images/banner.jpg" alt="DeepSHU, the DeepSeek Harness on your phone" width="100%">
 </p>
 
-<h1 align="center">DSH Mobile</h1>
+<h1 align="center">DeepSHU</h1>
 
 <p align="center">
   An Android app, now with an iPhone and iPad beta, for driving a <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a> from your phone.
@@ -12,8 +12,8 @@
   <a href="https://dshm.zyphite.com"><img alt="Website" src="https://img.shields.io/badge/website-dshm.zyphite.com-4176E6?style=flat-square"></a>
   <a href="https://discord.gg/KNQSuDfhYv"><img alt="Discord" src="https://img.shields.io/badge/Discord-join%20the%20chat-5865F2?style=flat-square&logo=discord&logoColor=white"></a>
   <a href="https://github.com/sponsors/sorsama"><img alt="Sponsor" src="https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-EA4AAA?style=flat-square&logo=githubsponsors&logoColor=white"></a>
-  <a href="https://github.com/sorsama/deepseek-harness-mobile/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/sorsama/deepseek-harness-mobile?style=flat-square"></a>
-  <a href="https://github.com/sorsama/deepseek-harness-mobile/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/sorsama/deepseek-harness-mobile/ci.yml?branch=main&style=flat-square"></a>
+  <a href="https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/tmttimo5ratag/deepseek-harness-uncensored-id?style=flat-square"></a>
+  <a href="https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/tmttimo5ratag/deepseek-harness-uncensored-id/ci.yml?branch=main&style=flat-square"></a>
   <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square">
   <img alt="iOS 15+ beta" src="https://img.shields.io/badge/iOS-15%2B%20beta-0A84FF?style=flat-square">
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square"></a>
@@ -29,7 +29,7 @@
 </p>
 
 The DeepSeek Harness is an AI coding agent that runs on your computer and has a web interface.
-DSH Mobile connects to that harness and gives you the same controls in a native Android app. You can
+DeepSHU connects to that harness and gives you the same controls in a native Android app. You can
 start a task at your desk, then follow it, answer its questions and approve its commands from
 your phone.
 
@@ -40,7 +40,7 @@ the app connects to that one instead, over your Wi-Fi or from anywhere through a
 This is an unofficial, community-built app.
 
 The [project site](https://dshm.zyphite.com) has a one-page overview, and the
-[wiki](https://github.com/sorsama/deepseek-harness-mobile/wiki) has the full user guide.
+[wiki](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki) has the full user guide.
 
 Questions, stuck on something, or just want to chat? Join the [Discord](https://discord.gg/KNQSuDfhYv).
 
@@ -118,7 +118,7 @@ you would run on a computer, with the same sessions and tools.
   me first**, which shows each command in full and waits for Allow or Reject. Either way the harness
   stays inside the app; a command can use the internet and change the harness's own files and
   projects.
-- **Your files.** Projects live in the app and show up in the system Files app under **DSH Mobile**,
+- **Your files.** Projects live in the app and show up in the system Files app under **DeepSHU**,
   so you can open them, copy files in and out, or share a project as a zip.
 - **Updates.** New harness versions arrive without an app update: the app tells you once and
   installs them when you tap Update (or by itself on Wi-Fi, if you turn that on). If a new version
@@ -134,13 +134,13 @@ The full guide, with troubleshooting by the messages the app shows, is
 ## iPhone and iPad (Beta)
 
 <p align="center">
-  <img src="docs/images/releases/0.25.0/devices/ios-beta-iphone-ipad.png" alt="DSH Mobile on an iPhone and an iPad: a chat asking to allow a command, and the session list beside a chat" width="100%">
+  <img src="docs/images/releases/0.25.0/devices/ios-beta-iphone-ipad.png" alt="DeepSHU on an iPhone and an iPad: a chat asking to allow a command, and the session list beside a chat" width="100%">
 </p>
 
 **We are beta testing iOS now.** Since 0.25.0 the app also runs on iPhone and iPad, with the same
 session list and chat as on Android. An iPad shows the list and the chat side by side. So far it has
 only been checked in the iOS simulator, so expect rough edges, and please
-[open an issue](https://github.com/sorsama/deepseek-harness-mobile/issues/new) with your device, the
+[open an issue](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/issues/new) with your device, the
 iOS version and what you saw.
 
 - **What works:** connecting to a harness on your computer over the local network, pairing with a
@@ -157,7 +157,7 @@ iOS version and what you saw.
 
 ### 1. Install the app
 
-Download the APK from the [latest release](https://github.com/sorsama/deepseek-harness-mobile/releases/latest)
+Download the APK from the [latest release](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/releases/latest)
 and install it. You need Android 8.0 or newer.
 
 ### 2. Make the harness reachable
@@ -185,7 +185,7 @@ versions need a small patch instead of `--host`; see [`harness/README.md`](harne
 
 Install [dsh-relay](https://github.com/sorsama/deepseek-harness-relay), a
 harness plugin that adds a password, encryption and device pairing. Then choose **Relay** in the
-app and scan the pairing QR code. The [Relay wiki page](https://github.com/sorsama/deepseek-harness-mobile/wiki/Relay)
+app and scan the pairing QR code. The [Relay wiki page](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki/Relay)
 walks through it.
 
 #### USB cable or emulator
@@ -213,14 +213,14 @@ encrypts the connection, but it does not check who is connecting. See
 
 Pick a session from the list (swipe in from the left edge) or start a new one. If a connection
 fails, the app says why, and the wiki's
-[troubleshooting page](https://github.com/sorsama/deepseek-harness-mobile/wiki/Troubleshooting) is
+[troubleshooting page](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki/Troubleshooting) is
 organized by those messages.
 
 ## Community and help
 
 - **Questions, help and chat:** the [Discord server](https://discord.gg/KNQSuDfhYv).
-- **Bugs and feature requests:** [GitHub Issues](https://github.com/sorsama/deepseek-harness-mobile/issues).
-- **Security problems:** report them privately through the [Security policy](https://github.com/sorsama/deepseek-harness-mobile/security/policy), not on Discord or in a public issue.
+- **Bugs and feature requests:** [GitHub Issues](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/issues).
+- **Security problems:** report them privately through the [Security policy](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/security/policy), not on Discord or in a public issue.
 - **Support the project:** if the app saves you time, you can [sponsor it on GitHub](https://github.com/sponsors/sorsama).
 
 ## Sponsors
@@ -248,7 +248,7 @@ giving out shell access.
 
 ## Compatibility
 
-DSH Mobile is tested against **DeepSeek Harness 0.2.2-rc.5**. Older harness versions back to
+DeepSHU is tested against **DeepSeek Harness 0.2.2-rc.5**. Older harness versions back to
 0.1.6 still work for the most part, but newer features need a newer harness. The
 [compatibility table](docs/COMPATIBILITY.md) lists which app version goes with which harness.
 

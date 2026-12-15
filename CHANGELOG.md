@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to DSH Mobile are documented here. Format based on
+All notable changes to DeepSHU are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/); the project uses SemVer.
 
 ## [Unreleased]
@@ -122,9 +122,9 @@ All notable changes to DSH Mobile are documented here. Format based on
 
 ![An iPhone and an iPad side by side: the iPhone shows a chat asking to allow a command, the iPad shows the session list beside a chat](docs/images/releases/0.25.0/devices/ios-beta-iphone-ipad.png)
 
-### iOS beta: DSH Mobile on iPhone and iPad
+### iOS beta: DeepSHU on iPhone and iPad
 
-DSH Mobile now runs on iPhone and iPad. The session list and the chat are the same screens as on
+DeepSHU now runs on iPhone and iPad. The session list and the chat are the same screens as on
 Android, drawn by the same shared code, and an iPad shows the list and the chat side by side. This
 is a **beta**: every check so far ran in the iOS simulator in CI, and nobody has run this build on
 a real iPhone or iPad yet. If you have one, please try it and tell us what breaks.
@@ -141,7 +141,7 @@ a real iPhone or iPad yet. If you have one, please try it and tell us what break
   with Sideloadly or AltStore and your Apple ID. It needs iOS 15 or newer. With a free Apple ID the
   app stops opening after 7 days until it is signed again (AltStore can refresh it for you). Step
   by step: [Installing on an iPhone](docs/IOS.md#installing-on-an-iphone).
-- **Tell us what happens:** open an [issue](https://github.com/sorsama/deepseek-harness-mobile/issues/new)
+- **Tell us what happens:** open an [issue](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/issues/new)
   with your device, the iOS version and what you saw. A screenshot helps a lot. (#141)
 
 <p>
@@ -584,7 +584,7 @@ a real iPhone or iPad yet. If you have one, please try it and tell us what break
 
 - **Projects on the phone.** Start a session in a new empty project, a cloned Git repository
   (public, or private with a token used once), an imported folder or a .zip. Projects show up in the
-  system Files app under **DSH Mobile**, and each one can be shared as a zip or saved to the phone.
+  system Files app under **DeepSHU**, and each one can be shared as a zip or saved to the phone.
 
   <img src="docs/images/on-device/projects.png" alt="Projects on this phone, with a cloned repository" width="200">
 
@@ -668,7 +668,7 @@ a real iPhone or iPad yet. If you have one, please try it and tell us what break
 
 ## [0.21.0] - 2026-11-14
 
-![DSH Mobile 0.21.0 on a tablet, a Chromebook, a flip phone, a phone and a foldable](docs/images/releases/0.21.0/devices/hero-devices.png)
+![DeepSHU 0.21.0 on a tablet, a Chromebook, a flip phone, a phone and a foldable](docs/images/releases/0.21.0/devices/hero-devices.png)
 
 ### Added
 
@@ -928,7 +928,7 @@ through the phone's vibration motor and have a place in Appearance to try them.
 
 ## [0.19.0] - 2026-11-07
 
-DSH Mobile gets a new look, a theme you can tune, a file viewer that opens far more kinds of files,
+DeepSHU gets a new look, a theme you can tune, a file viewer that opens far more kinds of files,
 and a sessions list you can reorder and group by project. Every sentence in the app was also
 rewritten in all 11 languages so it reads the way a person would say it.
 
@@ -2565,7 +2565,7 @@ took the app down on any session with a long log.
 
 ### Security
 
-- `docs/SECURITY.md` gained a "What DSH Mobile connects to" section. The update
+- `docs/SECURITY.md` gained a "What DeepSHU connects to" section. The update
   check is the first request the app makes to anything other than the harness,
   so the document no longer claims every connection is a user-initiated LAN
   endpoint, and it names the switch that turns the check off.

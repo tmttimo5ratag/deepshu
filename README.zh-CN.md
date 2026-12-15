@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/images/banner.jpg" alt="DSH Mobile，手机上的 DeepSeek Harness" width="100%">
+  <img src="docs/images/banner.jpg" alt="DeepSHU，手机上的 DeepSeek Harness" width="100%">
 </p>
 
-<h1 align="center">DSH Mobile</h1>
+<h1 align="center">DeepSHU</h1>
 
 <p align="center">
   一款 Android 应用，让你在手机上操控 <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a>。
@@ -11,8 +11,8 @@
 <p align="center">
   <a href="https://dshm.zyphite.com"><img alt="Website" src="https://img.shields.io/badge/website-dshm.zyphite.com-4176E6?style=flat-square"></a>
   <a href="https://discord.gg/KNQSuDfhYv"><img alt="Discord" src="https://img.shields.io/badge/Discord-join%20the%20chat-5865F2?style=flat-square&logo=discord&logoColor=white"></a>
-  <a href="https://github.com/sorsama/deepseek-harness-mobile/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/sorsama/deepseek-harness-mobile?style=flat-square"></a>
-  <a href="https://github.com/sorsama/deepseek-harness-mobile/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/sorsama/deepseek-harness-mobile/ci.yml?branch=main&style=flat-square"></a>
+  <a href="https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/tmttimo5ratag/deepseek-harness-uncensored-id?style=flat-square"></a>
+  <a href="https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/tmttimo5ratag/deepseek-harness-uncensored-id/ci.yml?branch=main&style=flat-square"></a>
   <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square">
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square"></a>
 </p>
@@ -26,13 +26,13 @@
   <a href="README.th.md">ไทย</a>
 </p>
 
-DeepSeek Harness 是一个运行在你电脑上的 AI 编程代理，自带网页界面。DSH Mobile 连接到这个 harness，把同样的操作搬进原生 Android 应用。你可以在电脑前开始一个任务，然后在手机上跟进进度、回答它的提问、批准它要执行的命令。
+DeepSeek Harness 是一个运行在你电脑上的 AI 编程代理，自带网页界面。DeepSHU 连接到这个 harness，把同样的操作搬进原生 Android 应用。你可以在电脑前开始一个任务，然后在手机上跟进进度、回答它的提问、批准它要执行的命令。
 
 你不需要电脑。在大多数 Android 手机上，应用可以自己运行 harness：点一次**设置**，手机就有了自己的 harness。如果你已经在电脑上运行 harness，应用也可以连接它，通过家里的 Wi-Fi，或者通过中继在任何地方连接。
 
 这是一个非官方的社区应用。
 
-[项目主页](https://dshm.zyphite.com)用一页做了概览，完整的用户指南在 [wiki](https://github.com/sorsama/deepseek-harness-mobile/wiki)。
+[项目主页](https://dshm.zyphite.com)用一页做了概览，完整的用户指南在 [wiki](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki)。
 
 有问题、遇到困难，或者只是想聊聊？欢迎加入 [Discord](https://discord.gg/KNQSuDfhYv)。
 
@@ -86,7 +86,7 @@ DeepSeek Harness 是一个运行在你电脑上的 AI 编程代理，自带网�
 - **能做什么。** 对话、代理和子代理、文件和 shell 命令（`git`、`node`、`npm`、`curl`，更多工具可用 `apt-get` 安装）、克隆 Git 仓库，以及应用连接电脑上的 harness 时能做的一切。
 - **不能做什么。** 在沙箱里运行命令（Android 不允许应用内有沙箱），访问你的照片、下载或其他应用，或在手机上运行模型。它通过互联网连接你的模型服务商。
 - **命令。** 你来决定代理要运行命令时怎么办：**直接运行**，或**先问我**，后者会完整显示每条命令，等你允许或拒绝。无论哪种，harness 都留在应用内部；命令可以上网，也能修改 harness 自己的文件和项目。
-- **你的文件。** 项目保存在应用里，并在系统文件应用中以 **DSH Mobile** 显示，你可以打开它们、复制文件进出，或把项目打包成 zip 分享。
+- **你的文件。** 项目保存在应用里，并在系统文件应用中以 **DeepSHU** 显示，你可以打开它们、复制文件进出，或把项目打包成 zip 分享。
 - **更新。** harness 的新版本不需要更新应用就能获得：应用只提醒你一次，你点更新时安装（如果打开了自动安装，也可以在 Wi-Fi 下自己装）。新版本启动不了时，会自动换回之前的版本。应用本身在**设置，关于**里更新。这两者是分开的。
 - **保持运行。** Android 会停止后台工作。harness 页面有一个检查清单（通知、电池、后台进程限制），有些手机厂商还需要单独设置。
 
@@ -96,7 +96,7 @@ DeepSeek Harness 是一个运行在你电脑上的 AI 编程代理，自带网�
 
 ### 1. 安装应用
 
-从[最新版本](https://github.com/sorsama/deepseek-harness-mobile/releases/latest)下载 APK 并安装。需要 Android 8.0 或更高版本。
+从[最新版本](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/releases/latest)下载 APK 并安装。需要 Android 8.0 或更高版本。
 
 ### 2. 让 harness 可以被访问
 
@@ -114,7 +114,7 @@ dsh web --host 192.168.1.20
 
 #### 不在家时
 
-安装 [dsh-relay](https://github.com/sorsama/deepseek-harness-relay)。这是一个 harness 插件，提供密码、加密和设备配对。然后在应用里选择**中继**，扫描配对二维码。[wiki 上的 Relay 页面](https://github.com/sorsama/deepseek-harness-mobile/wiki/Relay)有完整的步骤。
+安装 [dsh-relay](https://github.com/sorsama/deepseek-harness-relay)。这是一个 harness 插件，提供密码、加密和设备配对。然后在应用里选择**中继**，扫描配对二维码。[wiki 上的 Relay 页面](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki/Relay)有完整的步骤。
 
 #### USB 数据线或模拟器
 
@@ -132,13 +132,13 @@ dsh web --host 192.168.1.20
 
 ### 3. 开始工作
 
-从列表里选一个会话（从屏幕左边缘向右滑），或者新建一个。连接失败时，应用会说明原因，wiki 的[疑难解答页面](https://github.com/sorsama/deepseek-harness-mobile/wiki/Troubleshooting)就是按这些提示来组织的。
+从列表里选一个会话（从屏幕左边缘向右滑），或者新建一个。连接失败时，应用会说明原因，wiki 的[疑难解答页面](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki/Troubleshooting)就是按这些提示来组织的。
 
 ## 社区与帮助
 
 - **提问、求助和闲聊：**[Discord 服务器](https://discord.gg/KNQSuDfhYv)。
-- **Bug 和功能建议：**[GitHub Issues](https://github.com/sorsama/deepseek-harness-mobile/issues)。
-- **安全问题：**请通过[安全政策](https://github.com/sorsama/deepseek-harness-mobile/security/policy)私下报告，不要发在 Discord 或公开的 issue 里。
+- **Bug 和功能建议：**[GitHub Issues](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/issues)。
+- **安全问题：**请通过[安全政策](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/security/policy)私下报告，不要发在 Discord 或公开的 issue 里。
 
 ## 安全
 
@@ -151,7 +151,7 @@ dsh web --host 192.168.1.20
 
 ## 兼容性
 
-DSH Mobile 针对 **DeepSeek Harness 0.2.2-rc.5** 测试。最早到 0.1.6 的旧版 harness 大部分功能仍然可用，但较新的功能需要较新的 harness。[兼容性表](docs/COMPATIBILITY.md)列出了每个应用版本对应的 harness 版本。
+DeepSHU 针对 **DeepSeek Harness 0.2.2-rc.5** 测试。最早到 0.1.6 的旧版 harness 大部分功能仍然可用，但较新的功能需要较新的 harness。[兼容性表](docs/COMPATIBILITY.md)列出了每个应用版本对应的 harness 版本。
 
 ## 从源码构建
 

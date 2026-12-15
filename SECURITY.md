@@ -7,7 +7,7 @@ harness to your network.
 
 Two private channels, either is fine — please do not open a public issue:
 
-- **[Report a vulnerability](https://github.com/sorsama/deepseek-harness-mobile/security/advisories/new)**
+- **[Report a vulnerability](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/security/advisories/new)**
   on the Security tab, which keeps the report and the discussion private on GitHub.
 - Email **sor@zyphite.com**.
 

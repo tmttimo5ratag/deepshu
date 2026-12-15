@@ -1,6 +1,6 @@
 # Third-party notices
 
-DSH Mobile bundles or derives from the third-party material listed below. Runtime dependencies
+DeepSHU bundles or derives from the third-party material listed below. Runtime dependencies
 resolved by Gradle carry their own licences; this file covers material that ships *inside* this
 repository's sources.
 

@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/images/banner.jpg" alt="DSH Mobile, le DeepSeek Harness sur votre téléphone" width="100%">
+  <img src="docs/images/banner.jpg" alt="DeepSHU, le DeepSeek Harness sur votre téléphone" width="100%">
 </p>
 
-<h1 align="center">DSH Mobile</h1>
+<h1 align="center">DeepSHU</h1>
 
 <p align="center">
   Une application Android pour piloter un <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a> depuis votre téléphone.
@@ -11,8 +11,8 @@
 <p align="center">
   <a href="https://dshm.zyphite.com"><img alt="Website" src="https://img.shields.io/badge/website-dshm.zyphite.com-4176E6?style=flat-square"></a>
   <a href="https://discord.gg/KNQSuDfhYv"><img alt="Discord" src="https://img.shields.io/badge/Discord-join%20the%20chat-5865F2?style=flat-square&logo=discord&logoColor=white"></a>
-  <a href="https://github.com/sorsama/deepseek-harness-mobile/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/sorsama/deepseek-harness-mobile?style=flat-square"></a>
-  <a href="https://github.com/sorsama/deepseek-harness-mobile/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/sorsama/deepseek-harness-mobile/ci.yml?branch=main&style=flat-square"></a>
+  <a href="https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/tmttimo5ratag/deepseek-harness-uncensored-id?style=flat-square"></a>
+  <a href="https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/tmttimo5ratag/deepseek-harness-uncensored-id/ci.yml?branch=main&style=flat-square"></a>
   <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square">
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square"></a>
 </p>
@@ -27,7 +27,7 @@
 </p>
 
 Le DeepSeek Harness est un agent de programmation IA qui tourne sur votre ordinateur et dispose
-d'une interface web. DSH Mobile se connecte à ce harness et vous donne les mêmes contrôles dans
+d'une interface web. DeepSHU se connecte à ce harness et vous donne les mêmes contrôles dans
 une application Android native. Vous pouvez lancer une tâche depuis votre bureau, puis la suivre,
 répondre à ses questions et approuver ses commandes depuis votre téléphone.
 
@@ -39,7 +39,7 @@ Wi-Fi ou de n'importe où grâce à un relais.
 Il s'agit d'une application non officielle, développée par la communauté.
 
 Le [site du projet](https://dshm.zyphite.com) présente l'application sur une seule page, et le
-[wiki](https://github.com/sorsama/deepseek-harness-mobile/wiki) contient le guide d'utilisation complet.
+[wiki](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki) contient le guide d'utilisation complet.
 
 Une question, un blocage, ou simplement envie de discuter ? Rejoignez le [Discord](https://discord.gg/KNQSuDfhYv).
 
@@ -123,7 +123,7 @@ harness que sur un ordinateur, avec les mêmes sessions et les mêmes outils.
   ou votre refus. Dans les deux cas le harness reste dans l'application ; une commande peut utiliser
   internet et modifier les fichiers et projets du harness lui-même.
 - **Vos fichiers.** Les projets vivent dans l'application et apparaissent dans l'application
-  Fichiers du système sous **DSH Mobile** : vous pouvez les ouvrir, copier des fichiers dans les deux
+  Fichiers du système sous **DeepSHU** : vous pouvez les ouvrir, copier des fichiers dans les deux
   sens ou partager un projet en zip.
 - **Mises à jour.** Les nouvelles versions du harness arrivent sans mise à jour de l'application :
   elle vous prévient une fois et les installe quand vous touchez Mettre à jour (ou toute seule en
@@ -140,7 +140,7 @@ Le guide complet, avec un dépannage classé selon les messages de l'application
 
 ### 1. Installer l'application
 
-Téléchargez l'APK depuis la [dernière version](https://github.com/sorsama/deepseek-harness-mobile/releases/latest)
+Téléchargez l'APK depuis la [dernière version](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/releases/latest)
 et installez-le. Il vous faut Android 8.0 ou plus récent.
 
 ### 2. Rendre le harness accessible
@@ -171,7 +171,7 @@ d'un petit correctif à la place de `--host` ; voir [`harness/README.md`](harnes
 
 Installez [dsh-relay](https://github.com/sorsama/deepseek-harness-relay), un
 plugin du harness qui ajoute un mot de passe, le chiffrement et l'appairage des appareils. Choisissez
-ensuite **Relais** dans l'application et scannez le QR code d'appairage. La [page du wiki sur le relais](https://github.com/sorsama/deepseek-harness-mobile/wiki/Relay)
+ensuite **Relais** dans l'application et scannez le QR code d'appairage. La [page du wiki sur le relais](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki/Relay)
 explique la marche à suivre.
 
 #### Câble USB ou émulateur
@@ -199,14 +199,14 @@ chiffre la connexion, mais il ne vérifie pas qui se connecte. Voir
 
 Choisissez une session dans la liste (balayez depuis le bord gauche) ou démarrez-en une nouvelle.
 Si une connexion échoue, l'application en donne la raison, et la
-[page de dépannage](https://github.com/sorsama/deepseek-harness-mobile/wiki/Troubleshooting) du wiki
+[page de dépannage](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki/Troubleshooting) du wiki
 est organisée selon ces messages.
 
 ## Communauté et aide
 
 - **Questions, aide et discussion :** le [serveur Discord](https://discord.gg/KNQSuDfhYv).
-- **Bugs et demandes de fonctionnalités :** [GitHub Issues](https://github.com/sorsama/deepseek-harness-mobile/issues).
-- **Failles de sécurité :** signalez-les en privé via la [politique de sécurité](https://github.com/sorsama/deepseek-harness-mobile/security/policy), pas sur Discord ni dans une issue publique.
+- **Bugs et demandes de fonctionnalités :** [GitHub Issues](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/issues).
+- **Failles de sécurité :** signalez-les en privé via la [politique de sécurité](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/security/policy), pas sur Discord ni dans une issue publique.
 
 ## Sécurité
 
@@ -227,7 +227,7 @@ ordinateur. Autoriser une connexion revient à donner un accès shell.
 
 ## Compatibilité
 
-DSH Mobile est testé avec **DeepSeek Harness 0.2.2-rc.5**. Les versions plus anciennes du harness,
+DeepSHU est testé avec **DeepSeek Harness 0.2.2-rc.5**. Les versions plus anciennes du harness,
 jusqu'à la 0.1.6, fonctionnent encore pour l'essentiel, mais les fonctions récentes demandent un
 harness récent. Le [tableau de compatibilité](docs/COMPATIBILITY.md) indique quelle version de
 l'application va avec quel harness.

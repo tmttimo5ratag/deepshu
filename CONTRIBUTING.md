@@ -1,8 +1,8 @@
 # Contributing
 
-Thanks for your interest in DSH Mobile!
+Thanks for your interest in DeepSHU!
 
-Questions, or stuck on something? Ask on the [Discord](https://discord.gg/KNQSuDfhYv). Bugs and feature requests belong in [GitHub Issues](https://github.com/sorsama/deepseek-harness-mobile/issues).
+Questions, or stuck on something? Ask on the [Discord](https://discord.gg/KNQSuDfhYv). Bugs and feature requests belong in [GitHub Issues](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/issues).
 
 ## Setup
 
