@@ -63,7 +63,7 @@ export PATH="${'$'}PREFIX/bin:${'$'}PATH"
 
     fun startCommand(port: Int): TermuxCommand = TermuxCommand(
         script = startHarness(port),
-        label = "DSH Mobile: start harness",
+        label = "DeepSHU: start harness",
         timeoutMs = (READY_SECONDS + 30) * 1_000L,
         kind = TermuxCommandKind.START,
         port = port,
@@ -71,7 +71,7 @@ export PATH="${'$'}PREFIX/bin:${'$'}PATH"
 
     fun stopCommand(port: Int): TermuxCommand = TermuxCommand(
         script = stopHarness(),
-        label = "DSH Mobile: stop harness",
+        label = "DeepSHU: stop harness",
         timeoutMs = (GRACE_SECONDS + 15) * 1_000L,
         kind = TermuxCommandKind.STOP,
         port = port,
@@ -79,7 +79,7 @@ export PATH="${'$'}PREFIX/bin:${'$'}PATH"
 
     fun installCommand(apkUrl: String, apkName: String, sha256Url: String?): TermuxCommand = TermuxCommand(
         script = installApk(apkUrl, apkName, sha256Url),
-        label = "DSH Mobile: install update",
+        label = "DeepSHU: install update",
         timeoutMs = 10 * 60 * 1_000L,
         kind = TermuxCommandKind.INSTALL,
     )

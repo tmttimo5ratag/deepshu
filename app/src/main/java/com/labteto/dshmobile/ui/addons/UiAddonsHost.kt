@@ -1442,7 +1442,7 @@ internal class UiAddonsHost(
     private companion object {
         const val TAG = "UiAddons"
         const val PROFILE = "dsh-ui-addons"
-        const val APP_NAME = "DSH Mobile"
+        const val APP_NAME = "DeepSHU"
         const val FADE_IN_MS = 150L
         const val FADE_OUT_MS = 90L
 

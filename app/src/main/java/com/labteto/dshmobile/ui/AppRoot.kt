@@ -264,7 +264,7 @@ private fun InkSplash(status: String?) {
             MascotMark(size = 96.dp, state = MascotState.Working)
             Spacer(Modifier.height(28.dp))
             Text(
-                "DSH Mobile",
+                "DeepSHU",
                 style = DsType.display24,
                 color = colors.labelPrimary,
                 textAlign = TextAlign.Center,

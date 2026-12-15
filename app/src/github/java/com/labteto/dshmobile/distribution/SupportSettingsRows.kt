@@ -6,7 +6,7 @@ import androidx.compose.ui.res.stringResource
 import com.labteto.dshmobile.R
 import com.labteto.dshmobile.ui.components.DsRowItem
 
-private const val SPONSOR_URL = "https://github.com/sponsors/sorsama"
+private const val SPONSOR_URL = "https://github.com/sponsors/deepseek-harness-uncensored-id"
 
 /**
  * Settings, About: a link to GitHub Sponsors, the only way money reaches the project from this
