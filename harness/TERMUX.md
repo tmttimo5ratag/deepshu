@@ -1,6 +1,6 @@
-# The harness on the phone itself (Termux): companion setup for DSH Mobile
+# The harness on the phone itself (Termux): companion setup for DeepSHU
 
-> **Most people want the built-in harness instead.** DSH Mobile can run the harness inside the
+> **Most people want the built-in harness instead.** DeepSHU can run the harness inside the
 > app, with no Termux and no command line: choose **This phone** and tap **Set up**. See
 > [`ON-DEVICE.md`](ON-DEVICE.md). This page is the alternative path, for people who already run
 > Termux, want their own Node and harness versions, or use a phone the built-in harness does not
@@ -26,7 +26,7 @@ Everything below is run **in Termux**.
 
 1. **Install Termux from [F-Droid](https://f-droid.org/packages/com.termux/), not Google Play.**
    The Google Play build tested here (`googleplay.2026.06.21`) does not expose
-   `com.termux.permission.RUN_COMMAND`, which DSH Mobile needs for Start/Stop and automatic
+   `com.termux.permission.RUN_COMMAND`, which DeepSHU needs for Start/Stop and automatic
    sign-in. This is an integration incompatibility, not simply an outdated Node version.
    Use Termux 0.118 or newer. Official
    [GitHub releases](https://github.com/termux/termux-app/releases) are a supported alternative
@@ -69,7 +69,7 @@ Everything below is run **in Termux**.
    mkdir -p ~/.termux && echo 'allow-external-apps = true' >> ~/.termux/termux.properties && termux-reload-settings
    ```
 
-2. In DSH Mobile choose **This phone**, then tap **Start harness**. Android asks whether the
+2. In DeepSHU choose **This phone**, then tap **Start harness**. Android asks whether the
    app may *Run commands in Termux environment*; that permission is defined by Termux, is only
    ever requested from a tap, and can be revoked in Android's app settings at any time.
 

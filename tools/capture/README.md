@@ -1,6 +1,6 @@
 # dsh-mobile-capture
 
-Captures DSH Mobile traffic against a **running** DeepSeek Harness and writes the raw
+Captures DeepSHU traffic against a **running** DeepSeek Harness and writes the raw
 JSON exchanges into `capture-output/` (gitignored) for replay, inspection, or golden
 tests.
 

@@ -1,6 +1,6 @@
 # The harness on the phone itself (built-in): user guide
 
-DSH Mobile can run the DeepSeek Harness inside the app. There is no computer, no Termux and no
+DeepSHU can run the DeepSeek Harness inside the app. There is no computer, no Termux and no
 command line: the app downloads the harness once, starts it on the phone, and connects to it. This
 is the simplest way to use the app, and on a phone that supports it, a new install opens on it.
 
@@ -100,7 +100,7 @@ default takes effect after a restart, which the page offers.
 Projects live in the app's own storage, in a folder the harness calls `/workspaces`. To reach them
 from the rest of the phone:
 
-- **The Files app.** Your projects show as a storage location named **DSH Mobile** in the system
+- **The Files app.** Your projects show as a storage location named **DeepSHU** in the system
   Files app and in every app's file picker. Open, copy in and out, rename and delete there. It works
   with the harness stopped.
 - **Projects on this phone** (from the harness page, or the chat list's menu): sizes, rename,
@@ -117,7 +117,7 @@ Sessions and settings live in the harness's home, which is not shown in Files.
   new release does not start, the previous one comes back by itself. **Go back** returns to the
   release before. **Install updates by themselves** is off by default; when on, it installs only on
   Wi-Fi and only while no chat is working.
-- **The app.** Settings, About shows a newer DSH Mobile with **Download and install**: the app
+- **The app.** Settings, About shows a newer DeepSHU with **Download and install**: the app
   downloads it, checks it and hands it to Android's installer. The first time, Android asks you to
   allow installs from this app. These are two separate updates, with separate notifications.
   Installing an app update closes the app and the harness with it. If the harness was running (or
@@ -131,9 +131,9 @@ notification and keeps the phone awake (switch **Keep the phone awake** off on t
 you prefer). The harness page has a **Keep it running** checklist:
 
 - **Notifications on.** The running notification is what keeps the app alive.
-- **Battery: Unrestricted.** Android Settings, Apps, DSH Mobile, Battery.
+- **Battery: Unrestricted.** Android Settings, Apps, DeepSHU, Battery.
 - **Background process limit.** Android 12 and 13 stop apps that run many processes in the
-  background; keep DSH Mobile open while long work runs. On Android 14 and newer, turn on **Disable
+  background; keep DeepSHU open while long work runs. On Android 14 and newer, turn on **Disable
   child process restrictions** in Developer options.
 - **Phone makers' own battery savers** (Xiaomi, Huawei, Samsung, OnePlus, Oppo, Vivo and others)
   can stop the app anyway. [dontkillmyapp.com](https://dontkillmyapp.com/) shows the setting for
@@ -165,7 +165,7 @@ running shows *Waiting for the network* instead and resumes by itself.
 A downloaded file failed its checksum or signature. Nothing was installed. Try again; if it keeps
 happening on one network, try another (something on the way is changing the files).
 
-### "This harness needs DSH Mobile … or newer."
+### "This harness needs DeepSHU … or newer."
 
 The latest harness release needs a newer app. Tap **Update the app**: the app's own update check
 runs and offers the download.
@@ -192,7 +192,7 @@ the screen off, work through **Keeping it running**. Your sessions are safe.
 ### "The harness couldn't be started on this phone."
 
 The phone refused to run the runtime's programs. Share the log with the project
-([issues](https://github.com/sorsama/deepseek-harness-mobile/issues)); include the phone model and
+([issues](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/issues)); include the phone model and
 Android version.
 
 ### "The update didn't finish, and the harness on your phone is unchanged." / "The new version didn't start, so the previous one is back."

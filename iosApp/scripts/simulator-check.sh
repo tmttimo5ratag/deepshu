@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs the debug app in an iOS simulator against the fixture harnesses and checks what it says.
 #
-#   simulator-check.sh <simulator udid> <path to "DSH Mobile.app" built for the simulator> <output dir> [fixtures log]
+#   simulator-check.sh <simulator udid> <path to "DeepSHU.app" built for the simulator> <output dir> [fixtures log]
 #
 # With SIM_IPAD_UDID set to an iPad simulator, the session list scenarios also run there (the list is docked as a pane
 # on an iPad); their screenshots go to <output dir>/drawer/, next to the iPhone ones.
@@ -11,7 +11,7 @@
 #
 # The fixtures are `mock-harness --ci-fixtures` (see CiFixtures in :mock-harness), listening on
 # 127.0.0.1, which a simulator shares with the Mac. The app is driven by the debug-build launch
-# arguments (`-DshConnectAddress`, `-DshAutoConnect`, `-DshSignInToken`, ...; see DSHMobileApp.swift), which
+# arguments (`-DshConnectAddress`, `-DshAutoConnect`, `-DshSignInToken`, ...; see DeepSHUMobileApp.swift), which
 # go down the same path as typing the address and tapping. Each scenario waits for the one result line the app writes to
 # Documents/dsh-connect-result.txt (a file, so nothing depends on how the console is buffered),
 # asserts on it, and takes a screenshot into the output directory.

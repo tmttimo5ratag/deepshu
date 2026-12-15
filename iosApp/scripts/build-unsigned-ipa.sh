@@ -2,7 +2,7 @@
 # Builds the unsigned device .ipa: build/ipa/DSH-Mobile-<version>-unsigned.ipa
 #
 # Needs macOS with Xcode, a JDK 17 and XcodeGen. It archives the Release build for a generic iOS device
-# with code signing off, then packs Payload/DSH Mobile.app into a zip. Nothing in the result is signed,
+# with code signing off, then packs Payload/DeepSHU.app into a zip. Nothing in the result is signed,
 # so it installs on no iPhone as it is: Sideloadly and AltStore re-sign it with the installer's own
 # Apple ID (docs/IOS.md, "Installing on an iPhone"). It then checks what it built: arm64 only, no
 # signature, and the repo's version in the Info.plist.
@@ -14,13 +14,13 @@ eval "$(iosApp/scripts/version.sh)"
 iosApp/generate.sh
 
 mkdir -p build/ios-reports
-xcodebuild archive -project iosApp/DSHMobile.xcodeproj -scheme DSHMobile -configuration Release \
-  -destination 'generic/platform=iOS' -archivePath build/ios-archive/DSHMobile.xcarchive \
+xcodebuild archive -project iosApp/DeepSHUMobile.xcodeproj -scheme DeepSHUMobile -configuration Release \
+  -destination 'generic/platform=iOS' -archivePath build/ios-archive/DeepSHUMobile.xcarchive \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
   2>&1 | tee build/ios-reports/xcodebuild-archive.log
 
-app="build/ios-archive/DSHMobile.xcarchive/Products/Applications/DSH Mobile.app"
-test -d "$app" || { echo "::error::the archive has no DSH Mobile.app"; exit 1; }
+app="build/ios-archive/DeepSHUMobile.xcarchive/Products/Applications/DeepSHU.app"
+test -d "$app" || { echo "::error::the archive has no DeepSHU.app"; exit 1; }
 
 rm -rf build/ipa
 mkdir -p build/ipa/Payload
@@ -32,7 +32,7 @@ ls -l "build/ipa/$ipa"
 echo "--- what is in it"
 unzip -l "build/ipa/$ipa" | tail -n 20
 echo "--- architectures"
-archs="$(lipo -archs "$app/DSH Mobile")"
+archs="$(lipo -archs "$app/DeepSHU")"
 echo "$archs"
 echo "--- signature (expected: not signed)"
 codesign -dv "$app" 2>&1 || true

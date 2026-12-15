@@ -1,4 +1,4 @@
-# DSH Mobile — LAN-mode patch for the DeepSeek Harness web profile.
+# DeepSHU — LAN-mode patch for the DeepSeek Harness web profile.
 # Merge this row into $DSH_HOME/profiles/web/cordis.patch.yml (default
 # ~/.dsh/profiles/web/cordis.patch.yml). A patch row replaces the targeted
 # row's whole config, so name/inject are restated.

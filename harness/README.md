@@ -1,10 +1,10 @@
-# LAN setup for DSH Mobile
+# LAN setup for DeepSHU
 
 This guide targets harness `0.2.1-rc.2`. The patch instructions below remain
 available for `0.2.0-rc.1`, `0.1.7-rc.x`, and `0.1.6-alpha.x`.
 
 The harness authenticates every API call and WebSocket stream. On startup it prints a
-root URL containing a launch token. In DSH Mobile, connect to the host, choose **Sign in**,
+root URL containing a launch token. In DeepSHU, connect to the host, choose **Sign in**,
 and paste that startup link or its token. The app exchanges it for the host's browser
 session cookie through the existing transport. A token is accepted only by the root
 exchange; it is not an API bearer token. Keep the startup link private.
@@ -74,7 +74,7 @@ a valid browser session gets 401.
    dsh web --trusted-host myhost.local
    ```
 
-4. In DSH Mobile, make sure **Local network** is selected on the connect
+4. In DeepSHU, make sure **Local network** is selected on the connect
    screen, then tap **Scan network** or enter `192.168.1.20` / `3080` manually.
    Relay mode will not find a harness patched this way — it looks for relays.
 
