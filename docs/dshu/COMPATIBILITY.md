@@ -108,3 +108,27 @@ Catatan jujur: konfirmasi security-entry hanya dieksekusi di level RPC oleh suit
 
 - Klien: core/wire/*, sharedUi/data/SessionStore.kt, app/src/main/connection/*, app/src/github{,Debug,Release}/* pada SHA 9f90da4.
 - Server: packages/{api/gateway,api/session-controller,api/terminal-controller,api/job-controller,api/workspace-controller,api/workspace-files,host/authentication-token,client/connection,client/file-upload,goal/goal,account/deepseek-account,interaction/*,subagent/subagent,skill/skill,boot/plugin-manager,boot/plugin-market,host/plugin-inventory,feedback/message-feedback,preset/agent-preset-registry,settings-controller…} pada SHA 29ec5f3.
+
+## 10. Katalog command & skill — Putaran C (C1–C3, SHA 29ec5f3)
+
+| command | ada di web (bukti) | sumber backend | dikirim lewat wire? | diterima model mobile? | tampil di mobile? | penyebak akar (file:baris) | klasifikasi |
+|---|---|---|---|---|---|---|---|
+| /goal | ya (builtin.ts:6) | harness builtin | ya — commands/list | ya | ya | — | COCOK |
+| /plan | ya (builtin.ts:7) | harness builtin | ya | ya | ya | — | COCOK |
+| /feedback | ya (builtin.ts:8) | harness builtin | ya | ya | ya | — | COCOK |
+| /compact | ya (builtin.ts:9) | harness builtin | ya | ya | ya | — | COCOK |
+| /permission | ya (builtin.ts:10) | harness builtin | ya | ya | ya | — | COCOK |
+| /export | ya (builtin.ts:11) | harness builtin | ya | ya | ya | — | COCOK |
+| /btw | ya (asides/index.ts:327) | kontribusi klien web via ctx.commandUi.register | TIDAK pernah | tidak | tidak | klien mobile tidak punya commandUi.register | BUTUI UI BARU (zona terlarang) |
+| /side | ya (asides/index.ts:335) | kontribusi klien web | TIDAK pernah | tidak | tidak | sama | BUTUI UI BARU (zona terlarang) |
+| /clear | ya (asides/index.ts:352) | kontribusi klien web (action, clear aside) | TIDAK pernah | tidak | tidak | sama | BUTUI UI BARU (zona terlarang) |
+| /model | ya (ui-model-selection/src/client/index.ts:132) | kontribusi klien web (popupSelect) | TIDAK pernah | tidak | tidak | sama; butuh pemilih model | BUTUI UI BARU (zona terlarang) |
+| /file | ya (ui-conversation/src/client/apply.ts:325) | kontribusi klien web (picker) | TIDAK pernah | tidak | tidak | sama; butuh file picker | BUTUI UI BARU (zona terlarang) |
+| /permission (decoration) | ya (ui-permission-presets/src/client/index.ts:188) | kontribusi klien web (decoration → popupSelect) | TIDAK pernah | tidak | tidak | sama | BUTUI UI BARU (zona terlarang) |
+
+Kesimpulan C3:
+- Bukan bug filter/allowlist di klien mobile. Panel Perintah mobile merender persis apa yang datang dari `commands/list` (DshApiClient.kt:822 → CommandDtos.kt:33 → SessionStore.kt:680).
+- `/btw`, `/side`, `/clear`, `/model`, `/file`, `/permission-decorate` adalah kontribusi sisi-klien WEB (`ctx.commandUi.register` di packages/client/ui-*), tidak pernah masuk wire. Muncul di mobile butuh implementasi klien (UI + register lokal), yaitu zona terlarang (app/ui, sharedUi) → catatan konflik di `/tmp/zone_conflict_note_3.md`, tidak diterapkan diam-diam.
+- `/goal` dan `/plan` memang dari backend (builtin.ts:6-7), bukan dibuat klien.
+- Skill 17 di mobile = `skills/list` per sesi (SessionSkillCatalog.list, skill-catalog.ts:35-91), sumber sama dengan web → COCOK di level data.
+- Data path mobile (decode toleran, refresh per-sesi, capability gating) sudah benar di zona adaptasi → tidak ada patch C4 yang diperlukan untuk data path.
