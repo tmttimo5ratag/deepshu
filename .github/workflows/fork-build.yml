@@ -1,0 +1,72 @@
+name: fork-build
+
+on:
+  push:
+    branches: [ fork/dev ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        # actions/checkout v4.2.2
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Set up JDK 17
+        # actions/setup-java v4.7.0
+        uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        # android-actions/setup-android v3.2.2
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+
+      - name: Setup Gradle
+        # gradle/actions/setup-gradle v4.4.0 (repo: gradle/actions)
+        uses: gradle/actions/setup-gradle@18f1c6724d5bcb313b5c5ef536430a31e5c5b455
+
+      - name: Validate Gradle wrapper
+        run: ./gradlew --version --no-daemon
+
+      - name: Core JVM unit tests
+        run: ./gradlew :core:jvmTest --no-daemon
+
+      - name: App unit tests (githubDebug)
+        run: ./gradlew :app:testGithubDebugUnitTest --no-daemon
+
+      - name: Build github debug APK
+        run: ./gradlew :app:assembleGithubDebug --no-daemon
+
+      - name: Build github release APK (unsigned, no signing, no secrets)
+        run: ./gradlew :app:assembleGithubRelease --no-daemon
+
+      - name: Generate SHA256SUMS
+        run: |
+          cd app/build/outputs/apk
+          find . -name '*.apk' -type f -exec sha256sum {} \; | sort > "$RUNNER_TEMP/SHA256SUMS.txt"
+          cat "$RUNNER_TEMP/SHA256SUMS.txt"
+
+      - name: Upload artifacts (APKs + checksums + test reports)
+        # actions/upload-artifact v4.6.2
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: deepshu-build
+          path: |
+            app/build/outputs/apk/github/debug/app-github-debug.apk
+            app/build/outputs/apk/github/release/app-github-release-unsigned.apk
+            ${{ runner.temp }}/SHA256SUMS.txt
+            app/build/reports/tests/**
+          if-no-files-found: warn
+
+  # Conformance is NOT run on regular CI: it needs a prebuilt harness checkout
+  # (DSH_HARNESS_SRC with a built system.node) which is not reproducible from
+  # this repo alone, and booting the full harness here would exceed the free
+  # runner budget. It stays a local-only gate; see docs/dshu/BUILD.md.
