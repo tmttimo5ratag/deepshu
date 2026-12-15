@@ -220,7 +220,7 @@ class RuntimeEngineTest {
         assertEquals(listOf("dsh web: http://127.0.0.1:3080/?token=engineTestToken123" to 3080), signIns)
         // Per-start files: device DNS, the CPU count, and the home skeleton from the base.
         assertEquals(
-            "# Written by DSH Mobile at harness start from the device's DNS servers.\nnameserver 10.0.2.3\n",
+            "# Written by DeepSHU at harness start from the device's DNS servers.\nnameserver 10.0.2.3\n",
             File(fx.layout.run, "resolv.conf").readText(),
         )
         assertEquals(4, File(fx.layout.run, "proc-stat").readLines().count { Regex("^cpu\\d+ ").containsMatchIn(it) })

@@ -16,10 +16,10 @@ class MarkdownPageTest {
 
     private val readme = """
         <p align="center">
-          <img src="docs/images/banner.jpg" alt="DSH Mobile banner" width="100%">
+          <img src="docs/images/banner.jpg" alt="DeepSHU banner" width="100%">
         </p>
 
-        <h1 align="center">DSH Mobile</h1>
+        <h1 align="center">DeepSHU</h1>
 
         <p align="center">
           An Android app for a <a href="https://example.com/harness">harness</a>.
@@ -49,9 +49,9 @@ class MarkdownPageTest {
     @Test
     fun readmeKeepsItsHtmlLayoutInsteadOfShowingTags() {
         val html = page(readme).html
-        assertTrue(html, html.contains("<h1 align=\"center\">DSH Mobile</h1>"))
+        assertTrue(html, html.contains("<h1 align=\"center\">DeepSHU</h1>"))
         assertTrue(html, html.contains("<p align=\"center\">"))
-        assertTrue(html, html.contains("<img src=\"docs/images/banner.jpg\" alt=\"DSH Mobile banner\" width=\"100%\">"))
+        assertTrue(html, html.contains("<img src=\"docs/images/banner.jpg\" alt=\"DeepSHU banner\" width=\"100%\">"))
         assertTrue(html, html.contains("<a href=\"https://example.com/harness\">harness</a>"))
         // The markdown after the html blocks is still markdown.
         assertTrue(html, html.contains("<h2 id=\"screenshots\">Screenshots</h2>"))

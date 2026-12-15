@@ -315,7 +315,7 @@ class RelayConformanceTest {
 
     private companion object {
         const val SRC_ENV = "DSH_RELAY_SRC"
-        const val DEFAULT_SRC = "D:/LabTeto/deepseek-harness-mobile-plugin"
+        const val DEFAULT_SRC = "D:/LabTeto/DeepSHU-Fork-plugin"
 
         /**
          * Written beside the relay's own sources so its relative imports resolve, and so the

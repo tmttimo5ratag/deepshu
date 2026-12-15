@@ -177,10 +177,10 @@ class UiSyncProtocolTest {
 
     @Test
     fun `host messages carry the version their type and their fields`() {
-        val hello = sent(UiSyncHostMessage.Hello("DSH Mobile", "0.26.0"))
+        val hello = sent(UiSyncHostMessage.Hello("DeepSHU", "0.26.0"))
         assertEquals(1, hello.getValue("v").jsonPrimitive.content.toInt())
         assertEquals("host/hello", hello.getValue("type").jsonPrimitive.content)
-        assertEquals("DSH Mobile", hello.getValue("app").jsonObject.getValue("name").jsonPrimitive.content)
+        assertEquals("DeepSHU", hello.getValue("app").jsonObject.getValue("name").jsonPrimitive.content)
         assertFalse("requestId" in hello)
 
         val theme = sent(UiSyncHostMessage.Theme(dark = true))
