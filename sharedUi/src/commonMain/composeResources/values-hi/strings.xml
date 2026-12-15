@@ -480,7 +480,7 @@
     <string name="pair_fail_not_a_relay">%1$s ने जवाब दिया, पर वह पेयरिंग नहीं लेता। रिले ने शुरू होते समय जो पता दिखाया था, वही इस्तेमाल करें, harness का अपना पता नहीं।</string>
     <string name="pair_fail_rate_limited">बहुत ज़्यादा कोशिशें। %1$d सेकंड रुकें और फिर कोशिश करें।</string>
     <string name="pair_fail_rejected">रिले ने यह कोड नहीं माना। कोड सिर्फ़ एक बार चलते हैं और कुछ मिनट में खत्म हो जाते हैं। पेयरिंग पेज दोबारा लोड करके नया कोड आज़माएँ।</string>
-    <string name="pair_fail_too_new">यह कोड एक नए रिले (वर्शन %1$d) का है, जिसे यह ऐप नहीं समझता। DSH Mobile अपडेट करें।</string>
+    <string name="pair_fail_too_new">यह कोड एक नए रिले (वर्शन %1$d) का है, जिसे यह ऐप नहीं समझता। DeepSHU अपडेट करें।</string>
     <string name="pair_fail_unreachable">%1$s तक नहीं पहुँचा जा सका। पता जाँचें, और यह भी कि रिले चल रहा है और इस फ़ोन से पहुँच में है।</string>
     <string name="pair_fail_url">रिले का पता https:// सहित लिखें</string>
     <string name="pair_hero_title">पेयरिंग कोड स्कैन करें</string>
@@ -568,7 +568,8 @@
     <string name="runtime_action_use_port">पोर्ट %1$s इस्तेमाल करें</string>
     <string name="runtime_button_starting">शुरू हो रहा है…</string>
     <string name="runtime_button_stopping">रुक रहा है…</string>
-    <string name="runtime_issue_app_too_old">इस harness के लिए DSH Mobile %1$s या नया वर्शन चाहिए।</string>
+    <string name="runtime_issue_app_too_old">इस harness के लिए DeepSHU %1$s या नया वर्शन चाहिए।</string>
+    <string name="runtime_issue_checks_disabled">This build has no runtime update source yet, so release checks are off.</string>
     <string name="runtime_issue_crashed">harness अपने आप रुक गया।</string>
     <string name="runtime_issue_exited">harness शुरू होते समय रुक गया।</string>
     <string name="runtime_issue_launch_failed">इस फ़ोन पर harness शुरू नहीं हो सका।</string>
@@ -598,7 +599,7 @@
     <string name="runtime_switch_auto_start">ऐप खुलने पर बिल्ट-इन harness शुरू करें</string>
     <string name="runtime_switch_auto_start_hint">सिर्फ़ यह फ़ोन मोड में, और सिर्फ़ तब जब वह पहले से न चल रहा हो।</string>
     <string name="scan_camera_allow">कैमरे की अनुमति दें</string>
-    <string name="scan_camera_body">रिले का पेयरिंग कोड पढ़ने के लिए DSH Mobile को कैमरे की ज़रूरत है। आठ अंकों का कोड टाइप करके भी काम चल जाएगा। वह वही कोड है।</string>
+    <string name="scan_camera_body">रिले का पेयरिंग कोड पढ़ने के लिए DeepSHU को कैमरे की ज़रूरत है। आठ अंकों का कोड टाइप करके भी काम चल जाएगा। वह वही कोड है।</string>
     <string name="scan_camera_denied">कैमरे की अनुमति नहीं है। इसे सेटिंग्स में दें, या कोड टाइप करें।</string>
     <string name="scan_camera_failed">कैमरा शुरू नहीं हो सका। हो सकता है कोई दूसरा ऐप इसे इस्तेमाल कर रहा हो। उस ऐप को बंद करके फिर कोशिश करें, या कोड टाइप करें।</string>
     <string name="scan_camera_missing">इस डिवाइस में कोई कैमरा नहीं है। कोड टाइप करें।</string>

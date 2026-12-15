@@ -480,7 +480,7 @@
     <string name="pair_fail_not_a_relay">%1$s ตอบกลับ แต่ไม่รับการจับคู่ ให้ใช้ที่อยู่ที่รีเลย์แสดงตอนเริ่มทำงาน ไม่ใช่ที่อยู่ของ harness เอง</string>
     <string name="pair_fail_rate_limited">ลองหลายครั้งเกินไป รอ %1$d วินาทีแล้วลองอีกครั้ง</string>
     <string name="pair_fail_rejected">รีเลย์ไม่รับรหัสนี้ รหัสใช้ได้ครั้งเดียวและหมดอายุภายในไม่กี่นาที โหลดหน้าจับคู่ใหม่แล้วลองรหัสใหม่</string>
-    <string name="pair_fail_too_new">รหัสนี้มาจากรีเลย์เวอร์ชัน %1$d ซึ่งใหม่เกินกว่าที่แอปนี้รองรับ ให้อัปเดต DSH Mobile</string>
+    <string name="pair_fail_too_new">รหัสนี้มาจากรีเลย์เวอร์ชัน %1$d ซึ่งใหม่เกินกว่าที่แอปนี้รองรับ ให้อัปเดต DeepSHU</string>
     <string name="pair_fail_unreachable">ติดต่อ %1$s ไม่ได้ ตรวจดูว่าที่อยู่ถูกต้อง รีเลย์กำลังทำงาน และโทรศัพท์เครื่องนี้เข้าถึงได้</string>
     <string name="pair_fail_url">พิมพ์ที่อยู่รีเลย์ให้ครบ รวมถึง https://</string>
     <string name="pair_hero_title">สแกนรหัสจับคู่</string>
@@ -568,7 +568,8 @@
     <string name="runtime_action_use_port">ใช้พอร์ต %1$s</string>
     <string name="runtime_button_starting">กำลังเริ่ม…</string>
     <string name="runtime_button_stopping">กำลังหยุด…</string>
-    <string name="runtime_issue_app_too_old">harness นี้ต้องใช้ DSH Mobile %1$s ขึ้นไป</string>
+    <string name="runtime_issue_app_too_old">harness นี้ต้องใช้ DeepSHU %1$s ขึ้นไป</string>
+    <string name="runtime_issue_checks_disabled">This build has no runtime update source yet, so release checks are off.</string>
     <string name="runtime_issue_crashed">harness หยุดไปเอง</string>
     <string name="runtime_issue_exited">harness หยุดไประหว่างที่กำลังเริ่ม</string>
     <string name="runtime_issue_launch_failed">เริ่ม harness บนเครื่องนี้ไม่ได้</string>
@@ -598,7 +599,7 @@
     <string name="runtime_switch_auto_start">เริ่ม harness ในตัวเมื่อเปิดแอป</string>
     <string name="runtime_switch_auto_start_hint">เฉพาะในโหมดเครื่องนี้ และเฉพาะเมื่อยังไม่ได้ทำงานอยู่</string>
     <string name="scan_camera_allow">อนุญาตกล้อง</string>
-    <string name="scan_camera_body">DSH Mobile ต้องใช้กล้องเพื่ออ่านรหัสจับคู่ของรีเลย์ หรือจะพิมพ์รหัสแปดหลักแทนก็ได้ เป็นรหัสเดียวกัน</string>
+    <string name="scan_camera_body">DeepSHU ต้องใช้กล้องเพื่ออ่านรหัสจับคู่ของรีเลย์ หรือจะพิมพ์รหัสแปดหลักแทนก็ได้ เป็นรหัสเดียวกัน</string>
     <string name="scan_camera_denied">แอปยังเข้าถึงกล้องไม่ได้ อนุญาตได้ในการตั้งค่า หรือพิมพ์รหัสแทน</string>
     <string name="scan_camera_failed">เปิดกล้องไม่ได้ อาจมีแอปอื่นใช้อยู่ ปิดแอปนั้นแล้วลองอีกครั้ง หรือพิมพ์รหัสแทน</string>
     <string name="scan_camera_missing">อุปกรณ์นี้ไม่มีกล้อง ให้พิมพ์รหัสแทน</string>

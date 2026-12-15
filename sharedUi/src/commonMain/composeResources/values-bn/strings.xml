@@ -480,7 +480,7 @@
     <string name="pair_fail_not_a_relay">%1$s সাড়া দিয়েছে, কিন্তু সেটি পেয়ারিং নেয় না। রিলে চালু হওয়ার সময় যে ঠিকানা দেখিয়েছিল সেটিই ব্যবহার করুন, harness-এর নিজের ঠিকানা নয়।</string>
     <string name="pair_fail_rate_limited">অনেকবার চেষ্টা হয়েছে। %1$d সেকেন্ড অপেক্ষা করে আবার চেষ্টা করুন।</string>
     <string name="pair_fail_rejected">রিলে এই কোডটি নেয়নি। কোড একবারই কাজ করে আর কয়েক মিনিট পরে মেয়াদ শেষ হয়ে যায়। পেয়ারিং পেজ আবার লোড করে নতুন কোডটি দিন।</string>
-    <string name="pair_fail_too_new">এই কোডটি এমন একটি নতুন রিলের (ভার্সন %1$d), যেটি এই অ্যাপ বোঝে না। DSH Mobile আপডেট করুন।</string>
+    <string name="pair_fail_too_new">এই কোডটি এমন একটি নতুন রিলের (ভার্সন %1$d), যেটি এই অ্যাপ বোঝে না। DeepSHU আপডেট করুন।</string>
     <string name="pair_fail_unreachable">%1$s-এ পৌঁছানো গেল না। ঠিকানাটি দেখে নিন, আর রিলে চালু আছে কি না এবং এই ফোন থেকে পৌঁছানো যায় কি না তা-ও দেখুন।</string>
     <string name="pair_fail_url">রিলের ঠিকানা https:// সহ লিখুন</string>
     <string name="pair_hero_title">পেয়ারিং কোড স্ক্যান করুন</string>
@@ -568,7 +568,8 @@
     <string name="runtime_action_use_port">পোর্ট %1$s ব্যবহার করুন</string>
     <string name="runtime_button_starting">চালু হচ্ছে…</string>
     <string name="runtime_button_stopping">থামছে…</string>
-    <string name="runtime_issue_app_too_old">এই harness-এর জন্য DSH Mobile %1$s বা নতুন সংস্করণ লাগবে।</string>
+    <string name="runtime_issue_app_too_old">এই harness-এর জন্য DeepSHU %1$s বা নতুন সংস্করণ লাগবে।</string>
+    <string name="runtime_issue_checks_disabled">This build has no runtime update source yet, so release checks are off.</string>
     <string name="runtime_issue_crashed">harness নিজে থেকেই থেমে গেছে।</string>
     <string name="runtime_issue_exited">চালু হওয়ার সময় harness থেমে গেছে।</string>
     <string name="runtime_issue_launch_failed">এই ফোনে harness চালু করা গেল না।</string>
@@ -598,7 +599,7 @@
     <string name="runtime_switch_auto_start">অ্যাপ খুললে বিল্ট-ইন harness চালু করুন</string>
     <string name="runtime_switch_auto_start_hint">শুধু এই ফোন মোডে, আর শুধু যদি এটি আগে থেকে চালু না থাকে।</string>
     <string name="scan_camera_allow">ক্যামেরার অনুমতি দিন</string>
-    <string name="scan_camera_body">রিলের পেয়ারিং কোড পড়তে DSH Mobile-এর ক্যামেরা দরকার। আট অঙ্কের কোডটি টাইপ করলেও চলবে, ওটা একই কোড।</string>
+    <string name="scan_camera_body">রিলের পেয়ারিং কোড পড়তে DeepSHU-এর ক্যামেরা দরকার। আট অঙ্কের কোডটি টাইপ করলেও চলবে, ওটা একই কোড।</string>
     <string name="scan_camera_denied">ক্যামেরার অনুমতি বন্ধ আছে। সেটিংসে গিয়ে অনুমতি দিন, অথবা কোডটি টাইপ করুন।</string>
     <string name="scan_camera_failed">ক্যামেরা চালু করা যায়নি। হয়তো অন্য কোনো অ্যাপ সেটি ব্যবহার করছে। ওই অ্যাপ বন্ধ করে আবার চেষ্টা করুন, অথবা কোডটি টাইপ করুন।</string>
     <string name="scan_camera_missing">এই ডিভাইসে ক্যামেরা নেই। কোডটি টাইপ করুন।</string>

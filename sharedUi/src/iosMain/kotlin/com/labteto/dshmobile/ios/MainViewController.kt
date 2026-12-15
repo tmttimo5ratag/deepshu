@@ -19,7 +19,7 @@ import platform.posix.fopen
 import platform.posix.fputs
 
 /**
- * The view controller the SwiftUI host shows (`iosApp/DSHMobile/DSHMobileApp.swift`). Swift sees it as
+ * The view controller the SwiftUI host shows (`iosApp/DeepSHUMobile/DeepSHUMobileApp.swift`). Swift sees it as
  * `MainViewControllerKt.MainViewController(...)` in the `DshShared` framework.
  *
  * The parameters are the debug-build launch arguments the host forwards (see [LaunchRequest]); a normal

@@ -480,7 +480,7 @@
     <string name="pair_fail_not_a_relay">استجاب %1$s لكنه لا يقبل الاقتران. استخدم العنوان الذي طبعه المُرحِّل عند بدء التشغيل، لا عنوان harness نفسه.</string>
     <string name="pair_fail_rate_limited">محاولات كثيرة جدًا. انتظر %1$d ثانية ثم أعد المحاولة.</string>
     <string name="pair_fail_rejected">رفض المُرحِّل هذا الرمز. تُستخدم الرموز مرة واحدة وتنتهي خلال دقائق. أعد تحميل صفحة الاقتران وجرّب الرمز الجديد.</string>
-    <string name="pair_fail_too_new">هذا الرمز صادر عن مُرحِّل أحدث (الإصدار %1$d) مما يفهمه هذا التطبيق. حدّث DSH Mobile.</string>
+    <string name="pair_fail_too_new">هذا الرمز صادر عن مُرحِّل أحدث (الإصدار %1$d) مما يفهمه هذا التطبيق. حدّث DeepSHU.</string>
     <string name="pair_fail_unreachable">تعذّر الوصول إلى %1$s. تحقق من العنوان ومن أن المُرحِّل يعمل ويمكن الوصول إليه من هذا الهاتف.</string>
     <string name="pair_fail_url">اكتب عنوان المُرحِّل، متضمنًا ‎https://‎</string>
     <string name="pair_hero_title">امسح رمز الاقتران</string>
@@ -568,7 +568,8 @@
     <string name="runtime_action_use_port">استخدام المنفذ %1$s</string>
     <string name="runtime_button_starting">جارٍ التشغيل…</string>
     <string name="runtime_button_stopping">جارٍ الإيقاف…</string>
-    <string name="runtime_issue_app_too_old">يحتاج هذا harness إلى DSH Mobile %1$s أو أحدث.</string>
+    <string name="runtime_issue_app_too_old">يحتاج هذا harness إلى DeepSHU %1$s أو أحدث.</string>
+    <string name="runtime_issue_checks_disabled">This build has no runtime update source yet, so release checks are off.</string>
     <string name="runtime_issue_crashed">توقف harness من تلقاء نفسه.</string>
     <string name="runtime_issue_exited">توقف harness أثناء بدء تشغيله.</string>
     <string name="runtime_issue_launch_failed">تعذّر تشغيل harness على هذا الهاتف.</string>
@@ -598,7 +599,7 @@
     <string name="runtime_switch_auto_start">تشغيل harness المدمج عند فتح التطبيق</string>
     <string name="runtime_switch_auto_start_hint">في وضع هذا الهاتف فقط، وفقط إن لم يكن يعمل بالفعل.</string>
     <string name="scan_camera_allow">السماح بالكاميرا</string>
-    <string name="scan_camera_body">يحتاج DSH Mobile إلى الكاميرا لقراءة رمز اقتران المُرحِّل. يمكنك أيضًا كتابة الرمز المكوّن من ثمانية أرقام، فهو الرمز نفسه.</string>
+    <string name="scan_camera_body">يحتاج DeepSHU إلى الكاميرا لقراءة رمز اقتران المُرحِّل. يمكنك أيضًا كتابة الرمز المكوّن من ثمانية أرقام، فهو الرمز نفسه.</string>
     <string name="scan_camera_denied">الوصول إلى الكاميرا محظور. اسمح به من الإعدادات، أو اكتب الرمز بدلًا من ذلك.</string>
     <string name="scan_camera_failed">تعذّر تشغيل الكاميرا، فربما يستخدمها تطبيق آخر. أغلق ذلك التطبيق وأعد المحاولة، أو اكتب الرمز بدلًا من ذلك.</string>
     <string name="scan_camera_missing">لا توجد كاميرا على هذا الجهاز. اكتب الرمز بدلًا من ذلك.</string>

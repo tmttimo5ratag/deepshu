@@ -480,7 +480,7 @@
     <string name="pair_fail_not_a_relay">%1$s ответил, но не принимает сопряжение. Используйте адрес, который реле показало при запуске, а не адрес самого harness.</string>
     <string name="pair_fail_rate_limited">Слишком много попыток. Подождите %1$d с и повторите.</string>
     <string name="pair_fail_rejected">Реле отклонило этот код. Коды одноразовые и действуют несколько минут. Обновите страницу сопряжения и введите новый.</string>
-    <string name="pair_fail_too_new">Этот код выдало реле более новой версии (%1$d), чем поддерживает приложение. Обновите DSH Mobile.</string>
+    <string name="pair_fail_too_new">Этот код выдало реле более новой версии (%1$d), чем поддерживает приложение. Обновите DeepSHU.</string>
     <string name="pair_fail_unreachable">Не удалось связаться с %1$s. Проверьте адрес и то, что реле запущено и доступно с этого телефона.</string>
     <string name="pair_fail_url">Введите адрес реле, включая https://</string>
     <string name="pair_hero_title">Отсканируйте код сопряжения</string>
@@ -568,7 +568,8 @@
     <string name="runtime_action_use_port">Взять порт %1$s</string>
     <string name="runtime_button_starting">Запуск…</string>
     <string name="runtime_button_stopping">Остановка…</string>
-    <string name="runtime_issue_app_too_old">Этому harness нужен DSH Mobile %1$s или новее.</string>
+    <string name="runtime_issue_app_too_old">Этому harness нужен DeepSHU %1$s или новее.</string>
+    <string name="runtime_issue_checks_disabled">This build has no runtime update source yet, so release checks are off.</string>
     <string name="runtime_issue_crashed">Harness остановился сам.</string>
     <string name="runtime_issue_exited">Harness остановился во время запуска.</string>
     <string name="runtime_issue_launch_failed">Не удалось запустить harness на этом телефоне.</string>
@@ -598,7 +599,7 @@
     <string name="runtime_switch_auto_start">Запускать встроенный harness при открытии приложения</string>
     <string name="runtime_switch_auto_start_hint">Только в режиме «Этот телефон» и только если он ещё не запущен.</string>
     <string name="scan_camera_allow">Разрешить камеру</string>
-    <string name="scan_camera_body">Чтобы прочитать код сопряжения реле, DSH Mobile нужна камера. Можно и ввести восьмизначный код: это тот же код.</string>
+    <string name="scan_camera_body">Чтобы прочитать код сопряжения реле, DeepSHU нужна камера. Можно и ввести восьмизначный код: это тот же код.</string>
     <string name="scan_camera_denied">Доступ к камере заблокирован. Разрешите его в настройках или введите код вручную.</string>
     <string name="scan_camera_failed">Не удалось запустить камеру. Возможно, её использует другое приложение. Закройте его и повторите попытку или введите код вручную.</string>
     <string name="scan_camera_missing">На этом устройстве нет камеры. Введите код вручную.</string>

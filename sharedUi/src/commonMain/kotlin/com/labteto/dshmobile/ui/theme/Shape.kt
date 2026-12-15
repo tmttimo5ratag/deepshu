@@ -5,7 +5,7 @@ import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
 /**
- * DSH Mobile's shape and size system, from the "A · Ink" design kit.
+ * DeepSHU's shape and size system, from the "A · Ink" design kit.
  *
  * Every surface in the app falls into exactly one of four roles. Pick the role, then the token; if a
  * new surface seems to need a radius or height that none of these give, it is almost certainly in

@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.Density
 import com.labteto.dshmobile.ui.components.HapticPlatform
 import com.labteto.dshmobile.ui.components.LocalHapticPlatform
 
-/** Full DSH Mobile semantic palette for one scheme. */
+/** Full DeepSHU semantic palette for one scheme. */
 data class DsColors(
     val bgBase: Color,
     val bgLayer1: Color,
@@ -310,7 +310,7 @@ fun isDsDark(customization: ThemeCustomization): Boolean = when (customization.p
 }
 
 /**
- * The DSH Mobile theme: Ink in the dark, Paper in the light, with the user's accent, OLED canvas,
+ * The DeepSHU theme: Ink in the dark, Paper in the light, with the user's accent, OLED canvas,
  * text size and haptics applied on top.
  *
  * Text size is applied by scaling the local [Density]'s font scale rather than by regenerating

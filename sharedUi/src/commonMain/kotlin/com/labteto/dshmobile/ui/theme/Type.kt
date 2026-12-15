@@ -28,7 +28,7 @@ internal expect fun createCodeFontFamily(): FontFamily
 internal expect fun createPlatformTextStyle(): PlatformTextStyle?
 
 /**
- * DSH Mobile type scale, from the "A · Ink" design kit, with one important local adjustment:
+ * DeepSHU type scale, from the "A · Ink" design kit, with one important local adjustment:
  * line heights are generous enough for the fallback fonts the app actually uses.
  *
  * Geist carries Latin only; Thai, Devanagari, Bengali, Arabic and CJK fall back to Noto. Those

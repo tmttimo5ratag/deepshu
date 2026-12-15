@@ -480,7 +480,7 @@
     <string name="pair_fail_not_a_relay">%1$s respondeu, mas não aceita pareamento. Use o endereço que o relay imprimiu ao iniciar, não o do próprio harness.</string>
     <string name="pair_fail_rate_limited">Tentativas demais. Espere %1$d segundos e tente de novo.</string>
     <string name="pair_fail_rejected">O relay recusou esse código. Cada código vale uma vez só e expira em alguns minutos. Recarregue a página de pareamento e use o novo.</string>
-    <string name="pair_fail_too_new">Esse código vem de um relay mais novo (versão %1$d) do que este app reconhece. Atualize o DSH Mobile.</string>
+    <string name="pair_fail_too_new">Esse código vem de um relay mais novo (versão %1$d) do que este app reconhece. Atualize o DeepSHU.</string>
     <string name="pair_fail_unreachable">Não foi possível acessar %1$s. Confira o endereço e veja se o relay está em execução e acessível a partir deste telefone.</string>
     <string name="pair_fail_url">Digite o endereço do relay, incluindo https://</string>
     <string name="pair_hero_title">Escaneie o código de pareamento</string>
@@ -568,7 +568,8 @@
     <string name="runtime_action_use_port">Usar a porta %1$s</string>
     <string name="runtime_button_starting">Iniciando…</string>
     <string name="runtime_button_stopping">Parando…</string>
-    <string name="runtime_issue_app_too_old">Este harness precisa do DSH Mobile %1$s ou mais recente.</string>
+    <string name="runtime_issue_app_too_old">Este harness precisa do DeepSHU %1$s ou mais recente.</string>
+    <string name="runtime_issue_checks_disabled">This build has no runtime update source yet, so release checks are off.</string>
     <string name="runtime_issue_crashed">O harness parou sozinho.</string>
     <string name="runtime_issue_exited">O harness parou enquanto iniciava.</string>
     <string name="runtime_issue_launch_failed">Não foi possível iniciar o harness neste telefone.</string>
@@ -598,7 +599,7 @@
     <string name="runtime_switch_auto_start">Iniciar o harness integrado ao abrir o app</string>
     <string name="runtime_switch_auto_start_hint">Só no modo Este telefone, e só se ele ainda não estiver rodando.</string>
     <string name="scan_camera_allow">Permitir câmera</string>
-    <string name="scan_camera_body">Para ler o código de pareamento do relay, o DSH Mobile precisa da câmera. Você também pode digitar o código de oito dígitos, que é o mesmo.</string>
+    <string name="scan_camera_body">Para ler o código de pareamento do relay, o DeepSHU precisa da câmera. Você também pode digitar o código de oito dígitos, que é o mesmo.</string>
     <string name="scan_camera_denied">O acesso à câmera está bloqueado. Permita nas configurações ou digite o código.</string>
     <string name="scan_camera_failed">Não foi possível iniciar a câmera. Talvez outro app esteja usando. Feche-o e tente de novo, ou digite o código.</string>
     <string name="scan_camera_missing">Este dispositivo não tem câmera. Digite o código.</string>

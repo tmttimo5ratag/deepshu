@@ -480,7 +480,7 @@
     <string name="pair_fail_not_a_relay">%1$s 有响应，但不接受配对。请使用中继启动时显示的地址，而不是 harness 自己的地址。</string>
     <string name="pair_fail_rate_limited">尝试次数过多。请等待 %1$d 秒后重试。</string>
     <string name="pair_fail_rejected">中继拒绝了该配对码。配对码只能使用一次，并会在几分钟后失效，请刷新配对页面并使用新的配对码。</string>
-    <string name="pair_fail_too_new">该配对码来自较新的中继（版本 %1$d），本应用还不支持。请更新 DSH Mobile。</string>
+    <string name="pair_fail_too_new">该配对码来自较新的中继（版本 %1$d），本应用还不支持。请更新 DeepSHU。</string>
     <string name="pair_fail_unreachable">无法连接 %1$s。请检查地址，并确认中继正在运行且本手机可以访问它。</string>
     <string name="pair_fail_url">请输入完整的中继地址，包括 https://</string>
     <string name="pair_hero_title">扫描配对二维码</string>
@@ -568,7 +568,8 @@
     <string name="runtime_action_use_port">改用端口 %1$s</string>
     <string name="runtime_button_starting">正在启动…</string>
     <string name="runtime_button_stopping">正在停止…</string>
-    <string name="runtime_issue_app_too_old">这个 harness 需要 DSH Mobile %1$s 或更高版本。</string>
+    <string name="runtime_issue_app_too_old">这个 harness 需要 DeepSHU %1$s 或更高版本。</string>
+    <string name="runtime_issue_checks_disabled">This build has no runtime update source yet, so release checks are off.</string>
     <string name="runtime_issue_crashed">harness 自己停止了。</string>
     <string name="runtime_issue_exited">harness 在启动过程中停止了。</string>
     <string name="runtime_issue_launch_failed">无法在这台手机上启动 harness。</string>
@@ -598,7 +599,7 @@
     <string name="runtime_switch_auto_start">打开应用时启动内置 harness</string>
     <string name="runtime_switch_auto_start_hint">仅在“本机”模式下，且仅当它还没在运行时。</string>
     <string name="scan_camera_allow">允许使用摄像头</string>
-    <string name="scan_camera_body">要读取中继的配对码，DSH Mobile 需要使用摄像头。你也可以直接输入八位数字码，两者是同一个码。</string>
+    <string name="scan_camera_body">要读取中继的配对码，DeepSHU 需要使用摄像头。你也可以直接输入八位数字码，两者是同一个码。</string>
     <string name="scan_camera_denied">摄像头权限被禁止了。请在设置中开启，或改为输入配对码。</string>
     <string name="scan_camera_failed">无法启动摄像头，可能有其他应用正在使用它。请关闭那个应用后重试，或改为输入配对码。</string>
     <string name="scan_camera_missing">此设备没有摄像头。请改为输入代码。</string>

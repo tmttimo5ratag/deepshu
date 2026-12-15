@@ -3,9 +3,9 @@ package com.labteto.dshmobile.ui.theme
 import androidx.compose.ui.graphics.Color
 
 /**
- * DSH Mobile "Ink" design tokens.
+ * DeepSHU "Ink" design tokens.
  *
- * Ported from the phone mocks in `DSH Mobile — UI Design.html` (screens 01–25, shared UI kit
+ * Ported from the phone mocks in `DeepSHU — UI Design.html` (screens 01–25, shared UI kit
  * `A · Ink`). The palette is the app's own now rather than a copy of the web GUI's cool-blue
  * neutrals: near-black green-tinted ink for the canvas, one step up for cards, and a single blue
  * accent that states read as "live" instead of decorating.
