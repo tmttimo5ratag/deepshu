@@ -47,7 +47,9 @@ class HarnessAlpha2ConformanceTest {
                     }
                 }
             }
-            val change = events.lastOrNull { it.type == "working-directory/change" } ?: error("no directory change: $events")
+            // The model's working_directory tool call commits a `workspace-root/change`: the
+            // harness renamed the stored directory event and only the Host move is written now.
+            val change = events.lastOrNull { it.type == "workspace-root/change" } ?: error("no directory change: $events")
             val expected = File(harness.workspacePath, "child").canonicalFile
             assertEquals(expected, File(change.data.jsonObject.getValue("cwd").jsonPrimitive.content).canonicalFile)
             val projection = requireNotNull(client.api.sessionProjections(sid).featureValue())

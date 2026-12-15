@@ -51,7 +51,9 @@ enum class TransportChoice {
  * The shipped client, pointed at a real harness.
  *
  * Nothing here re-describes the protocol: the authentication, the envelopes, the mux and the fold
- * are all `:core` as the app ships it. The only thing this adds is the launch-token exchange, which
+ * are all `:core` as the app ships it. Event names checked by the tests come from the same wire
+ * types (note: the harness writes `workspace-root/change`, not the retired `working-directory/change`).
+ * The only thing this adds is the launch-token exchange, which
  * on a phone is a person pasting the harness's startup line and here is one call — and which is
  * itself worth exercising, because `:mock-harness` implements no `GET /?token=` at all, so the
  * direct-connection authentication tier every non-relay user is on has never had an end-to-end test.

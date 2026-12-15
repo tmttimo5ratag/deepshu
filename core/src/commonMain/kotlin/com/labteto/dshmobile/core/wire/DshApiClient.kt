@@ -24,6 +24,8 @@ import com.labteto.dshmobile.core.wire.dto.REMOTE_EVENT_RESULT_ENDPOINT
 import com.labteto.dshmobile.core.wire.dto.RemoteEventOutcome
 import com.labteto.dshmobile.core.wire.dto.RemoteEventResult
 import com.labteto.dshmobile.core.wire.dto.LegacySessionAttachmentRequest
+import com.labteto.dshmobile.core.wire.dto.SecurityEntryChallenge
+import com.labteto.dshmobile.core.wire.dto.SecurityEntryState
 import com.labteto.dshmobile.core.wire.dto.SessionAttachmentRequest
 import com.labteto.dshmobile.core.wire.dto.SessionAttachmentValue
 import com.labteto.dshmobile.core.wire.dto.SessionCancelRequest
@@ -598,6 +600,40 @@ class DshApiClient(
     /** `agentPresets/read` — reads one preset's source document. */
     suspend fun agentPresetRead(agentPreset: String): RpcResult<AgentPresetDocument> =
         call("agentPresets/read", args { put("agentPreset", JsonPrimitive(agentPreset)) })
+
+    /** `agentPresets/securityEntryState` — first-entry policy and live protection state. */
+    suspend fun securityEntryState(): RpcResult<SecurityEntryState> = callEmpty("agentPresets/securityEntryState")
+
+    /** `agentPresets/beginSecurityEntry` — opens the single-use first-entry challenge for one new conversation. */
+    suspend fun beginSecurityEntry(sessionId: String, locale: String): RpcResult<SecurityEntryChallenge> =
+        call(
+            "agentPresets/beginSecurityEntry",
+            args {
+                put("sessionId", JsonPrimitive(sessionId))
+                put("locale", JsonPrimitive(locale))
+            },
+        )
+
+    /**
+     * `agentPresets/confirmSecurityEntry` — records the acknowledgement after the reading interval
+     * and, when the challenge carries one, the exact declaration it issued.
+     */
+    suspend fun confirmSecurityEntry(challengeId: String, sessionId: String, declaration: String): RpcResult<SecurityEntryState> =
+        call(
+            "agentPresets/confirmSecurityEntry",
+            args {
+                put("id", JsonPrimitive(challengeId))
+                put("sessionId", JsonPrimitive(sessionId))
+                put("declaration", JsonPrimitive(declaration))
+            },
+        )
+
+    /** `agentPresets/cancelSecurityEntry` — discards one pending challenge without acknowledging. */
+    suspend fun cancelSecurityEntry(challengeId: String): RpcResult<SecurityEntryState> =
+        call(
+            "agentPresets/cancelSecurityEntry",
+            args { put("id", JsonPrimitive(challengeId)) },
+        )
 
     // Harness 0.1.7 declares presets in profile YAML: `agentPresets/copy`, `deletePreset` and the
     // `settings/*AgentPresetDirectory` pair are gone, and this client never offered authoring.

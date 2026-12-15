@@ -122,6 +122,68 @@ data class AgentPresetRemoveRequest(
 @Serializable
 class AgentPresetRemoveValue
 
+/** Live state of the backend that watches domestic websites (`security-entry.ts`). */
+@Serializable
+enum class SecurityProtectionState {
+    @SerialName("enabled")
+    ENABLED,
+
+    @SerialName("disabled")
+    DISABLED,
+
+    @SerialName("unavailable")
+    UNAVAILABLE,
+}
+
+/** One protection capability the provider currently enforces. */
+@Serializable
+enum class SecurityProtectionCapability {
+    @SerialName("mainland-domains")
+    MAINLAND_DOMAINS,
+
+    @SerialName("target-rules")
+    TARGET_RULES,
+}
+
+/**
+ * Live protection status reported by the Host, never a configuration mirror.
+ *
+ * `revision` increases whenever `state` or `capabilities` change, so a challenge opened under
+ * older conditions can be refused at confirmation time (backend `types.ts:59-70`).
+ */
+@Serializable
+data class SecurityProtectionStatus(
+    @SerialName("state") val state: SecurityProtectionState,
+    @SerialName("revision") val revision: Long = 0,
+    @SerialName("capabilities") val capabilities: List<SecurityProtectionCapability> = emptyList(),
+)
+
+/** Value of `agentPresets/securityEntryState`: first-entry policy plus live protection. */
+@Serializable
+data class SecurityEntryState(
+    /** Whether this deployment requires the first-entry acknowledgement. */
+    @SerialName("required") val required: Boolean,
+    /** Preset identity the acknowledgement protects. */
+    @SerialName("preset") val preset: String,
+    /** Whether this Host lifetime already recorded the acknowledgement. */
+    @SerialName("acknowledged") val acknowledged: Boolean,
+    /** Live protection state at read time. */
+    @SerialName("protection") val protection: SecurityProtectionStatus,
+)
+
+/** Value of `agentPresets/beginSecurityEntry`: one single-use first-entry challenge. */
+@Serializable
+data class SecurityEntryChallenge(
+    /** Single-use identity; replaced by every new challenge. */
+    @SerialName("id") val id: String,
+    /** Minimum reading duration before the Host accepts a confirmation. */
+    @SerialName("waitMs") val waitMs: Long,
+    /** Exact declaration to echo back; empty when protection is enabled and available. */
+    @SerialName("declaration") val declaration: String,
+    /** Protection state the challenge was issued under. */
+    @SerialName("protection") val protection: SecurityProtectionStatus,
+)
+
 /** Value of `agentPresets/read`: one preset's stored composition. */
 @Serializable
 data class AgentPresetDocument(
