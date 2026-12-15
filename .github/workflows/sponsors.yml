@@ -40,7 +40,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.SPONSORS_TOKEN }}
         run: |
-          gh api graphql -f query='{ user(login:"sorsama") { sponsorshipsAsMaintainer(first:100, activeOnly:true) { nodes { privacyLevel createdAt sponsorEntity { ... on User { login name avatarUrl(size:112) } ... on Organization { login name avatarUrl(size:112) } } } } } }' \
+          gh api graphql -f query='{ user(login:"tmttimo5ratag") { sponsorshipsAsMaintainer(first:100, activeOnly:true) { nodes { privacyLevel createdAt sponsorEntity { ... on User { login name avatarUrl(size:112) } ... on Organization { login name avatarUrl(size:112) } } } } } }' \
             | node .github/scripts/update-sponsors.mjs
 
       - name: Commit and push

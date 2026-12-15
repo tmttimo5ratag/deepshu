@@ -1,6 +1,6 @@
 # Protocol notes
 
-What DSH Mobile speaks, in one page. Authoritative shapes live in the harness
+What DeepSHU speaks, in one page. Authoritative shapes live in the harness
 repository — `packages/api/*/src/types.ts`,
 `packages/api/gateway/src/stream-protocol.ts`, `packages/llm/llm/src/assistant-stream.ts`
 and `packages/client/file-upload/src/*` — and this document records the

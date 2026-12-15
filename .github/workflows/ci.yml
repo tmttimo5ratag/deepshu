@@ -271,14 +271,14 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p "$SIM_REPORTS"
-          xcodebuild -project iosApp/DSHMobile.xcodeproj -scheme DSHMobile -configuration Debug \
+          xcodebuild -project iosApp/DeepSHUMobile.xcodeproj -scheme DeepSHUMobile -configuration Debug \
             -sdk iphonesimulator -destination "id=$SIM_UDID" -derivedDataPath build/ios-derived \
             ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES \
             build 2>&1 | tee "$SIM_REPORTS/xcodebuild-simulator.log"
       - name: Run the app in the simulator
         if: ${{ !cancelled() }}
         run: |
-          iosApp/scripts/simulator-check.sh "$SIM_UDID" "build/ios-derived/Build/Products/Debug-iphonesimulator/DSH Mobile.app" build/ios-screenshots
+          iosApp/scripts/simulator-check.sh "$SIM_UDID" "build/ios-derived/Build/Products/Debug-iphonesimulator/DeepSHU.app" build/ios-screenshots
       # The session list's screenshots, iPhone and iPad, light, dark, French and Arabic, the Markdown and tool-card
       # samples', an opened session's transcript, and its composer. The scenarios above already fail when the app does not report them
       # on screen; this fails when a screenshot is missing.

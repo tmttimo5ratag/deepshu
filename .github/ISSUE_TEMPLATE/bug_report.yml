@@ -1,16 +1,16 @@
 name: Bug report
-description: Report a problem with DSH Mobile
+description: Report a problem with DeepSHU
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
         If the app named a connection failure, the fix is very likely in
-        [Troubleshooting](https://github.com/sorsama/deepseek-harness-mobile/wiki/Troubleshooting) —
+        [Troubleshooting](https://github.com/tmttimo5ratag/deepseek-harness-mobile/wiki/Troubleshooting) —
         it is keyed on the exact sentence the app shows.
 
         **Do not report a security vulnerability here.** See
-        [SECURITY.md](https://github.com/sorsama/deepseek-harness-mobile/blob/main/docs/SECURITY.md).
+        [SECURITY.md](https://github.com/tmttimo5ratag/deepseek-harness-mobile/blob/main/docs/SECURITY.md).
   - type: checkboxes
     id: checks
     attributes:

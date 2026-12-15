@@ -1,6 +1,6 @@
 # The iOS port
 
-DSH Mobile is an Android app today, and this document is the plan for an iOS sibling that
+DeepSHU is an Android app today, and this document is the plan for an iOS sibling that
 shares as much of it as possible. It records what exists, what the milestones are, and the
 constraints that no amount of code removes — so the decisions do not have to be re-derived.
 
@@ -284,7 +284,7 @@ after more than a dozen pings (`MUX_PING` in the run's log). The same test passe
 where the library answers. Verified on one OS version and a simulator only; a device and older iOS releases are not.
 
 **What the simulator measured** (iOS 26.5, Xcode 26.6; `HarnessContractTest`, 40 of 40, run
-[42449210553](https://github.com/sorsama/deepseek-harness-mobile/actions/runs/42449210553), the `MUX_` lines and the
+[42449210553](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/actions/runs/42449210553), the `MUX_` lines and the
 socket's own `MUX_TRACE` events are in that job's log). Each outcome and the `NSURLSession` event that decided it:
 
 | Case | Result | Decided by |
@@ -714,7 +714,7 @@ Two pieces:
 - **`iosApp/`** is a SwiftUI shell: an `@main App` whose one view wraps the Kotlin `MainViewController`.
   There is no checked-in `.xcodeproj`. `project.yml` is the whole project, `iosApp/generate.sh` runs XcodeGen
   on it, and a build phase runs `:sharedUi:embedAndSignAppleFrameworkForXcode` so Xcode links the framework
-  for the SDK it is building. The bundle id is `com.labteto.dshmobile`, the name "DSH Mobile", the minimum
+  for the SDK it is building. The bundle id is `com.labteto.dshmobile`, the name "DeepSHU", the minimum
   iOS 15.
 
 **The screen** is the Android Connect screen, the same composables (see "The shared UI" for what iOS hides). The
@@ -743,7 +743,7 @@ this client's protocol baseline. It shows no harness name or version because the
 baseline).
 
 **Strings** are the Android app's own keys and text, in all 11 locales (see "Strings" under "The shared UI"). The
-Info.plist permission text is translated in `iosApp/DSHMobile/<language>.lproj/InfoPlist.strings`.
+Info.plist permission text is translated in `iosApp/DeepSHUMobile/<language>.lproj/InfoPlist.strings`.
 
 **Version.** `iosApp/scripts/version.sh` reads the one version this repo has, the fallback literal in
 `app/build.gradle.kts` (or `DSH_VERSION_NAME`, which the release workflow sets from the tag), and derives the
@@ -812,8 +812,8 @@ discovery on Android is a subnet sweep, which is part of the full Connect screen
 You need Xcode 16 or newer, a JDK 17 and XcodeGen (`brew install xcodegen`). No Android SDK.
 
 ```sh
-iosApp/generate.sh                    # writes iosApp/DSHMobile.xcodeproj
-open iosApp/DSHMobile.xcodeproj       # pick a simulator or a device, Run
+iosApp/generate.sh                    # writes iosApp/DeepSHUMobile.xcodeproj
+open iosApp/DeepSHUMobile.xcodeproj       # pick a simulator or a device, Run
 ```
 
 The first build downloads the Kotlin/Native toolchain and compiles Compose Multiplatform for the target, which

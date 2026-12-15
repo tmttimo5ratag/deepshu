@@ -1,5 +1,5 @@
 <!--
-Thanks for contributing to DSH Mobile. Delete any section that does not apply.
+Thanks for contributing to DeepSHU. Delete any section that does not apply.
 Conventions live in CONTRIBUTING.md; the deeper documents are in docs/.
 -->
 

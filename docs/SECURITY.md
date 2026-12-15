@@ -1,6 +1,6 @@
 # Security
 
-DSH Mobile is a remote control for the **DeepSeek Harness**. Understand the
+DeepSHU is a remote control for the **DeepSeek Harness**. Understand the
 trust model before using it — and note that the app offers three, which is why
 the connect screen makes you pick one rather than choosing for you.
 
@@ -25,7 +25,7 @@ Two things are new in this mode, both opt-in:
 
 - **The app can run commands in Termux.** Start, Stop and Install via Termux go
   through Termux's `RunCommandService`, behind a permission Termux itself
-  declares (*Run commands in Termux environment*). Granting it lets DSH Mobile
+  declares (*Run commands in Termux environment*). Granting it lets DeepSHU
   run anything the Termux user can; the app asks for it only when Start, Stop or
   Install is tapped, never on launch, and runs nothing while it is in the
   background. What it runs is fixed and documented in
@@ -63,7 +63,7 @@ software, and that a phone has no kernel sandbox for the agent's commands.
   releases of [`sorsama/dsh-mobile-runtime`](https://github.com/sorsama/dsh-mobile-runtime),
   over HTTPS. About 155 MB the first time on an arm64 phone; an update usually fetches only the
   harness layer (about 85 MB). Nothing is downloaded until you tap Set up or Update, except the
-  small signed manifest the app reads to see whether there is an update (see **What DSH Mobile
+  small signed manifest the app reads to see whether there is an update (see **What DeepSHU
   connects to**).
 - **The signature.** Each release has a `manifest.json` signed with an Ed25519 key whose public
   half is compiled into the app (`ManifestVerifier`). The signature is checked over the
@@ -231,7 +231,7 @@ authentication:
 
 - Only bind the harness to `0.0.0.0` on networks you fully trust (home network,
   your own lab). Never on public or guest Wi-Fi.
-- DSH Mobile states this on the connect screen whenever local-network mode is
+- DeepSHU states this on the connect screen whenever local-network mode is
   selected.
 - Sensitive surfaces (settings, credentials, agent-preset authoring, host file
   pickers) are **no longer loopback-only**. Harness 0.1.2 deleted that method
@@ -373,7 +373,7 @@ uses Android's own `SpeechRecognizer`, the service the phone has chosen for it, 
   setting explains why, on a phone with no recognition service.
 
 The official web client has a similar, experimental voice input that records in the browser and
-sends the audio to the harness, which transcribes it on the host. DSH Mobile does not use that
+sends the audio to the harness, which transcribes it on the host. DeepSHU does not use that
 route: dictation here never reaches the harness.
 
 ## The workspace Browser tab
@@ -433,7 +433,7 @@ release without a browser. Nothing is downloaded until you tap
 
 - **What is downloaded.** The release APK (`app-release.apk`) and its
   `SHA256SUMS.txt`, both attached to the latest release of
-  `sorsama/deepseek-harness-mobile`, as GitHub's own release API lists them.
+  `tmttimo5ratag/deepseek-harness-uncensored-id`, as GitHub's own release API lists them.
   Nothing else is fetched, and nothing is uploaded.
 - **From where.** HTTPS only, and only from `api.github.com`, `github.com` and
   the hosts GitHub serves release files from (`objects.githubusercontent.com`,
@@ -482,7 +482,7 @@ release without a browser. Nothing is downloaded until you tap
   It accepts only loopback and the emulator's host alias, for the feed and for
   every download. Release builds compile a stub that always returns GitHub.
 
-## What DSH Mobile stores
+## What DeepSHU stores
 
 - Remembered endpoints (host, port, whether to use HTTPS, display name, and —
   for a relay — its device id and certificate pin) plus app preferences, in
@@ -502,7 +502,7 @@ release without a browser. Nothing is downloaded until you tap
   appears rather than by pretending every connection is encrypted. A pinned
   relay bypasses that trust store entirely — the pin *is* the trust decision.
 
-## What DSH Mobile connects to
+## What DeepSHU connects to
 
 Every connection is to an endpoint you entered, scanned, or picked from a scan,
 with one exception:

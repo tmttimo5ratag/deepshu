@@ -1,10 +1,10 @@
 # Compatibility
 
-DSH Mobile speaks the DeepSeek Harness web-client protocol over `/api`. The protocol is not versioned on the wire, so the app pins the harness release its call shapes were checked against. `DshCore.PROTOCOL_BASELINE` is shown in Settings → About.
+DeepSHU speaks the DeepSeek Harness web-client protocol over `/api`. The protocol is not versioned on the wire, so the app pins the harness release its call shapes were checked against. `DshCore.PROTOCOL_BASELINE` is shown in Settings → About.
 
 ## Harness
 
-| DSH Mobile | Harness | Notes |
+| DeepSHU | Harness | Notes |
 |---|---|---|
 | Unreleased | 0.2.2-rc.5 | The pinned harness moves to 0.2.2-rc.5 (`dsh-v0.2.2-rc.5`, `9c2670d`); the protocol baseline label stays as it is. The app reads what rc.2 to rc.5 changed and keeps the older forms as a fallback, told apart by the answer and never by a version: continuing a failed turn (`conversationContinuation`, needs rc.2 or later), `subagents/interruptByUser`, `subagent/delivery-unavailable`, subagent names in the catalog and in tool receipts, the `agentTeam` projection as a mode of every session, `account/getNotifications` and `account/reportNotificationEvent`, and the Search API's billing settings. The real-host conformance suite passes on 0.2.2-rc.5 on Windows; see [the protocol notes](PROTOCOL.md#unreleased-contract-changes-harness-022-rc5). Not checked on an emulator or a device yet, and not against a signed-in account |
 | 0.25.0 | 0.2.2-rc.1 | Same pinned harness and protocol baseline label as 0.24.0. Plugin add-ons need the `dsh-ui-sync` plugin on the harness (0.2.0, or 0.2.1 for right-to-left mirroring) and, through a relay, relay 0.5.0 or later. The Browser tab, dictation and the balance in a second currency add no harness calls. The iOS beta (iPhone and iPad) uses the same calls as Android for connecting, pairing, the session list, chat and requests; it was checked only in the iOS simulator in CI against the mock harness fixtures, not on a real device and not against a live harness. Android was checked against a Local network demo harness on 0.2.1-rc.2 on an Android 17 emulator. The built-in harness was not re-run for this release |
@@ -73,7 +73,7 @@ a third versioned contract. Each runtime release states the lowest app version t
 (`minAppVersion`); an older app says so and offers its own update. Harness updates arrive without
 an app update as long as they keep that number.
 
-| DSH Mobile | Runtime releases | Harness | Notes |
+| DeepSHU | Runtime releases | Harness | Notes |
 |---|---|---|---|
 | 0.22.0 | `2026.11.14-1` to `2026.11.15-2` | 0.2.2-rc.1, Node.js 24.22.3 | All of these ask for app 0.22.0. `2026.11.15-1` adds the Android command presets (`runtime.permissions` version 1). `2026.11.15-2` (version 2) sends an approval's whole text, refuses one above 256 KiB, and puts a code on every denial; the app asks for version 2 before "Ask me first" is relied on. Releases `-1` and `-2` of 2026.11.14 reused a layer id for different content; the app matches layers on id and SHA-256, so they update correctly |
 
@@ -84,7 +84,7 @@ built for `arm64-v8a`, but no arm64 device has run them yet.
 
 [`dsh-relay`](https://github.com/sorsama/deepseek-harness-relay) is a separate versioned contract.
 
-| DSH Mobile | dsh-relay | Notes |
+| DeepSHU | dsh-relay | Notes |
 |---|---|---|
 | 0.11.0 – 0.12.2 | 0.2.1 | From 0.11.2 the `Host` header brackets an IPv6 literal; from 0.12.0 `readBytes` answers as multipart, which the relay passes through |
 | 0.10.0 – 0.10.1 | 0.2.1 | Pairing payload and mDNS TXT `v: 1` |

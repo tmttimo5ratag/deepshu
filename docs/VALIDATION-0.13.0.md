@@ -1,4 +1,4 @@
-# DSH Mobile 0.13.0 validation
+# DeepSHU 0.13.0 validation
 
 Status: local validation complete; JVM tests, lint, debug assembly, real-host
 conformance, Android instrumentation and UX verification passed within the limits

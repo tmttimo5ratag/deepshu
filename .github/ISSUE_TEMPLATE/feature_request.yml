@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an improvement for DSH Mobile
+description: Suggest an improvement for DeepSHU
 labels: [enhancement]
 body:
   - type: markdown

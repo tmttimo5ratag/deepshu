@@ -1,6 +1,6 @@
 # Releasing on Google Play
 
-This is the owner's guide to getting DSH Mobile onto Google Play and keeping it there. The GitHub
+This is the owner's guide to getting DeepSHU onto Google Play and keeping it there. The GitHub
 release (`.github/workflows/release.yml`) is unchanged and still ships the full app. The Play build
 is a second distribution of the same code, uploaded by `.github/workflows/play.yml`.
 
@@ -25,7 +25,7 @@ The Play build also has the optional tip jar (Play Billing), which the GitHub bu
 
 ## Store listing: name and wording
 
-- The app name on Play must be **DSH Mobile**.
+- The app name on Play must be **DeepSHU**.
 - Put this line in the short description, and again near the top of the full description:
   **Unofficial client for DeepSeek Harness. Not affiliated with DeepSeek.**
 - Do not use the DeepSeek logo or whale anywhere: icon, feature graphic, screenshots, description.
@@ -41,7 +41,7 @@ The Play build also has the optional tip jar (Play Billing), which the GitHub bu
    testers who stay opted in for 14 days in a row before Play lets you apply for production access.
    Start this early, since it is the slowest step. (Organization accounts do not have this rule.
    Check the Play Console for the current numbers, since Google changes them.)
-3. **Create the app.** Play Console, Create app. Name: DSH Mobile. Default language, "App", "Free".
+3. **Create the app.** Play Console, Create app. Name: DeepSHU. Default language, "App", "Free".
    The package name is fixed by the first upload: `com.labteto.dshmobile`.
 4. **Play App Signing.** Let Google generate and hold the app signing key (the default for new
    apps). Play re-signs what you upload with it. This key is separate from the GitHub release key,
