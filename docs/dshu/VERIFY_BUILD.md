@@ -71,6 +71,35 @@ Rebuild Putaran A (setelah semua patch, `assembleGithubDebug + assemblePlayDebug
 | app-play-debug.apk | 34.581.427 | `7bde3eac4f6d7db10674903ee3572de1ab147f5708d0e9be0be4f5b90a53ab4d` |
 | app-github-release-unsigned.apk | 23.392.743 | `0d16f4e58dd462ab380bc5723ec49af3876ba15f3c9456cd7a8ed1fd2ca15e6d` |
 
+## Putaran C (update terbaru)
+
+Semua tes lulus dan 3 APK di-rebuild setelah perubahan applicationId.
+
+| Run | Perintah | Hasil |
+|---|---|---|
+| C-core | `./gradlew --no-daemon :core:jvmTest` | **EXIT=0** |
+| C-gh | `./gradlew --no-daemon :app:testGithubDebugUnitTest` | **EXIT=0** |
+| C-play | `./gradlew --no-daemon :app:testPlayDebugUnitTest` | **EXIT=0** |
+| C-conf | `DSH_HARNESS_SRC=<harness checkout> ./gradlew --no-daemon :conformance:test --rerun-tasks` | **EXIT=0** |
+
+Catatan: percobaan pertama app test gagal karena overload server (bukan kegagalan test);
+run ulang secara serial lulus semua. Perubahan terkait: applicationId `com.deepshu.mobile`
+(`app/build.gradle.kts:37`), `play.yml` packageName, needle `check-play-apk.sh`,
+dan `AUDIT_IDENTITY.md`. Tabel diagnosis 6 command sisi-klien web ada di `COMPATIBILITY.md §10`.
+
+Rebuild Putaran C (EXIT=0):
+
+| APK | Ukuran (B) | SHA-256 |
+|---|---|---|
+| app-github-debug.apk | 32.729.462 | `b2136b5159cd5a6a6ff8a4f18f0c98beb259b4935eb956a5d3e81d3f5043b3df` |
+| app-play-debug.apk | 31.887.276 | `02743e39579b48173a5da8a8e7905e430d8462d3a82557c3bc9fc413847f8151` |
+| app-github-release-unsigned.apk | 23.392.955 | `627b35463dafc4390fc480fe8a7d3ed753ccd15b23ebfcb43cf2d8239ab43c13` |
+
+Catatan instalasi: applicationId berubah dari `com.timo.deepshu.mobile` ke `com.deepshu.mobile`
+(release; debug = `com.deepshu.mobile.debug`), jadi APK baru terpasang **berdampingan** dengan
+APK lama yang masih terpasang secara terpisah. `git diff --check` bersih; tidak ada perubahan
+di zona terlarang.
+
 ## Sisa
 
 1. Verifikasi perangkat: cold start/updater-off/riwayat sesi/streaming sudah PASS (uji Tailscale pemilik). Memulai **percakapan baru** di perangkat = **UNTESTED**.

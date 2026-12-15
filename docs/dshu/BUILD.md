@@ -80,6 +80,10 @@ DSH_HARNESS_SRC=<harness-checkout> ./gradlew --no-daemon :conformance:test
 
 Output: `conformance/build/reports/tests/test/index.html`. Harusnya 24/24 PASS. Jangan set `DSH_LEGACY_CONFORMANCE=true` kecuali memang mengejar jalur lama.
 
+Catatan Putaran C: **perintah conformance tetap sama** (tidak ada perubahan flag/argumen);
+hanya hasilnya yang diperbarui di `VERIFY_BUILD.md` — `:conformance:test --rerun-tasks`
+EXIT=0 dengan `DSH_HARNESS_SRC` menunjuk checkout harness ter-build.
+
 ## Catatan
 
 - Jangan jalankan build di sandbox worker — butuh akses SDK penuh dan waktu 6+ menit.
