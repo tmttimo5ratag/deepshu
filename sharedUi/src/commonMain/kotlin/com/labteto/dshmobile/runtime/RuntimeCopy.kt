@@ -15,6 +15,7 @@ import com.labteto.dshmobile.shared.resources.runtime_action_stop
 import com.labteto.dshmobile.shared.resources.runtime_action_update_app
 import com.labteto.dshmobile.shared.resources.runtime_action_use_port
 import com.labteto.dshmobile.shared.resources.runtime_issue_app_too_old
+import com.labteto.dshmobile.shared.resources.runtime_issue_checks_disabled
 import com.labteto.dshmobile.shared.resources.runtime_issue_crashed
 import com.labteto.dshmobile.shared.resources.runtime_issue_exited
 import com.labteto.dshmobile.shared.resources.runtime_issue_launch_failed
@@ -82,6 +83,7 @@ fun runtimeIssueText(issue: RuntimeIssue): String {
         RuntimeIssueKind.ReadyTimeout -> stringResource(Res.string.runtime_issue_timeout)
         RuntimeIssueKind.Crashed -> stringResource(Res.string.runtime_issue_crashed)
         RuntimeIssueKind.PortInUse -> stringResource(Res.string.runtime_issue_port_in_use, issue.port.toString())
+        RuntimeIssueKind.ChecksDisabled -> stringResource(Res.string.runtime_issue_checks_disabled)
     }
     return if (issue.updateFailed && issue.kind != RuntimeIssueKind.OlderRelease) {
         stringResource(Res.string.runtime_issue_update_failed) + " " + reason

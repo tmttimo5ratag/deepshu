@@ -122,7 +122,7 @@ sealed interface RuntimeFailure {
     /** A downloaded file did not match the size or hash in the signed manifest; it was deleted. */
     data class ChecksumMismatch(val file: String) : RuntimeFailure
 
-    /** The release needs a newer DSH Mobile. */
+    /** The release needs a newer DeepSHU. */
     data class AppTooOld(val minAppVersion: String) : RuntimeFailure
 
     /** The offered release is older than the installed one (a rollback), so it was refused. */
@@ -154,6 +154,8 @@ sealed interface RuntimeFailure {
 
     /** Something that is not this app's harness holds the port. */
     data class PortInUse(val port: Int) : RuntimeFailure
+    /** The fork ships no runtime feed yet: release checks are off until a validated source exists. */
+    data object ChecksDisabled : RuntimeFailure
 }
 
 /** An update whose new release never became ready; the previous one was put back. */

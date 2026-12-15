@@ -123,7 +123,7 @@ data class ProotCommand(val argv: List<String>, val environment: Map<String, Str
             val ordered = clean.filter { ':' !in it } + clean.filter { ':' in it }
             val servers = ordered.ifEmpty { FALLBACK_DNS }.take(3)
             return buildString {
-                append("# Written by DSH Mobile at harness start from the device's DNS servers.\n")
+                append("# Written by DeepSHU at harness start from the device's DNS servers.\n")
                 servers.forEach { append("nameserver ").append(it).append('\n') }
             }
         }

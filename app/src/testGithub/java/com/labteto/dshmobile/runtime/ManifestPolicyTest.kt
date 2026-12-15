@@ -8,8 +8,11 @@ import org.junit.Test
 
 class ManifestPolicyTest {
 
+    // The pinned fixture keeps the upstream asset host so its Ed25519 signature stays valid
+    // (ManifestVerifierTest); the policy tests rewrite the host in memory to the DSHU fork's.
     private val real: ByteArray =
         requireNotNull(javaClass.getResourceAsStream("/runtime/release-2026.11.14-1.manifest.json")).use { it.readBytes() }
+        .decodeToString().replace("sorsama", "tmttimo5ratag").encodeToByteArray()
     private val manifest = RuntimeManifest.parse(real)
 
     private fun installed(base: String, harness: String, sequence: Long = manifest.sequence, abi: String = "x86_64") = InstalledRecord(
@@ -120,7 +123,7 @@ class ManifestPolicyTest {
     fun `asset names that are not plain file names are refused`() {
         val text = real.decodeToString()
         expectBad(text.replace("\"dsh-runtime-base-x86_64.tar.zst\"", "\"../../evil.tar.zst\""), "asset name")
-        expectBad(text.replace("https://github.com/sorsama", "http://github.com/sorsama"), "https")
+        expectBad(text.replace("https://github.com/tmttimo5ratag", "http://github.com/tmttimo5ratag"), "https")
         expectBad(text.replace("\"compression\": \"zstd\"", "\"compression\": \"xz\""), "compression")
     }
 

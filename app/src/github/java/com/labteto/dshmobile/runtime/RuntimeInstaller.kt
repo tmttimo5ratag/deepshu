@@ -86,6 +86,7 @@ class RuntimeInstaller(
         val signature: ByteArray
         try {
             val url = url ?: manifestUrl()
+            if (url.isBlank()) return@withContext CheckResult.Refused(RuntimeFailure.ChecksDisabled)
             manifestBytes = fetchSmall(url)
             signature = fetchSmall(url.substringBeforeLast('/') + "/" + SIGNATURE_FILE)
         } catch (e: InstallException) {
@@ -371,7 +372,8 @@ class RuntimeInstaller(
 
     companion object {
         const val SIGNATURE_FILE = "manifest.json.sig"
-        const val DEFAULT_MANIFEST_URL = "https://github.com/sorsama/dsh-mobile-runtime/releases/latest/download/manifest.json"
+        /** DSHU fork: upstream runtime feed off until a validated DSHU runtime source exists. Empty → `check` refuses. */
+        const val DEFAULT_MANIFEST_URL = ""
         private const val MAX_MANIFEST = 1 shl 20
         private const val READ_BUFFER = 1 shl 20
         private const val HEADROOM = 128L shl 20

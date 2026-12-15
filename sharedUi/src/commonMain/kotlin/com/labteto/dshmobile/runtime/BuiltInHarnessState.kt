@@ -64,7 +64,7 @@ data class BuiltInHarnessState(
     /** False on iOS and on a device without a 64-bit ABI the runtime is built for. */
     val supported: Boolean get() = runtime !is RuntimeState.NotSupported
 
-    /** The newer release needs a newer DSH Mobile: the version it asks for, or null. */
+    /** The newer release needs a newer DeepSHU: the version it asks for, or null. */
     val updateNeedsApp: String?
         get() = (releaseProblem as? RuntimeFailure.AppTooOld)?.minAppVersion?.takeIf { installed != null }
 

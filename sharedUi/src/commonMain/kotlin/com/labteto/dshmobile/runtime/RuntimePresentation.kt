@@ -62,6 +62,9 @@ enum class RuntimeIssueKind {
     ReadyTimeout,
     Crashed,
     PortInUse,
+
+    /** The fork ships no runtime feed yet; update checks are off by design. */
+    ChecksDisabled,
 }
 
 /**
@@ -136,6 +139,7 @@ fun runtimeIssue(failure: RuntimeFailure, installed: Boolean, port: Int): Runtim
             port = failure.port,
             nextPort = nextPort(failure.port),
         )
+        is RuntimeFailure.ChecksDisabled -> RuntimeIssue(RuntimeIssueKind.ChecksDisabled, fix = RuntimeAction.RetryStart)
     }
 }
 
@@ -302,6 +306,7 @@ fun failedStep(failure: RuntimeFailure): SetupStep = when (failure) {
     is RuntimeFailure.LaunchFailed, is RuntimeFailure.ExitedBeforeReady, is RuntimeFailure.ReadyTimeout,
     is RuntimeFailure.Crashed, is RuntimeFailure.PortInUse,
     -> SetupStep.Start
+    is RuntimeFailure.ChecksDisabled -> SetupStep.Download
 }
 
 // ---- The Connect screen's card -----------------------------------------------------------------
