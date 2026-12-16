@@ -1,26 +1,23 @@
-# Security
+# Keamanan / Security
 
-See [docs/SECURITY.md](docs/SECURITY.md) for the full trust model — read it before exposing a
-harness to your network.
+Dokumen ini berlaku untuk fork Android **DeepSHU** ([tmttimo5ratag/deepshu](https://github.com/tmttimo5ratag/deepshu), cabang `fork/dev`). Model kepercayaan lengkap ada di [docs/SECURITY.md](docs/SECURITY.md) — baca sebelum mengekspos harness ke jaringan.
 
-## Reporting a vulnerability
+## Melaporkan kerentanan
 
-Two private channels, either is fine — please do not open a public issue:
+Gunakan kanal privat fork:
 
-- **[Report a vulnerability](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/security/advisories/new)**
-  on the Security tab, which keeps the report and the discussion private on GitHub.
-- Email **sor@zyphite.com**.
+- **[Report a vulnerability](https://github.com/tmttimo5ratag/deepshu/security/advisories/new)** di tab Security. Laporan dan diskusi tetap privat di GitHub.
 
-Useful things to include: what an attacker can do, the steps to reproduce it, the app version and
-the harness version, and how the app was connected (LAN, `adb reverse`, or same device).
+Jangan buka issue publik untuk kerentanan. Jangan kirim laporan ke email pribadi pengelola upstream — kanal itu bukan tanggung jawab fork ini dan tidak menjamin penanganan.
+
+Sertakan: dampak (apa yang bisa dilakukan penyerang), langkah reproduksi, versi aplikasi, versi server/harness, dan jenis koneksi (LAN, `adb reverse`, atau satu perangkat). Bersihkan token, cookie, tautan masuk, dan data pribadi dari log sebelum dikirim.
 
 ## Already known, and not a vulnerability in this app
 
-The DeepSeek Harness has **no authentication**. Its only gate is a `Host`-header trust fence, and
-when it binds `0.0.0.0` it trusts its own LAN IP literals — so any device on that network can drive
-the agent, including running commands on the host computer. This is a documented property of the
-harness, described in [docs/SECURITY.md](docs/SECURITY.md), which is why LAN mode requires a
-deliberate patch and why the app warns whenever it connects to a non-loopback host.
+DeepSeek Harness tidak punya autentikasi. Satu-satunya gerbang adalah trust fence `Host`-header, dan saat bind `0.0.0.0` ia memercayai IP literal LAN-nya sendiri — sehingga perangkat apa pun di jaringan itu bisa menggerakkan agen, termasuk menjalankan perintah di komputer host. Ini properti terdokumentasi harness (lihat [docs/SECURITY.md](docs/SECURITY.md)), sebab itu mode LAN butuh patch yang disengaja dan aplikasi memberi peringatan saat terhubung ke host non-loopback.
 
-Reports of that behaviour on its own are not needed. Ways to bypass the trust fence, or anything
-this app does beyond what that model already permits, very much are.
+Laporan atas perilaku itu sendiri tidak diperlukan. Cara melewati trust fence, atau perilaku aplikasi ini di luar yang sudah diizinkan model tersebut, sangat diperlukan.
+
+## Private reports (English)
+
+Use [GitHub private reporting](https://github.com/tmttimo5ratag/deepshu/security/advisories/new). Do not open a public issue for a vulnerability and do not send reports to the upstream maintainer's personal email. Include the app and server versions, connection type, impact, and sanitized reproduction steps. Keep credentials and sensitive details out of public issues.

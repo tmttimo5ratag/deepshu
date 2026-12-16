@@ -9,16 +9,17 @@
 </p>
 
 <p align="center">
-  <a href="https://dshm.zyphite.com"><img alt="Website" src="https://img.shields.io/badge/website-dshm.zyphite.com-4176E6?style=flat-square"></a>
-  <a href="https://discord.gg/KNQSuDfhYv"><img alt="Discord" src="https://img.shields.io/badge/Discord-join%20the%20chat-5865F2?style=flat-square&logo=discord&logoColor=white"></a>
-  <a href="https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/tmttimo5ratag/deepseek-harness-uncensored-id?style=flat-square"></a>
-  <a href="https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/tmttimo5ratag/deepseek-harness-uncensored-id/ci.yml?branch=main&style=flat-square"></a>
+  <a href="https://github.com/tmttimo5ratag/deepshu"><img alt="Fork" src="https://img.shields.io/badge/fork-tmttimo5ratag%2Fdeepshu-4176E6?style=flat-square&logo=github&logoColor=white"></a>
+  <a href="https://github.com/tmttimo5ratag/deepshu/issues"><img alt="Issues" src="https://img.shields.io/badge/issues-open%20one-5865F2?style=flat-square"></a>
+  <a href="https://github.com/tmttimo5ratag/deepshu/releases"><img alt="บิลด์ Android ของ fork" src="https://img.shields.io/badge/Android-fork%20builds-3DDC84?style=flat-square"></a>
+  <a href="https://github.com/tmttimo5ratag/deepshu/actions/workflows/fork-build.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/tmttimo5ratag/deepshu/fork-build.yml?branch=fork%2Fdev&style=flat-square"></a>
   <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square">
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square"></a>
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> ·
+  <a href="README.md">Bahasa Indonesia</a> ·
+  <a href="README.en.md">English</a> ·
   <a href="README.zh-CN.md">中文</a> ·
   <a href="README.hi.md">हिन्दी</a> ·
   <a href="README.es.md">Español</a> ·
@@ -36,10 +37,10 @@ Wi-Fi หรือจากที่ไหนก็ได้ผ่านรี�
 
 แอปนี้ไม่ใช่แอปทางการ แต่เป็นแอปที่ชุมชนสร้างขึ้น
 
-[เว็บไซต์ของโปรเจกต์](https://dshm.zyphite.com) สรุปภาพรวมไว้ในหน้าเดียว ส่วน
-[wiki](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki) มีคู่มือผู้ใช้ฉบับเต็ม
+[คู่มือ fork](docs/dshu/FORK.md) อธิบายตัวตนของโปรเจกต์และวิธีบิลด์ ส่วน
+[README หลัก](README.md) มีคู่มือผู้ใช้ฉบับเต็ม
 
-มีคำถาม ติดปัญหา หรืออยากคุยเล่น มาที่ [Discord](https://discord.gg/KNQSuDfhYv) ได้เลย
+มีคำถามหรือติดปัญหา เปิด [issue](https://github.com/tmttimo5ratag/deepshu/issues) ได้เลย
 
 ## ภาพหน้าจอ
 
@@ -123,8 +124,10 @@ Wi-Fi หรือจากที่ไหนก็ได้ผ่านรี�
 
 ### 1. ติดตั้งแอป
 
-ดาวน์โหลด APK จาก [รุ่นล่าสุด](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/releases/latest)
-แล้วติดตั้ง ต้องใช้ Android 8.0 ขึ้นไป
+ดาวน์โหลด APK จาก [บิลด์ของ fork](https://github.com/tmttimo5ratag/deepshu/releases)
+แล้วติดตั้ง ยังไม่มีรุ่นเสถียรที่เผยแพร่: อาร์ติแฟกต์จาก [GitHub Actions](https://github.com/tmttimo5ratag/deepshu/actions/workflows/fork-build.yml)
+เป็นบิลด์ทดสอบชั่วคราว ไม่ใช่รุ่นเสถียร ส่วนแบ็กเอนด์ DSH-U เผยแพร่แยกต่างหาก
+ต้องใช้ Android 8.0 ขึ้นไป
 
 ### 2. ทำให้แอปเข้าถึง harness ได้
 
@@ -153,7 +156,7 @@ dsh web --host 192.168.1.20
 
 ติดตั้ง [dsh-relay](https://github.com/sorsama/deepseek-harness-relay)
 ซึ่งเป็นปลั๊กอินของ harness ที่เพิ่มรหัสผ่าน การเข้ารหัส และการจับคู่อุปกรณ์
-จากนั้นเลือก **รีเลย์** ในแอปแล้วสแกนคิวอาร์โค้ดสำหรับจับคู่ [หน้า Relay ใน wiki](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki/Relay)
+จากนั้นเลือก **รีเลย์** ในแอปแล้วสแกนคิวอาร์โค้ดสำหรับจับคู่ [คู่มือ fork](docs/dshu/FORK.md)
 อธิบายขั้นตอนไว้ทีละขั้น
 
 #### สาย USB หรืออีมูเลเตอร์
@@ -180,14 +183,14 @@ dsh web --host 192.168.1.20
 
 เลือกเซสชันจากรายการ (ปัดเข้ามาจากขอบซ้าย) หรือเริ่มเซสชันใหม่
 ถ้าเชื่อมต่อไม่สำเร็จ แอปจะบอกสาเหตุ และ
-[หน้าการแก้ปัญหา](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki/Troubleshooting) ใน wiki
+[ตารางการแก้ปัญหา](README.md) ใน README หลัก
 ก็จัดเรียงตามข้อความเหล่านั้น
 
 ## ชุมชนและความช่วยเหลือ
 
-- **ถามคำถาม ขอความช่วยเหลือ และพูดคุย:** [เซิร์ฟเวอร์ Discord](https://discord.gg/KNQSuDfhYv)
-- **บั๊กและคำขอฟีเจอร์:** [GitHub Issues](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/issues)
-- **ปัญหาด้านความปลอดภัย:** แจ้งแบบส่วนตัวผ่าน[นโยบายความปลอดภัย](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/security/policy) ไม่ใช่ใน Discord หรือ issue สาธารณะ
+- **ถามคำถามและขอความช่วยเหลือ:** [fork issues](https://github.com/tmttimo5ratag/deepshu/issues)
+- **บั๊กและคำขอฟีเจอร์:** [GitHub Issues](https://github.com/tmttimo5ratag/deepshu/issues)
+- **ปัญหาด้านความปลอดภัย:** แจ้งแบบส่วนตัวผ่าน[security advisory](https://github.com/tmttimo5ratag/deepshu/security/advisories/new) ไม่ใช่ใน issue สาธารณะ
 
 ## ความปลอดภัย
 

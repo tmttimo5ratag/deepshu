@@ -1,90 +1,104 @@
 # Contributing
 
-Thanks for your interest in DeepSHU!
+Terima kasih atas minat pada **DeepSHU** — fork Android *Seek Harness Uncensored* dari [sorsama/deepseek-harness-mobile](https://github.com/sorsama/deepseek-harness-mobile) (basis `9f90da4`). Kerja fork berjalan di cabang [`fork/dev`](https://github.com/tmttimo5ratag/deepshu/tree/fork/dev), yang juga branch default di GitHub. Untuk laporan bug atau usulan fitur, buka [Issues DeepSHU](https://github.com/tmttimo5ratag/deepshu/issues). Cantumkan versi aplikasi, versi server, jenis koneksi, dan langkah reproduksi; hapus data pribadi dari log. Laporan sensitif lewat [SECURITY.md](SECURITY.md), bukan issue publik.
 
-Questions, or stuck on something? Ask on the [Discord](https://discord.gg/KNQSuDfhYv). Bugs and feature requests belong in [GitHub Issues](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/issues).
+Atribusi upstream wajib dipertahankan di README, [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), dan [docs/dshu/FORK.md](docs/dshu/FORK.md).
 
 ## Setup
 
-- Android Studio (Koala or newer) with JDK 17+ and Android SDK 35.
-- `./gradlew :app:assembleGithubDebug` builds the debug APK of the GitHub distribution, the one with
-  everything. `./gradlew :app:assemblePlayDebug` builds the Google Play distribution (see below).
-  Unit tests: `:app:testGithubDebugUnitTest` and `:app:testPlayDebugUnitTest`; lint:
-  `:app:lintGithubDebug` and `:app:lintPlayDebug`. Debug APKs land in
+- Android Studio (Koala atau lebih baru) dengan JDK 17+ dan Android SDK 35.
+- `./gradlew :app:assembleGithubDebug` membangun APK debug distribusi GitHub (lengkap, termasuk
+  in-app updater dan harness bawaan). `./gradlew :app:assemblePlayDebug` membangun distribusi Google Play.
+  Tes unit: `:app:testGithubDebugUnitTest` dan `:app:testPlayDebugUnitTest`; tes inti:
+  `:core:jvmTest`; lint: `:app:lintGithubDebug` dan `:app:lintPlayDebug`. APK debug ada di
   `app/build/outputs/apk/<github|play>/debug/`.
+- Konformansi protokol: fixture dari `tools/capture/` dijalankan terhadap `mock-harness/`;
+  perintah dan hasil terakhir ada di [docs/dshu/BUILD.md](docs/dshu/BUILD.md) dan
+  [docs/dshu/VERIFY_BUILD.md](docs/dshu/VERIFY_BUILD.md).
 
-## Two distributions
+## Dua distribusi
 
-`:app` has a `distribution` product flavor dimension with two flavors, same `applicationId`:
+`:app` punya dimensi flavor produk `distribution` dengan dua flavor, `applicationId` sama
+(`com.deepshu.mobile`; debug `com.deepshu.mobile.debug`):
 
-- `github`: what GitHub Releases ship. Everything, including the in-app updater and the built-in
-  harness runtime (proot and a downloaded Debian and Node bundle).
-- `play`: the Google Play build. Google Play's Device and Network Abuse policy does not let an app
-  update itself except through Google Play, or download executable code from anywhere else, so this
-  flavor has neither the updater nor the built-in harness. It connects to a harness on a computer
-  (LAN or relay) or to one run through Termux.
+- `github`: yang dikirim lewat GitHub Releases. Lengkap, termasuk in-app updater dan runtime harness
+  bawaan (proot dan bundel Debian serta Node yang diunduh).
+- `play`: build Google Play. Kebijakan Device and Network Abuse Google Play tidak mengizinkan aplikasi
+  memperbarui dirinya sendiri di luar Google Play, atau mengunduh kode yang dapat dieksekusi dari
+  tempat lain, jadi flavor ini tidak punya updater maupun harness bawaan. Ia terhubung ke harness di
+  komputer (LAN atau relay) atau ke harness yang dijalankan lewat Termux.
 
-The code of both features lives in `app/src/github` (with its manifest entries, `jniLibs`, tests in
-`app/src/testGithub`, debug-only helpers in `app/src/githubDebug`) and is not compiled into `play`.
-`main` reaches it only through the files of the `distribution` package, which exist twice with the
-same names and signatures: the real one in `src/github`, a stand-in in `src/play`. A new place where
-the app touches the updater or the built-in harness goes through a seam there, not an `if`.
-`tools/play/check-play-apk.sh` (run by CI) fails when a Play APK carries either feature.
-`.github/workflows/play.yml` builds the Play bundle on `v*` tags and uploads it to Google Play, and
-[docs/PLAY-RELEASE.md](docs/PLAY-RELEASE.md) is the owner's setup and release guide for it.
+Kode kedua fitur itu ada di `app/src/github` (beserta entri manifest, `jniLibs`, tes di
+`app/src/testGithub`, helper khusus debug di `app/src/githubDebug`) dan tidak dikompilasi ke `play`.
+`main` hanya mencapainya lewat file paket `distribution`, yang ada dua kali dengan nama dan signature
+sama: yang asli di `src/github`, dan pengganti di `src/play`. Tempat baru di mana aplikasi menyentuh
+updater atau harness bawaan harus lewat seam di sana, bukan `if`.
+`tools/play/check-play-apk.sh` (dijalankan CI) gagal bila APK Play membawa salah satu fitur itu.
+`.github/workflows/play.yml` membangun bundel Play pada tag `v*` dan mengunggahnya ke Google Play;
+[docs/PLAY-RELEASE.md](docs/PLAY-RELEASE.md) adalah panduan setup dan rilis pemiliknya.
 
-## Development against a real harness
+## Pengembangan terhadap harness nyata
 
-1. Run the DeepSeek Harness: `dsh web` on your computer (default port 3080).
-2. Device/emulator via USB: `adb reverse tcp:3080 tcp:3080`, then pick
-   **This phone** in the app (it probes `127.0.0.1:3080`). Or run the harness
-   in Termux on the device itself — see `harness/TERMUX.md`.
-3. Wi-Fi LAN mode: apply `harness/cordis.patch.lan.yml` as described in
-   `harness/README.md`.
+1. Jalankan DeepSeek Harness: `dsh web` di komputer (port default 3080).
+2. Perangkat/emulator lewat USB: `adb reverse tcp:3080 tcp:3080`, lalu pilih **This phone** di
+   aplikasi (aplikasi memeriksa `127.0.0.1:3080`). Atau jalankan harness di Termux pada perangkat
+   itu sendiri — lihat `harness/TERMUX.md`.
+3. Mode Wi-Fi LAN: terapkan `harness/cordis.patch.lan.yml` seperti dijelaskan di `harness/README.md`.
 
 ## Repository layout
 
-- `core/` - Kotlin Multiplatform: the wire protocol (DTOs, RPC client, WebSocket
-  downlinks, reconnect loop), session event folding and notification classifier build
-  from `commonMain` for Android and iOS; the OkHttp transport and commonmark renderer
-  stay in `jvmMain`. iOS targets are compiled on CI, not on a Windows desktop.
-- `app/` — Android UI: Compose screens, connection/discovery, foreground
-  service, notifications, i18n.
-- `mock-harness/` — Ktor mock of the harness `/api` server for tests.
-- `tools/capture/` — Node script that records real harness traffic into JSON
-  fixtures for conformance tests.
+- `core/` - Kotlin Multiplatform: protokol wire (DTO, klien RPC, downlink WebSocket, loop reconnect),
+  session event folding dan classifier notifikasi dibangun dari `commonMain` untuk Android dan iOS;
+  transport OkHttp dan renderer commonmark tetap di `jvmMain`. Target iOS dikompilasi di CI, bukan di
+  desktop Windows.
+- `app/` — UI Android: layar Compose, koneksi/discovery, foreground service, notifikasi, i18n.
+  `applicationId` `com.deepshu.mobile` (debug `com.deepshu.mobile.debug`); namespace dan paket Kotlin
+  tetap `com.labteto.dshmobile` dan sengaja tidak diubah.
+- `mock-harness/` — mock Ktor server `/api` harness untuk tes.
+- `tools/capture/` — skrip Node yang merekam lalu lintas harness nyata menjadi fixture JSON untuk tes
+  konformansi.
+- `docs/dshu/` — dokumentasi khusus fork: [FORK.md](docs/dshu/FORK.md), [STATE.md](docs/dshu/STATE.md),
+  [BUILD.md](docs/dshu/BUILD.md), [COMPATIBILITY.md](docs/dshu/COMPATIBILITY.md),
+  [VERIFY_BUILD.md](docs/dshu/VERIFY_BUILD.md).
 
 ## Conventions
 
-- Kotlin official code style; one file per screen/component where sensible.
-- The wire layer parses leniently (unknown keys/events/tool cards must fall
-  back, never crash).
-- UI strings live in `values*/strings.xml` only — never hardcode. A screen that has moved to `:sharedUi` (the
-  Connect screen so far) reads its strings from `sharedUi/src/commonMain/composeResources/values*/strings.xml`
-  instead, in the same 11 languages; `docs/IOS.md` ("Strings") has the rule and `tools/shared-strings/sync.mjs`.
-- Pull requests need CI green (unit tests + lint + assemble).
+- Gaya kode resmi Kotlin; satu file per layar/komponen bila masuk akal.
+- Lapisan wire mem-parse secara lenient (key/event/tool card tak dikenal harus fallback, jangan crash).
+- String UI hanya di `values*/strings.xml` — jangan hardcode. Layar yang sudah pindah ke `:sharedUi`
+  (sejauh ini layar Connect) membaca string dari
+  `sharedUi/src/commonMain/composeResources/values*/strings.xml`, dalam 11 bahasa yang sama;
+  `docs/IOS.md` ("Strings") memuat aturannya, dan `tools/shared-strings/sync.mjs` menyinkronkannya.
+- Pull request harus CI hijau (tes unit + lint + assemble).
+- Jangan mencampur perubahan identitas (`applicationId`) dengan refactor namespace/paket Kotlin
+  `com.labteto.dshmobile`; refactor rename paket global di luar batas modul dan berisiko merusak
+  serialisasi release (lihat keep-rules proguard).
 
-## Windows and system bars
+## Windows dan system bar
 
-The app draws edge to edge, so every window has to pad for the status bar, the gesture or
-navigation bar and the keyboard itself. Two windows got this wrong in 0.19.0 (the Automations
-footer and the Terminal key row sat under the gesture bar on a real phone), because a plain Compose
-`Dialog` is laid out *inside* the system bars on Android 15 and newer while its content is measured
-at the full display height.
+Aplikasi menggambar edge-to-edge, jadi setiap window harus memberi padding untuk status bar, gesture
+atau navigation bar, dan keyboard-nya sendiri. Dua window salah pada 0.19.0 (footer Automations dan
+key row Terminal berada di bawah gesture bar pada perangkat nyata), karena `Dialog` Compose biasa
+di-layout *di dalam* system bar pada Android 15 ke atas sementara kontennya diukur pada tinggi
+display penuh.
 
-- A full-screen page or a viewer: **`DsFullScreenDialog`** (`ui/components/DsFullScreen.kt`).
-- A centred confirmation, a rename, a small form: **`DsDialog`**.
-- A picker or a list of choices from the bottom: **`DsBottomSheet`**.
-- Never call `Dialog(`, `DialogProperties(`, `AlertDialog(`, `Popup(` or `ModalBottomSheet(`
-  directly, and never write `decorFitsSystemWindows` anywhere else. `WindowRulesTest` scans
-  `app/src/main/java` and fails the build with the file, the line and the component to use.
-- Anything pinned to the bottom of a screen (a footer, a key row, a composer) must sit inside the
-  insets, not under them. Check it on the emulator with **both** gesture navigation
-  (`adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural`) and three-button
-  navigation (`...navbar.threebutton`), on an API 35 or newer image. Unit tests and lint cannot see
-  this kind of bug.
+- Halaman full-screen atau viewer: **`DsFullScreenDialog`** (`ui/components/DsFullScreen.kt`).
+- Konfirmasi terpusat, rename, form kecil: **`DsDialog`**.
+- Picker atau daftar pilihan dari bawah: **`DsBottomSheet`**.
+- Jangan panggil `Dialog(`, `DialogProperties(`, `AlertDialog(`, `Popup(` atau `ModalBottomSheet(`
+  secara langsung, dan jangan tulis `decorFitsSystemWindows` di tempat lain. `WindowRulesTest`
+  memindai `app/src/main/java` dan menggagalkan build dengan menyebut file, baris, dan komponen yang
+  harus dipakai.
+- Apa pun yang menempel di bawah layar (footer, key row, composer) harus berada di dalam inset, bukan
+  di bawahnya. Periksa di emulator dengan **kedua** navigasi gesture
+  (`adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural`) dan tiga tombol
+  (`...navbar.threebutton`), pada image API 35 atau lebih baru. Tes unit dan lint tidak bisa melihat
+  bug jenis ini.
 
 ## Release
 
-Tag `v*` → the Release workflow builds and publishes a signed APK (when
-signing secrets are configured) or an unsigned APK.
+Tag `v*` → workflow Release membangun dan menerbitkan APK bertanda tangan (bila secret signing
+dikonfigurasi) atau APK tanpa tanda tangan. Status rilis fork saat ini belum ada; halaman
+[rilis DeepSHU](https://github.com/tmttimo5ratag/deepshu/releases) disiapkan sebagai tempatnya, dan
+artefak GitHub Actions harus diberi label "build uji sementara (bukan rilis stabil)". Rincian ada di
+[docs/dshu/FORK.md](docs/dshu/FORK.md).

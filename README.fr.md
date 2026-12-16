@@ -9,16 +9,17 @@
 </p>
 
 <p align="center">
-  <a href="https://dshm.zyphite.com"><img alt="Website" src="https://img.shields.io/badge/website-dshm.zyphite.com-4176E6?style=flat-square"></a>
-  <a href="https://discord.gg/KNQSuDfhYv"><img alt="Discord" src="https://img.shields.io/badge/Discord-join%20the%20chat-5865F2?style=flat-square&logo=discord&logoColor=white"></a>
-  <a href="https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/tmttimo5ratag/deepseek-harness-uncensored-id?style=flat-square"></a>
-  <a href="https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/tmttimo5ratag/deepseek-harness-uncensored-id/ci.yml?branch=main&style=flat-square"></a>
+  <a href="https://github.com/tmttimo5ratag/deepshu"><img alt="Fork" src="https://img.shields.io/badge/fork-tmttimo5ratag%2Fdeepshu-4176E6?style=flat-square&logo=github&logoColor=white"></a>
+  <a href="https://github.com/tmttimo5ratag/deepshu/issues"><img alt="Issues" src="https://img.shields.io/badge/issues-open%20one-5865F2?style=flat-square"></a>
+  <a href="https://github.com/tmttimo5ratag/deepshu/releases"><img alt="Builds Android du fork" src="https://img.shields.io/badge/Android-builds%20du%20fork-3DDC84?style=flat-square"></a>
+  <a href="https://github.com/tmttimo5ratag/deepshu/actions/workflows/fork-build.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/tmttimo5ratag/deepshu/fork-build.yml?branch=fork%2Fdev&style=flat-square"></a>
   <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square">
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square"></a>
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> ·
+  <a href="README.md">Bahasa Indonesia</a> ·
+  <a href="README.en.md">English</a> ·
   <a href="README.zh-CN.md">中文</a> ·
   <a href="README.hi.md">हिन्दी</a> ·
   <a href="README.es.md">Español</a> ·
@@ -38,10 +39,11 @@ Wi-Fi ou de n'importe où grâce à un relais.
 
 Il s'agit d'une application non officielle, développée par la communauté.
 
-Le [site du projet](https://dshm.zyphite.com) présente l'application sur une seule page, et le
-[wiki](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki) contient le guide d'utilisation complet.
+Le [guide du fork](docs/dshu/FORK.md) décrit l'identité du projet et sa construction, et le
+[README principal](README.md) contient le guide d'utilisation complet.
 
-Une question, un blocage, ou simplement envie de discuter ? Rejoignez le [Discord](https://discord.gg/KNQSuDfhYv).
+Une question ou un blocage ? Ouvrez une
+[issue](https://github.com/tmttimo5ratag/deepshu/issues).
 
 ## Captures d'écran
 
@@ -140,8 +142,11 @@ Le guide complet, avec un dépannage classé selon les messages de l'application
 
 ### 1. Installer l'application
 
-Téléchargez l'APK depuis la [dernière version](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/releases/latest)
-et installez-le. Il vous faut Android 8.0 ou plus récent.
+Téléchargez l'APK depuis les [builds du fork](https://github.com/tmttimo5ratag/deepshu/releases)
+et installez-le. Aucune version stable n'est encore publiée : les artefacts
+[GitHub Actions](https://github.com/tmttimo5ratag/deepshu/actions/workflows/fork-build.yml)
+sont des compilations de test. Le backend DSH-U est publié séparément.
+Il vous faut Android 8.0 ou plus récent.
 
 ### 2. Rendre le harness accessible
 
@@ -171,7 +176,7 @@ d'un petit correctif à la place de `--host` ; voir [`harness/README.md`](harnes
 
 Installez [dsh-relay](https://github.com/sorsama/deepseek-harness-relay), un
 plugin du harness qui ajoute un mot de passe, le chiffrement et l'appairage des appareils. Choisissez
-ensuite **Relais** dans l'application et scannez le QR code d'appairage. La [page du wiki sur le relais](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki/Relay)
+ensuite **Relais** dans l'application et scannez le QR code d'appairage. Le [guide du fork](docs/dshu/FORK.md)
 explique la marche à suivre.
 
 #### Câble USB ou émulateur
@@ -198,15 +203,15 @@ chiffre la connexion, mais il ne vérifie pas qui se connecte. Voir
 ### 3. Se mettre au travail
 
 Choisissez une session dans la liste (balayez depuis le bord gauche) ou démarrez-en une nouvelle.
-Si une connexion échoue, l'application en donne la raison, et la
-[page de dépannage](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki/Troubleshooting) du wiki
-est organisée selon ces messages.
+Si une connexion échoue, l'application en donne la raison, et le
+[tableau de dépannage du README principal](README.md)
+est organisé selon ces messages.
 
 ## Communauté et aide
 
-- **Questions, aide et discussion :** le [serveur Discord](https://discord.gg/KNQSuDfhYv).
-- **Bugs et demandes de fonctionnalités :** [GitHub Issues](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/issues).
-- **Failles de sécurité :** signalez-les en privé via la [politique de sécurité](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/security/policy), pas sur Discord ni dans une issue publique.
+- **Questions, aide et discussion :** [issues du fork](https://github.com/tmttimo5ratag/deepshu/issues).
+- **Bugs et demandes de fonctionnalités :** [GitHub Issues](https://github.com/tmttimo5ratag/deepshu/issues).
+- **Failles de sécurité :** signalez-les en privé via [les avis de sécurité](https://github.com/tmttimo5ratag/deepshu/security/advisories/new), pas dans une issue publique.
 
 ## Sécurité
 

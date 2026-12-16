@@ -1,290 +1,250 @@
 <p align="center">
-  <img src="docs/images/banner.jpg" alt="DeepSHU, the DeepSeek Harness on your phone" width="100%">
+  <img src="docs/images/banner.jpg" alt="DeepSHU: harness pemrograman AI di ponsel Anda" width="100%">
 </p>
 
 <h1 align="center">DeepSHU</h1>
 
-<p align="center">
-  An Android app, now with an iPhone and iPad beta, for driving a <a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness</a> from your phone.
-</p>
+<p align="center"><strong>Seek · Harness · Uncensored</strong><br>
+Pantau sesi, periksa perubahan, dan setujui perintah agen dari ponsel.</p>
 
 <p align="center">
-  <a href="https://dshm.zyphite.com"><img alt="Website" src="https://img.shields.io/badge/website-dshm.zyphite.com-4176E6?style=flat-square"></a>
-  <a href="https://discord.gg/KNQSuDfhYv"><img alt="Discord" src="https://img.shields.io/badge/Discord-join%20the%20chat-5865F2?style=flat-square&logo=discord&logoColor=white"></a>
-  <a href="https://github.com/sponsors/sorsama"><img alt="Sponsor" src="https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-EA4AAA?style=flat-square&logo=githubsponsors&logoColor=white"></a>
-  <a href="https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/tmttimo5ratag/deepseek-harness-uncensored-id?style=flat-square"></a>
-  <a href="https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/tmttimo5ratag/deepseek-harness-uncensored-id/ci.yml?branch=main&style=flat-square"></a>
   <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square">
-  <img alt="iOS 15+ beta" src="https://img.shields.io/badge/iOS-15%2B%20beta-0A84FF?style=flat-square">
-  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square"></a>
+  <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-JVM-7F52FF?style=flat-square">
+  <img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
+  <a href="https://github.com/tmttimo5ratag/deepshu/actions/workflows/fork-build.yml"><img alt="CI fork" src="https://img.shields.io/github/actions/workflow/status/tmttimo5ratag/deepshu/fork-build.yml?branch=fork%2Fdev&style=flat-square"></a>
+  <a href="https://github.com/tmttimo5ratag/deepshu/releases"><img alt="Halaman rilis" src="https://img.shields.io/badge/rilis-unduh%20APK-2F81F7?style=flat-square"></a>
 </p>
 
 <p align="center">
-  <b>English</b> ·
+  <b>Bahasa Indonesia</b> ·
+  <a href="README.en.md">English</a> ·
   <a href="README.zh-CN.md">中文</a> ·
   <a href="README.hi.md">हिन्दी</a> ·
   <a href="README.es.md">Español</a> ·
   <a href="README.fr.md">Français</a> ·
-  <a href="README.th.md">ไทย</a>
+  <a href="README.th.md">ไทย</a> ·
+  <a href="docs/dshu/FORK.md">Identitas fork</a> ·
+  <a href="https://github.com/tmttimo5ratag/deepshu/issues">Laporkan bug</a>
 </p>
 
-The DeepSeek Harness is an AI coding agent that runs on your computer and has a web interface.
-DeepSHU connects to that harness and gives you the same controls in a native Android app. You can
-start a task at your desk, then follow it, answer its questions and approve its commands from
-your phone.
+## Tentang DeepSHU
 
-You do not need a computer. On most Android phones the app can run the harness itself: tap
-**Set up** once and the phone has its own harness. If you already run the harness on a computer,
-the app connects to that one instead, over your Wi-Fi or from anywhere through a relay.
+**DeepSHU** adalah klien Android untuk mengendalikan agen pemrograman yang berjalan di komputer Anda. Mulai tugas di meja kerja, lalu buka sesi yang sama di ponsel. Saat agen meminta persetujuan, Anda membaca perintahnya lebih dulu sebelum memutuskan apakah agen boleh melanjutkan.
 
-This is an unofficial, community-built app.
+Ini fork komunitas independen: identitas aplikasi, paket, kanal rilis, dan dokumentasinya dikelola sendiri di `tmttimo5ratag/deepshu`. Atribusi ke proyek asal tetap utuh dan tidak dihapus.
 
-The [project site](https://dshm.zyphite.com) has a one-page overview, and the
-[wiki](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki) has the full user guide.
+## Identitas
 
-Questions, stuck on something, or just want to chat? Join the [Discord](https://discord.gg/KNQSuDfhYv).
+| Komponen | Repositori | Keterangan |
+| --- | --- | --- |
+| Aplikasi Android DeepSHU | [tmttimo5ratag/deepshu](https://github.com/tmttimo5ratag/deepshu) | Branch kerja `fork/dev` (default di GitHub). applicationId `com.deepshu.mobile`, debug `com.deepshu.mobile.debug`. |
+| Server pendamping DSH-U | [tmttimo5ratag/deepseek-harness-uncensored-id](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id) | Harness yang dijalankan di komputer. Basis yang diperiksa: versi `0.2.3-alpha.4`, SHA `29ec5f30b18beb6350cc1fe69034ac6c53d91e8c`. |
+| Proyek asal (upstream) | [sorsama/deepseek-harness-mobile](https://github.com/sorsama/deepseek-harness-mobile) | Basis fork, SHA `9f90da4214f0446aaab3486eb310c41d226337af`. Lisensi MIT. |
+| Namespace kode Kotlin | — | Tetap `com.labteto.dshmobile`. Namespace internal tidak diubah walau applicationId baru. |
 
-## Screenshots
+Aplikasi dan server adalah dua artefak terpisah: memasang APK baru tidak mengubah versi harness, dan memperbarui harness tidak memerlukan APK baru.
 
-| Connect | Chat | Trajectory | Details |
-|:--:|:--:|:--:|:--:|
-| <img src="docs/images/home.png" width="200" alt="Connect screen with the harness address filled in"> | <img src="docs/images/chat.png" width="200" alt="A reply streaming in while the top bar says Working and the stop button is showing"> | <img src="docs/images/trajectory.png" width="200" alt="Trajectory tab listing every tool call of the first turn"> | <img src="docs/images/session-info.png" width="200" alt="Details panel with the session, its model, context use and activity"> |
-| Paste the link the harness prints, and you are connected and signed in. | Replies stream in. Tool calls fold into one row you can open. | Every tool call, turn by turn. | The session's model, context, goal, plan mode and jobs. |
+## Keunggulan dan perbedaan fork
 
-| Subagents | Terminal | Sessions | Preview |
-|:--:|:--:|:--:|:--:|
-| <img src="docs/images/subagent.png" width="200" alt="A subagent's transcript with its findings and a box for a follow-up message"> | <img src="docs/images/terminal.png" width="200" alt="A terminal on the harness computer showing a passing test run"> | <img src="docs/images/sessions.png" width="200" alt="The sessions drawer sorted by last update, with a card for the session that needs you, a running session and date headings"> | <img src="docs/images/preview.png" width="200" alt="A README in full-screen preview, drawn like GitHub draws it, with badges, a table and a code block"> |
-| Read what a subagent did and send it a follow-up. | A real shell on the harness computer. | See what is running and what needs you at a glance. Sort by last update, group by project or set your own order. | A README drawn the way GitHub draws it, on its own screen. |
+Kemampuan inti tetap sama seperti klien asal: percakapan yang mengalir dengan alasan dan blok kode, persetujuan perintah, pertanyaan agen, tinjauan rencana, daftar sesi dan subagen, tab Trajectory, terminal di komputer harness, pratinjau berkas, notifikasi saat giliran selesai, serta tema terang/gelap dengan warna aksen pilihan.
 
-| Appearance | Color picker | Light theme | Dark theme |
-|:--:|:--:|:--:|:--:|
-| <img src="docs/images/appearance.png" width="200" alt="Appearance settings with a custom accent color, text size and the haptics options"> | <img src="docs/images/accent-picker.png" width="200" alt="The custom color picker with a hue strip, a brightness area and a hex field"> | <img src="docs/images/light.png" width="200" alt="The chat in the light theme"> | <img src="docs/images/dark.png" width="200" alt="The chat in the dark theme"> |
-| Seven accent colors or any color you like, and haptics you can try. | Pick a color with the strip and the area, or type a hex code. | Light, with a warm paper look. | Dark, or follow the system. |
+Yang membedakan fork ini:
 
-## What you can do
+- **Identitas Android sendiri.** Cari nama **DeepSHU** di ponsel. Paket rilis memakai `com.deepshu.mobile`, paket debug memakai `com.deepshu.mobile.debug`, sehingga bisa berdampingan dengan aplikasi asal.
+- **Dokumentasi berbahasa Indonesia sebagai halaman utama.** README ini adalah acuan utama; [README.en.md](README.en.md) menyediakan versi Inggris dengan fakta yang sama.
+- **Rilis dipisah dari backend.** Unduhan Android DeepSHU hanya dari [rilis repositori fork](https://github.com/tmttimo5ratag/deepshu/releases). Rilis backend DSH-U diambil dari repositori backend, bukan dari halaman ini.
+- **Koneksi ke DSH-U.** Aplikasi menangani tautan masuk yang dicetak server dan memulihkan sesi yang sudah ada. Lihat [catatan kompatibilitas](docs/dshu/COMPATIBILITY.md) untuk versi yang diperiksa.
+- **Runtime lokal nonaktif secara bawaan.** Unduhan otomatis harness di dalam aplikasi dimatikan pada konfigurasi ini; panduan "sekali ketuk" dari proyek asal tidak berlaku di sini.
+- **CI fork sendiri.** Workflow [`.github/workflows/fork-build.yml`](https://github.com/tmttimo5ratag/deepshu/actions/workflows/fork-build.yml) membangun APK di repositori fork.
 
-- Chat with the agent. Replies stream in with their reasoning, code blocks and tool calls. You
-  can attach photos and files, reference files with `@`, and run commands and skills with `/`.
-- Press and hold a message, a tool call or a file to see what else you can do with it. Copy
-  it, fix a message you sent and send it again, or mention a file in your next message.
-- Answer what the agent needs from you: approve or reject a command, answer its questions, and
-  review a plan before it starts.
-- Keep an eye on long work. Goals, todo lists, queued messages, background jobs and subagents
-  each have their own view, and you can pause, steer or stop them.
-- Keep your sessions the way you like them. Drag them into your own order, or group them by
-  project and fold the groups you are not using.
-- Find things with one search field that works the same everywhere: sessions, models, commands,
-  plugins, scheduled tasks and workspace files.
-- Get a notification when a turn finishes, a goal completes or gets blocked, or the agent is
-  waiting for an answer. The connection stays up in the background.
-- Browse and preview the workspace files, and open a terminal on the harness computer.
-- Open files full screen in Preview: CSV tables, JSON trees, notebooks, PDFs, pictures, video,
-  audio and archives, with find in file. Save a copy puts any file on your phone.
-- Manage the harness itself: models, agent presets, plugins, scheduled tasks and archived
-  sessions.
-- Make it yours. The Ink design comes in light and dark, with accent presets or a colour of your
-  own, true black for OLED screens and a text size you can change.
-- Use the app in English, Chinese, Hindi, Spanish, French, Arabic, Bengali, Portuguese,
-  Russian, Urdu or Thai. Right-to-left languages are supported.
-- Update the app from inside the app: it downloads the new version, checks it, and hands it to
-  Android's installer.
+## Arsitektur
 
-The [changelog](CHANGELOG.md) lists what changed in each release.
+```mermaid
+flowchart LR
+  subgraph P["Ponsel Android"]
+    A["DeepSHU<br/>com.deepshu.mobile"]
+  end
+  subgraph K["Komputer"]
+    B["DSH-U<br/>dsh web (harness)"]
+    C["Sesi dan subagen"]
+    D["Terminal dan berkas proyek"]
+  end
+  E["Penyedia model"]
 
-## No computer needed: the harness on your phone (Beta)
-
-| Connect | Set-up | Harness page | Projects | Approval |
-|:--:|:--:|:--:|:--:|:--:|
-| <img src="docs/images/on-device/connect.png" width="160" alt="The Connect screen on This phone, with the built-in harness card and its Set up button"> | <img src="docs/images/on-device/setup.png" width="160" alt="The set-up page unpacking, with the explanation of how commands work on a phone"> | <img src="docs/images/on-device/control.png" width="160" alt="The harness page with the command choice, projects and harness updates"> | <img src="docs/images/on-device/projects.png" width="160" alt="Projects on this phone, with a cloned repository"> | <img src="docs/images/on-device/approval.png" width="160" alt="A command waiting for Allow once or Don't allow, shown in full"> |
-| A new install opens here. | Download, check, unpack, start, sign in. | Start, stop, commands, updates, storage, log. | Clone, import, share and open in Files. | With Ask me first, every command waits for you. |
-
-**Beta.** The built-in harness is new in 0.22.0 and was tested on emulators and one Samsung phone, so it may not work on every phone yet. A harness on your computer (Local network, Relay) or in Termux works as before.
-
-The app can run the DeepSeek Harness inside itself: a small Linux system with Node.js and the
-harness, downloaded once, checked against a signature, and run with `proot`. It is the same harness
-you would run on a computer, with the same sessions and tools.
-
-- **What it costs.** About 155 MB to download the first time and about 1.1 GB on the phone (1.4 GB
-  free while it sets up). The harness uses about 300 to 400 MB of memory while it runs. It needs a
-  64-bit phone with Android 8.0 or newer, and an API key for a model provider, which you add in the
-  app (Settings, Models).
-- **What it can do.** Chats, agents and subagents, files and shell commands (`git`, `node`,
-  `npm`, `curl`, more through `apt-get`), cloning Git repositories, and everything the app does with
-  a harness on a computer.
-- **What it cannot do.** Run commands in a sandbox (Android allows none inside an app), reach your
-  photos, downloads or other apps, or run a model on the phone. It talks to your model provider over
-  the internet.
-- **Commands.** You choose what happens when the agent wants to run a command: **Run it**, or **Ask
-  me first**, which shows each command in full and waits for Allow or Reject. Either way the harness
-  stays inside the app; a command can use the internet and change the harness's own files and
-  projects.
-- **Your files.** Projects live in the app and show up in the system Files app under **DeepSHU**,
-  so you can open them, copy files in and out, or share a project as a zip.
-- **Updates.** New harness versions arrive without an app update: the app tells you once and
-  installs them when you tap Update (or by itself on Wi-Fi, if you turn that on). If a new version
-  does not start, the previous one comes back. The app itself updates from **Settings, About**.
-  The two are separate.
-- **Keeping it running.** Android stops background work. The harness page has a checklist
-  (notifications, battery, the background process limit), and some phone makers need their own
-  setting.
-
-The full guide, with troubleshooting by the messages the app shows, is
-[`harness/ON-DEVICE.md`](harness/ON-DEVICE.md).
-
-## iPhone and iPad (Beta)
-
-<p align="center">
-  <img src="docs/images/releases/0.25.0/devices/ios-beta-iphone-ipad.png" alt="DeepSHU on an iPhone and an iPad: a chat asking to allow a command, and the session list beside a chat" width="100%">
-</p>
-
-**We are beta testing iOS now.** Since 0.25.0 the app also runs on iPhone and iPad, with the same
-session list and chat as on Android. An iPad shows the list and the chat side by side. So far it has
-only been checked in the iOS simulator, so expect rough edges, and please
-[open an issue](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/issues/new) with your device, the
-iOS version and what you saw.
-
-- **What works:** connecting to a harness on your computer over the local network, pairing with a
-  relay, the session list, reading and sending in a chat, stopping a reply, and answering approvals,
-  questions and plan reviews.
-- **Not yet:** attachments, Settings, picking a model or an agent preset, slash commands, subagents,
-  the Trajectory and Files tabs, dictation and notifications. The built-in harness is Android only.
-- **Install:** each release has a `DSH-Mobile-<version>-unsigned.ipa`. Sideload it with Sideloadly
-  or AltStore and your Apple ID (iOS 15 or newer); the steps are in
-  [Installing on an iPhone](docs/IOS.md#installing-on-an-iphone). With a free Apple ID the app has
-  to be signed again every 7 days.
-
-## Getting started
-
-### 1. Install the app
-
-Download the APK from the [latest release](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/releases/latest)
-and install it. You need Android 8.0 or newer.
-
-### 2. Make the harness reachable
-
-With the built-in harness (above) there is nothing to set up here: choose **This phone** and tap
-**Set up**. To use a harness on a computer instead, it only listens on that computer by default.
-Pick the setup that matches where your phone will be.
-
-#### Same Wi-Fi as the computer
-
-Start the harness on the computer's local network address. On
-harness 0.2.1-alpha.2 and newer:
-
-```sh
-dsh web --host 192.168.1.20
+  A <-->|"USB: adb reverse"| B
+  A <-->|"Jaringan privat: Tailscale / LAN"| B
+  B --> C
+  B --> D
+  C --> E
 ```
 
-Use your computer's real address instead of `192.168.1.20`. The harness prints a line like
-`dsh web: http://192.168.1.20:3080/?token=…`. In the app, choose **Local network**, paste that
-whole link into the address field (or tap the paste button), and tap **Connect**. The token in the
-link signs the phone in, and the harness then appears under **Recent** for next time. Older harness
-versions need a small patch instead of `--host`; see [`harness/README.md`](harness/README.md).
+Batas subagen, pilihan model, dan anggaran token ditentukan oleh konfigurasi server. Mengganti APK hanya mengubah klien, bukan batas tersebut.
 
-#### Away from home
+## Tangkapan layar
 
-Install [dsh-relay](https://github.com/sorsama/deepseek-harness-relay), a
-harness plugin that adds a password, encryption and device pairing. Then choose **Relay** in the
-app and scan the pairing QR code. The [Relay wiki page](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki/Relay)
-walks through it.
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/home.png" width="200" alt="Layar koneksi dengan alamat harness terisi"></td>
+    <td align="center"><img src="docs/images/chat.png" width="200" alt="Balasan yang mengalir saat bilah atas menampilkan Working"></td>
+    <td align="center"><img src="docs/images/trajectory.png" width="200" alt="Tab Trajectory berisi seluruh pemanggilan alat"></td>
+    <td align="center"><img src="docs/images/sessions.png" width="200" alt="Daftar sesi diurutkan menurut pembaruan terakhir"></td>
+  </tr>
+  <tr>
+    <td align="center">Tempel tautan dari server, lalu tersambung.</td>
+    <td align="center">Balasan mengalir, pemanggilan alat dilipat.</td>
+    <td align="center">Setiap pemanggilan alat, per giliran.</td>
+    <td align="center">Lihat apa yang berjalan dan menunggu Anda.</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/subagent.png" width="200" alt="Transkrip subagen beserta temuannya"></td>
+    <td align="center"><img src="docs/images/terminal.png" width="200" alt="Terminal di komputer harness"></td>
+    <td align="center"><img src="docs/images/session-info.png" width="200" alt="Panel rincian sesi, model, dan konteks"></td>
+    <td align="center"><img src="docs/images/preview.png" width="200" alt="Pratinjau README layar penuh"></td>
+  </tr>
+  <tr>
+    <td align="center">Baca hasil subagen, kirim lanjutan.</td>
+    <td align="center">Shell nyata di komputer harness.</td>
+    <td align="center">Model, konteks, tujuan, dan tugas latar.</td>
+    <td align="center">Berkas proyek tampil seperti di GitHub.</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/appearance.png" width="200" alt="Pengaturan tampilan dan warna aksen"></td>
+    <td align="center"><img src="docs/images/accent-picker.png" width="200" alt="Pemilih warna dengan kolom hue dan area kecerahan"></td>
+    <td align="center"><img src="docs/images/light.png" width="200" alt="Tema terang"></td>
+    <td align="center"><img src="docs/images/dark.png" width="200" alt="Tema gelap"></td>
+  </tr>
+  <tr>
+    <td align="center">Tujuh warna aksen atau warna bebas.</td>
+    <td align="center">Pilih warna atau ketik kode hex.</td>
+    <td align="center">Terang, bergaya kertas hangat.</td>
+    <td align="center">Gelap, atau mengikuti sistem.</td>
+  </tr>
+</table>
 
-#### USB cable or emulator
+*Contoh tampilan dari proyek asal. Nama aplikasi, bahasa, dan detail layar pada DeepSHU dapat berbeda.*
 
-Run `dsh web` on the computer and `adb reverse tcp:3080 tcp:3080`. In
-the app, choose **This phone** and sign in with the link `dsh web` printed.
+## Instalasi
 
-#### On the phone itself
+Android DeepSHU dan backend DSH-U punya jalur unduhan berbeda. Jangan tertukar.
 
-Choose **This phone** and tap **Set up**: the app downloads and runs the harness itself, then signs
-in. See [`harness/ON-DEVICE.md`](harness/ON-DEVICE.md).
+### Aplikasi Android DeepSHU
 
-If you prefer your own Node and harness versions, the harness can also run in
-[Termux](https://f-droid.org/packages/com.termux/) (open **Use Termux instead** on the same
-screen), and the app can start and stop it and sign in for you. Setting up Node in Termux does not
-work on every device yet; read [`harness/TERMUX.md`](harness/TERMUX.md) first.
+1. Buka [halaman rilis repositori fork](https://github.com/tmttimo5ratag/deepshu/releases). APK stabil untuk `com.deepshu.mobile` disediakan di sana.
+2. Jika belum ada APK yang cocok, ambil artefak dari [Actions fork-build](https://github.com/tmttimo5ratag/deepshu/actions/workflows/fork-build.yml). Artefak itu **build uji sementara, bukan rilis stabil**.
+3. Alternatif paling pasti: bangun sendiri dari kode sumber, lalu pasang APK debug.
 
-#### Your own HTTPS reverse proxy
+```bash
+./gradlew --no-daemon :app:assembleGithubDebug
+adb install -r app/build/outputs/apk/github/debug/app-github-debug.apk
+```
 
-Paste its `https://` address in **Local network** mode. The proxy
-encrypts the connection, but it does not check who is connecting. See
-[`harness/README.md`](harness/README.md).
+Syarat perangkat: Android 8.0 atau lebih baru, 64-bit. Aktifkan USB debugging dan izinkan koneksi komputer di ponsel sebelum `adb install` dijalankan.
 
-### 3. Start working
+### Backend DSH-U (server di komputer)
 
-Pick a session from the list (swipe in from the left edge) or start a new one. If a connection
-fails, the app says why, and the wiki's
-[troubleshooting page](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki/Troubleshooting) is
-organized by those messages.
+Server diambil dari repositori backend, bukan dari halaman ini:
 
-## Community and help
+- Rilis: [deepseek-harness-uncensored-id/releases](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/releases)
+- Versi yang diperiksa: `0.2.3-alpha.4`, SHA `29ec5f30b18beb6350cc1fe69034ac6c53d91e8c`
+- Perintah web: `dsh web --host 192.168.1.20` (ganti dengan alamat nyata komputer). Server mencetak satu baris berisi URL dan `?token=…`; salin baris itu apa adanya.
 
-- **Questions, help and chat:** the [Discord server](https://discord.gg/KNQSuDfhYv).
-- **Bugs and feature requests:** [GitHub Issues](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/issues).
-- **Security problems:** report them privately through the [Security policy](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/security/policy), not on Discord or in a public issue.
-- **Support the project:** if the app saves you time, you can [sponsor it on GitHub](https://github.com/sponsors/sorsama).
+Tautan yang dicetak server memuat token masuk. Perlakukan seperti kata sandi: jangan ditempel di issue, tangkapan layar, atau log publik.
 
-## Sponsors
+## Koneksi lewat USB
 
-Thank you to everyone who sponsors the project. Your support keeps it going.
+Jalur paling stabil saat ponsel dan komputer berada di meja yang sama.
+
+```bash
+adb devices                       # pastikan ponsel terdeteksi
+adb reverse tcp:3080 tcp:3080     # teruskan port server ke ponsel
+adb reverse --list                # verifikasi pemetaan aktif
+```
+
+Ganti `3080` dengan port server Anda. Di aplikasi, pilih **Ponsel ini**, tempel tautan masuk server dengan alamat lokal dan port yang sama, lalu sambungkan. Ulangi `adb reverse` setelah kabel disambung kembali.
+
+## Koneksi lewat Tailscale
+
+Untuk akses dari luar jaringan rumah tanpa membuka port ke internet.
+
+1. Pasang Tailscale di komputer dan ponsel, masuk dengan akun yang sama.
+2. Jalankan server agar mendengarkan alamat Tailscale, bukan hanya `127.0.0.1`.
+3. Ambil tautan masuk yang dicetak server untuk alamat Tailscale tersebut.
+4. Tempel tautan itu di aplikasi, lalu sambungkan.
+
+Simpan tautan masuk seperti kata sandi. Jika alamat Tailscale berubah, ambil tautan baru dari server alih-alih mengedit tautan lama.
+
+## Panduan build
+
+Syarat: JDK 17, Android SDK 35, dan `gradlew` dijalankan dari akar repositori.
+
+```bash
+./gradlew --no-daemon :app:assembleGithubDebug    # APK debug varian GitHub
+./gradlew --no-daemon :app:assemblePlayDebug      # APK debug varian Play
+./gradlew --no-daemon :core:jvmTest :app:testGithubDebugUnitTest :app:testPlayDebugUnitTest
+```
+
+Hasil build ada di `app/build/outputs/apk/<varian>/debug/`. Detail varian dan penandatanganan ada di [panduan build](docs/dshu/BUILD.md) serta [verifikasi build](docs/dshu/VERIFY_BUILD.md).
+
+## Troubleshooting
+
+| Gejala | Pemeriksaan pertama |
+| --- | --- |
+| Ponsel tidak terdeteksi | `adb devices`, lalu periksa permintaan izin USB di ponsel. |
+| USB tersambung tetapi server tidak ditemukan | `adb reverse --list`; cocokkan port dengan server yang benar-benar berjalan. |
+| Alamat LAN tidak menjawab | Pastikan server dijalankan dengan `--host` alamat LAN, bukan `127.0.0.1`. |
+| Tailscale tersambung tetapi sesi gagal | Periksa alamat privat di komputer dan pastikan server mendengarkan alamat itu. |
+| Diminta masuk lagi | Ambil tautan masuk terbaru dari server yang sama; jangan kirim tautan ke laporan bug. |
+| Sesi terbuka, subagen berhenti | Periksa log server untuk batas token, waktu tunggu, atau kesalahan model. Catat waktu dan pesan. |
+| APK tidak terpasang | Periksa Application ID yang bentrok dan Android 8.0+; hapus versi lama bila perlu. |
+| Build gagal di `core` | Pastikan JDK 17 aktif (`java -version`) dan SDK 35 terpasang. |
+
+## Kompatibilitas backend
+
+Basis yang diperiksa untuk fork ini adalah DSH-U `0.2.3-alpha.4`. Versi lebih baru umumnya kompatibel untuk alur sesi, tetapi detail kecil pada tautan masuk, penyedia model, atau tata letak respons bisa berubah. Rincian per versi ada di [catatan kompatibilitas](docs/dshu/COMPATIBILITY.md) dan [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+
+Yang tidak berubah oleh APK: batas subagen, anggaran token, kebijakan persetujuan perintah, dan pilihan model. Semuanya dibaca dari konfigurasi server.
+
+## Status pengujian
+
+Angka berikut berasal dari eksekusi nyata pada mesin pengembangan fork ini.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `:core:jvmTest` | 1373 tes, 0 gagal |
+| `:app:testGithubDebugUnitTest` | 1208 tes |
+| `:app:testPlayDebugUnitTest` | 939 tes |
+| Uji kesesuaian protokol | 24/24 lulus |
+| Build APK lokal (3 varian) | `EXIT=0` |
+| CI `fork-build.yml` | Run terakhir SUCCESS (id `49685742161`) |
+
+`NOT VERIFIED` — belum diverifikasi pada perangkat nyata dan tidak diklaim lulus:
+
+- Percakapan baru di perangkat fisik: **UNTESTED**.
+- UI konfirmasi untuk preset security-entry: belum tersedia.
+- Unggah APK ke halaman rilis: belum ada; `gh release list` masih kosong.
+
+## Kontribusi
+
+Kontribusi diterima melalui repositori fork. Baca [CONTRIBUTING.md](CONTRIBUTING.md) untuk alur kerja, gaya kode, dan cara menjalankan tes sebelum mengirim perubahan.
+
+- Bug dan usulan fitur: [issue tracker fork](https://github.com/tmttimo5ratag/deepshu/issues). Sertakan versi aplikasi, versi harness, langkah reproduksi, dan log tanpa token.
+- Perubahan kode: buat branch dari `fork/dev`, jalankan tes yang tercantum di bagian build, lalu kirim pull request ke `fork/dev`.
+- Dokumentasi: perbaikan terjemahan dan koreksi fakta diterima, termasuk untuk lima README terjemahan lain.
+
+## Keamanan
+
+Laporkan masalah keamanan secara privat, jangan lewat issue publik: [security advisories fork](https://github.com/tmttimo5ratag/deepshu/security/advisories/new). Jangan mengirim laporan ke alamat pribadi pengelola upstream.
+
+Ringkasan: token masuk server bersifat rahasia, jangan disertakan dalam laporan; aplikasi tidak memakai runtime lokal secara bawaan; perintah yang dijalankan agen tetap melewati persetujuan server. Detail lengkap ada di [SECURITY.md](SECURITY.md) dan [docs/SECURITY.md](docs/SECURITY.md).
+
+## Credits & lisensi
+
+DeepSHU adalah fork komunitas independen dari [sorsama/deepseek-harness-mobile](https://github.com/sorsama/deepseek-harness-mobile), basis SHA `9f90da4214f0446aaab3486eb310c41d226337af`. Terima kasih kepada kontributor DSH Mobile atas klien, dokumentasi, dan desain awal; atribusi ini tidak dihapus pada fork.
+
+- Lisensi: [MIT](LICENSE), hak cipta asli dipertahankan di dalam berkas lisensi.
+- Komponen pihak ketiga: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- Backend pendamping: [DSH-U Indonesia](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id).
+- Panduan lain: [arsitektur](docs/ARCHITECTURE.md) · [protokol](docs/PROTOCOL.md) · [identitas fork](docs/dshu/FORK.md) · [changelog](CHANGELOG.md).
 
 <!-- sponsors:start -->
-<a href="https://github.com/OrekiDawson"><img src="https://avatars.githubusercontent.com/u/182470837?s=112&amp;u=9d3e209232cc0b80e4b4325b555dd8c8949a1b00&amp;v=4" width="56" height="56" alt="OrekiDawson" title="Oreki"></a>
 <!-- sponsors:end -->
-
-## Security
-
-Read [docs/SECURITY.md](docs/SECURITY.md) before you connect over a network. A signed-in phone can
-do anything the agent can do, and the agent runs commands on your computer. Treat signing in like
-giving out shell access.
-
-- Local network mode checks the sign-in token but does not encrypt anything. Use it only on a
-  network you trust.
-- Relay mode adds encryption and a pinned certificate, and works from outside your network.
-- Keep the `dsh web` link private. Anyone who has it can sign in until the harness restarts.
-- The built-in harness stays inside the app and cannot see your photos, contacts or other apps,
-  but there is no sandbox for its commands: a command can use the internet and change the
-  harness's own files, settings and saved API keys. Choose **Ask me first** to read each command
-  before it runs.
-
-## Compatibility
-
-DeepSHU is tested against **DeepSeek Harness 0.2.2-rc.5**. Older harness versions back to
-0.1.6 still work for the most part, but newer features need a newer harness. The
-[compatibility table](docs/COMPATIBILITY.md) lists which app version goes with which harness.
-
-## Building from source
-
-```sh
-./gradlew :app:assembleGithubDebug      # debug APK (what GitHub Releases ship: updater and built-in harness)
-./gradlew :app:assembleGithubRelease    # release APK, signed when the keystore environment is set
-./gradlew :app:assemblePlayDebug        # the Google Play variant: no in-app updater, no built-in harness
-./gradlew :core:jvmTest :app:testGithubDebugUnitTest :app:testPlayDebugUnitTest
-```
-
-To check the app against a real harness, build a harness checkout and run the conformance suite:
-
-```sh
-DSH_HARNESS_SRC=/path/to/deepseek-harness ./gradlew :conformance:test
-```
-
-Release builds take their version from the git tag. [CONTRIBUTING.md](CONTRIBUTING.md) covers the
-development loop, the module layout and the release steps.
-
-| Path | Contents |
-|---|---|
-| `app/` | The Android app: screens, connection, notifications, translations |
-| `core/` | Plain Kotlin protocol code: wire types, RPC and stream clients, reconnect logic, the session event fold |
-| `conformance/` | Tests that start a real harness and check every call the app makes |
-| `mock-harness/` | A small fake harness server for tests |
-| `tools/capture/` | Records real harness traffic as test fixtures |
-| `harness/` | Setup guides for the built-in harness, local network and Termux |
-| `docs/` | [Architecture](docs/ARCHITECTURE.md), [protocol notes](docs/PROTOCOL.md), [compatibility](docs/COMPATIBILITY.md), [security](docs/SECURITY.md) |
-
-The relay plugin lives in its own repository,
-[sorsama/deepseek-harness-relay](https://github.com/sorsama/deepseek-harness-relay).
-
-## License
-
-[MIT](LICENSE). Third-party material bundled with the app is listed in
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). DeepSeek Harness and its brand belong to their
-owners. This project is not affiliated with them.

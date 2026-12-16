@@ -1,16 +1,21 @@
 name: Bug report
-description: Report a problem with DeepSHU
+description: Report a problem with DeepSHU (Android app of the DeepSHU fork)
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        If the app named a connection failure, the fix is very likely in
-        [Troubleshooting](https://github.com/tmttimo5ratag/deepseek-harness-mobile/wiki/Troubleshooting) —
-        it is keyed on the exact sentence the app shows.
+        This tracker belongs to the **DeepSHU fork** (`tmttimo5ratag/deepshu`, branch `fork/dev`),
+        not to the upstream project. Read the fork notes first:
+        [docs/dshu/FORK.md](https://github.com/tmttimo5ratag/deepshu/blob/fork/dev/docs/dshu/FORK.md).
+        The connection guide (USB, LAN, Tailscale) and troubleshooting table live in
+        [README.md](https://github.com/tmttimo5ratag/deepshu/blob/fork/dev/README.md),
+        keyed on the exact sentence the app shows.
 
         **Do not report a security vulnerability here.** See
-        [SECURITY.md](https://github.com/tmttimo5ratag/deepseek-harness-mobile/blob/main/docs/SECURITY.md).
+        [docs/SECURITY.md](https://github.com/tmttimo5ratag/deepshu/blob/fork/dev/docs/SECURITY.md)
+        and use the private advisory channel:
+        [security advisories](https://github.com/tmttimo5ratag/deepshu/security/advisories/new).
   - type: checkboxes
     id: checks
     attributes:
@@ -18,13 +23,25 @@ body:
       options:
         - label: I searched the existing issues.
           required: true
-        - label: If this is a connection problem, I read the Troubleshooting page.
+        - label: If this is a connection problem, I read the Troubleshooting section of README.md.
+        - label: This is not a security vulnerability.
+          required: true
   - type: input
     id: app-version
     attributes:
       label: App version
       description: Settings → About shows the app version and the protocol baseline.
-      placeholder: e.g. 0.3.1
+      placeholder: e.g. 0.16.0
+    validations:
+      required: true
+  - type: input
+    id: build-variant
+    attributes:
+      label: Build variant
+      description: |
+        Which build are you running? `com.deepshu.mobile` is the GitHub/flavored build,
+        `com.deepshu.mobile.debug` is a local debug build.
+      placeholder: e.g. github release build, or debug build from ./gradlew :app:assembleGithubDebug
     validations:
       required: true
   - type: input
@@ -32,7 +49,7 @@ body:
     attributes:
       label: Harness version
       description: Shown on the connect screen and in Settings → Harness (`host.describe`).
-      placeholder: e.g. 0.1.1-rc.2
+      placeholder: e.g. 0.2.3-alpha.4
     validations:
       required: true
   - type: input
@@ -50,7 +67,8 @@ body:
       options:
         - Wi-Fi LAN mode (harness patch)
         - adb reverse over USB or an emulator (loopback)
-        - Harness running on this device (loopback)
+        - Harness running on this device (Termux)
+        - Tailscale / remote address
         - Other / not connected yet
     validations:
       required: true
@@ -93,8 +111,8 @@ body:
         silent failure, attach logcat:
 
         ```sh
-        adb logcat --pid=$(adb shell pidof -s com.labteto.dshmobile)
+        adb logcat --pid=$(adb shell pidof -s com.deepshu.mobile)
         ```
 
-        Use `com.labteto.dshmobile.debug` for a debug build. Please redact your LAN
-        addresses and anything private in your session content.
+        Use `com.deepshu.mobile.debug` for a debug build. Please redact your LAN
+        addresses, tailnet names, tokens, and anything private in your session content.

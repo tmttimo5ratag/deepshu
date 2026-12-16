@@ -9,16 +9,17 @@
 </p>
 
 <p align="center">
-  <a href="https://dshm.zyphite.com"><img alt="Website" src="https://img.shields.io/badge/website-dshm.zyphite.com-4176E6?style=flat-square"></a>
-  <a href="https://discord.gg/KNQSuDfhYv"><img alt="Discord" src="https://img.shields.io/badge/Discord-join%20the%20chat-5865F2?style=flat-square&logo=discord&logoColor=white"></a>
-  <a href="https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/tmttimo5ratag/deepseek-harness-uncensored-id?style=flat-square"></a>
-  <a href="https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/tmttimo5ratag/deepseek-harness-uncensored-id/ci.yml?branch=main&style=flat-square"></a>
+  <a href="https://github.com/tmttimo5ratag/deepshu"><img alt="Fork" src="https://img.shields.io/badge/fork-tmttimo5ratag%2Fdeepshu-4176E6?style=flat-square&logo=github&logoColor=white"></a>
+  <a href="https://github.com/tmttimo5ratag/deepshu/issues"><img alt="Issues" src="https://img.shields.io/badge/issues-open%20one-5865F2?style=flat-square"></a>
+  <a href="https://github.com/tmttimo5ratag/deepshu/releases"><img alt="fork 的 Android 构建" src="https://img.shields.io/badge/Android-fork%20builds-3DDC84?style=flat-square"></a>
+  <a href="https://github.com/tmttimo5ratag/deepshu/actions/workflows/fork-build.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/tmttimo5ratag/deepshu/fork-build.yml?branch=fork%2Fdev&style=flat-square"></a>
   <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square">
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square"></a>
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> ·
+  <a href="README.md">Bahasa Indonesia</a> ·
+  <a href="README.en.md">English</a> ·
   <b>中文</b> ·
   <a href="README.hi.md">हिन्दी</a> ·
   <a href="README.es.md">Español</a> ·
@@ -32,9 +33,10 @@ DeepSeek Harness 是一个运行在你电脑上的 AI 编程代理，自带网�
 
 这是一个非官方的社区应用。
 
-[项目主页](https://dshm.zyphite.com)用一页做了概览，完整的用户指南在 [wiki](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki)。
+[fork 说明](docs/dshu/FORK.md)介绍了项目身份和构建方式，完整的用户指南在
+[主 README](README.md)。
 
-有问题、遇到困难，或者只是想聊聊？欢迎加入 [Discord](https://discord.gg/KNQSuDfhYv)。
+有问题或遇到困难？欢迎开一个 [issue](https://github.com/tmttimo5ratag/deepshu/issues)。
 
 ## 截图
 
@@ -96,7 +98,7 @@ DeepSeek Harness 是一个运行在你电脑上的 AI 编程代理，自带网�
 
 ### 1. 安装应用
 
-从[最新版本](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/releases/latest)下载 APK 并安装。需要 Android 8.0 或更高版本。
+从 [fork 的构建](https://github.com/tmttimo5ratag/deepshu/releases)下载 APK 并安装。目前还没有稳定版本发布：[GitHub Actions](https://github.com/tmttimo5ratag/deepshu/actions/workflows/fork-build.yml) 的产物是临时测试构建，不是稳定版。DSH-U 后端单独发布。需要 Android 8.0 或更高版本。
 
 ### 2. 让 harness 可以被访问
 
@@ -114,7 +116,7 @@ dsh web --host 192.168.1.20
 
 #### 不在家时
 
-安装 [dsh-relay](https://github.com/sorsama/deepseek-harness-relay)。这是一个 harness 插件，提供密码、加密和设备配对。然后在应用里选择**中继**，扫描配对二维码。[wiki 上的 Relay 页面](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki/Relay)有完整的步骤。
+安装 [dsh-relay](https://github.com/sorsama/deepseek-harness-relay)。这是一个 harness 插件，提供密码、加密和设备配对。然后在应用里选择**中继**，扫描配对二维码。[fork 说明](docs/dshu/FORK.md)有完整的步骤。
 
 #### USB 数据线或模拟器
 
@@ -132,13 +134,13 @@ dsh web --host 192.168.1.20
 
 ### 3. 开始工作
 
-从列表里选一个会话（从屏幕左边缘向右滑），或者新建一个。连接失败时，应用会说明原因，wiki 的[疑难解答页面](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/wiki/Troubleshooting)就是按这些提示来组织的。
+从列表里选一个会话（从屏幕左边缘向右滑），或者新建一个。连接失败时，应用会说明原因，主 README 的[疑难解答表格](README.md)就是按这些提示来组织的。
 
 ## 社区与帮助
 
-- **提问、求助和闲聊：**[Discord 服务器](https://discord.gg/KNQSuDfhYv)。
-- **Bug 和功能建议：**[GitHub Issues](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/issues)。
-- **安全问题：**请通过[安全政策](https://github.com/tmttimo5ratag/deepseek-harness-uncensored-id/security/policy)私下报告，不要发在 Discord 或公开的 issue 里。
+- **提问和求助：**[fork issues](https://github.com/tmttimo5ratag/deepshu/issues)。
+- **Bug 和功能建议：**[GitHub Issues](https://github.com/tmttimo5ratag/deepshu/issues)。
+- **安全问题：**请通过[安全公告](https://github.com/tmttimo5ratag/deepshu/security/advisories/new)私下报告，不要发在公开的 issue 里。
 
 ## 安全
 
