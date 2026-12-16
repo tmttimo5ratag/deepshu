@@ -27,10 +27,10 @@ Paket ada di `~/DEEPSHU-DEVICE-QA/` — di luar repository, tidak ikut ter-commi
 | `KNOWN-ISSUES.md` | temuan terverifikasi sebelum pengujian perangkat |
 
 **Konflik signature (terukur, bukan dugaan).** APK debug dari runner CI ditandatangani dengan
-kunci debug milik runner itu (`e1be29f5…` untuk run `49880731994`), sedangkan build debug lokal
-memakai `~/.android/debug.keystore` (`13021c8c…`). Kunci runner berputar setiap run: run
-`49857338376` memakai `24eda341…`. Jadi APK debug dari dua run CI yang berbeda pun tidak bisa
-saling memperbarui. Kalau di HP sudah ada build debug lokal, `adb install` APK CI akan gagal
+kunci debug milik runner itu (`8ebcd17d…` untuk run `49884630143`), sedangkan build debug lokal
+memakai `~/.android/debug.keystore` (`13021c8c…`). Kunci runner berputar setiap run:
+`49857338376` → `24eda341…`, `49880731994` → `e1be29f5…`, `49884630143` → `8ebcd17d…`. Jadi APK
+debug dari dua run CI yang berbeda pun tidak bisa saling memperbarui. Kalau di HP sudah ada build debug lokal, `adb install` APK CI akan gagal
 `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. Pakai `DeepSHU-debug-localcert.apk` untuk memperbarui tanpa
 menghapus data, atau lakukan instalasi bersih bila data lama memang tidak dibutuhkan. Detail di
 `INSTALL-ID.md` §2B.
