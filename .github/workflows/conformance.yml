@@ -1,0 +1,185 @@
+name: conformance
+
+# Conformance against a real harness, booted from source.
+#
+# This is deliberately NOT part of the push-triggered builds. The conformance module needs a built
+# harness checkout (packages resolve to `lib/`, which is build output) plus a Node runtime, and
+# booting the whole harness costs far more than a unit test. What it buys is the one thing no other
+# suite can: the other side of the assertion is the harness itself, not a fixture written by reading
+# it.
+#
+# It is therefore manual (`workflow_dispatch`) and pinned: the checkout below is a specific revision
+# of the DSHU backend harness that was verified against this client. Bumping that revision is a
+# deliberate commit, not a side effect of a schedule.
+#
+# `:conformance:test` SKIPS every test it cannot run (no checkout, no Node, or a harness that does
+# not answer the endpoint). A run where everything skipped is not a green conformance run, so the
+# summary step below fails the job when nothing actually executed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      harness_repo:
+        description: Harness repository to check out (owner/name)
+        required: false
+        default: tmttimo5ratag/deepseek-harness-uncensored-id
+      harness_rev:
+        description: Harness revision (commit SHA) to check out
+        required: false
+        default: 29ec5f30b18beb6350cc1fe69034ac6c53d91e8c
+      transport:
+        description: Transport seam to drive the harness with
+        required: false
+        type: choice
+        options: [okhttp, ktor]
+        default: okhttp
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conformance-${{ github.ref }}-${{ inputs.transport }}
+  cancel-in-progress: false
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    env:
+      # The harness is booted by `HarnessProcess` from this checkout. An explicitly named checkout is
+      # authoritative: if it is not a built harness, the tests fail loudly rather than quietly
+      # substituting something else.
+      DSH_HARNESS_SRC: ${{ github.workspace }}/harness
+
+    steps:
+      - name: Checkout client
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          accept-android-sdk-licenses: true
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # The harness engine requires Node 24.22.3+; a runner without it cannot boot the harness at all.
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Enable pnpm
+        run: corepack enable && corepack prepare pnpm@11.28.5 --activate
+
+      - name: Check out the pinned harness revision
+        env:
+          HARNESS_REPO: ${{ inputs.harness_repo }}
+          HARNESS_REV: ${{ inputs.harness_rev }}
+        run: |
+          set -euo pipefail
+          if [ -z "${HARNESS_REPO:-}" ] || [ -z "${HARNESS_REV:-}" ]; then
+            echo "::error::harness_repo and harness_rev must both be set"
+            exit 1
+          fi
+          # The checkout is anonymous and shallow-free: the revision is pinned by SHA, so a branch
+          # name cannot drift under it.
+          git init harness
+          git -C harness remote add origin "https://github.com/${HARNESS_REPO}.git"
+          git -C harness fetch --depth 1 origin "${HARNESS_REV}"
+          git -C harness checkout --detach FETCH_HEAD
+          echo "checked out $(git -C harness rev-parse HEAD)"
+
+      - name: Install harness dependencies
+        working-directory: harness
+        run: pnpm install --frozen-lockfile
+
+      - name: Build harness libraries
+        working-directory: harness
+        run: pnpm run build:lib
+
+      - name: Build the native system addon
+        working-directory: harness
+        run: pnpm run build:native-system
+
+      - name: Prove the harness checkout is usable
+        run: |
+          set -euo pipefail
+          test -f "$DSH_HARNESS_SRC/apps/cli/src/bin.ts"
+          test -f "$DSH_HARNESS_SRC/packages/api/gateway/lib/index.js"
+          node --version
+
+      - name: Conformance tests
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon :conformance:test \
+            -Pdsh.transport='${{ inputs.transport }}' \
+            --stacktrace
+        env:
+          DSH_TRANSPORT: ${{ inputs.transport }}
+
+      # A green Gradle run proves nothing if every test skipped: the suite skips when the harness is
+      # absent, and "no failures" is exactly what a fully skipped run reports. The XML is the record.
+      - name: Fail when nothing actually ran
+        if: always()
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob, sys, xml.etree.ElementTree as ET
+          totals = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0}
+          for path in glob.glob("conformance/build/test-results/test/*.xml"):
+              root = ET.parse(path).getroot()
+              for key in totals:
+                  totals[key] += int(root.get(key, 0))
+          ran = totals["tests"] - totals["skipped"]
+          print("conformance totals:", totals, "executed:", ran)
+          if totals["tests"] == 0:
+              sys.exit("no conformance test results were produced")
+          if ran == 0:
+              sys.exit("every conformance test skipped: this is not a conformance pass")
+          if totals["failures"] or totals["errors"]:
+              sys.exit("conformance failures: %d, errors: %d" % (totals["failures"], totals["errors"]))
+          PY
+
+      - name: Sanitize the process log
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p conformance-artifacts
+          # The harness prints a launch URL carrying a per-process token. It is a one-shot credential
+          # for a loopback harness, but it has no business in a CI artifact, so it is redacted.
+          for f in conformance/build/conformance-logs/*.log; do
+            [ -f "$f" ] || continue
+            sed -E 's#(token=)[A-Za-z0-9._-]+#\1REDACTED#g; s#([A-Za-z0-9_-]{32,})#REDACTED#g' "$f" \
+              > "conformance-artifacts/$(basename "$f")"
+          done
+          cp -r conformance/build/reports/tests/test conformance-artifacts/html 2>/dev/null || true
+          cp -r conformance/build/test-results/test conformance-artifacts/xml 2>/dev/null || true
+          ls -la conformance-artifacts
+
+      - name: Upload conformance results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: conformance-${{ inputs.transport }}
+          path: conformance-artifacts
+          if-no-files-found: warn
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Conformance (${{ inputs.transport }})"
+            echo ""
+            echo "- harness: \`${{ inputs.harness_repo }}\` @ \`${{ inputs.harness_rev }}\`"
+            echo "- transport: \`${{ inputs.transport }}\`"
+            echo "- results: \`conformance/build/test-results/test\` (uploaded as an artifact)"
+          } >> "$GITHUB_STEP_SUMMARY"
