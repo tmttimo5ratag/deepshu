@@ -95,7 +95,7 @@ Suite: `:conformance:test` dengan `DSH_HARNESS_SRC=<harness checkout>` (backend 
 
 Perbaikan: setup/handshake di `AgentPresetConformanceTest` + parity 4 RPC di `core/wire/DshApiClient.kt`; rename event di `HarnessAlpha2ConformanceTest`. Assertion lama tidak ada yang dilemahkan; 1 test regresi baru ditambahkan.
 
-Catatan jujur: konfirmasi security-entry hanya dieksekusi di level RPC oleh suite conformance (seperti klien web resmi). Aplikasi Android belum punya UI notice konfirmasi (zona `sharedUi/`/`ui/screens/main/` terlarang) — pemilihan preset `security` di aplikasi akan gagal dengan `security-entry/required` pada host web-profile sampai UI-nya ditambahkan. Status perangkat: **UNTESTED**.
+Catatan jujur: konfirmasi security-entry dieksekusi di level RPC oleh suite conformance. Sejak Putaran F aplikasi Android sudah punya dialog notice konfirmasi (`SheetPresets.kt` + `SessionStore.confirmPendingSecurityEntry`), tetapi dialog itu belum pernah dijalankan di perangkat — status perangkat tetap **UNTESTED** (lihat `DEVICE_QA.md`).
 
 ## 9. Belum terverifikasi (butuh host live / perangkat)
 
@@ -132,3 +132,36 @@ Kesimpulan C3:
 - `/goal` dan `/plan` memang dari backend (builtin.ts:6-7), bukan dibuat klien.
 - Skill 17 di mobile = `skills/list` per sesi (SessionSkillCatalog.list, skill-catalog.ts:35-91), sumber sama dengan web → COCOK di level data.
 - Data path mobile (decode toleran, refresh per-sesi, capability gating) sudah benar di zona adaptasi → tidak ada patch C4 yang diperlukan untuk data path.
+
+## 11. Audit integrasi 18 butir — Putaran H (SHA 29ec5f30, klien 617a85d9)
+
+Metode: baca statis klien + kontrak backend read-only. Tanpa perubahan kode. Rincian per butir
+ada di `STATE.md` baris H3.
+
+| Butir | Status | Bukti |
+|---|---|---|
+| Preset selection | DIDUKUNG | `DshApiClient.kt:587-601`, `SessionStore.kt:3514-3542` |
+| Reverse Engineering mode | TIDAK DIDUKUNG | `modeDossiers` 0 hit di `*.kt`; backend punya 14 `@Remote` (`api/mode-dossiers/src/index.ts:161-586`) |
+| Security-entry acknowledgement | DIDUKUNG | `DshApiClient.kt:605-636` ↔ `agent-preset-registry/src/index.ts:306-350` + `security-entry/wait` |
+| Session persistence | DIDUKUNG | `HostsStore.kt:212,228-253` |
+| Session resume | DIDUKUNG | `SessionStore.kt:2098-2164` |
+| Reconnect setelah network interruption | DIDUKUNG | `ConnectionLoop.kt:113-133,211` (backoff 500 ms→10 s + jitter) |
+| Subagent lifecycle | DIDUKUNG | `DshApiClient.kt:487-514`, `SessionStore.kt:3088-3108` |
+| Subagent status & progress | SEBAGIAN | kontrak hanya `activity ∈ {running,inactive}` (`control-types.ts:35`); tidak ada persentase |
+| Parallel worker limit dari backend | DIDUKUNG (config) | `maxActiveSubagents` default **8** (`subagent/src/index.ts:201`), diubah lewat `settings/mutate` (`HarnessSettingsPages.kt:230-233`) |
+| Cancellation & interruption | DIDUKUNG | `SessionStore.kt:2740-2759`, `DshApiClient.kt:575` |
+| Token limit reached | SEBAGIAN | `maxTokens` hanya di-decode (`Events.kt:361`, `LlmDtos.kt:51`), tanpa field UI |
+| Context exhaustion | DIDUKUNG | `ChatToolMapping.kt:868`, `Events.kt:1117-1155` |
+| Timeout | DIDUKUNG | `HarnessSession.kt:57-65`, `KtorRpcTransport.kt:77-78` |
+| Transport error | DIDUKUNG | `TransportFailure.kt:30-99` |
+| Rate limit | DIDUKUNG | `CarrierRules.kt:45,74` |
+| Backend unavailable | DIDUKUNG | `TransportFailure.kt:31,75,78` |
+| Server resource restriction | SEBAGIAN | hanya 413 `TOO_LARGE` + `workspace/session-active` dipetakan (`ArchiveActivity.kt:83`) |
+| Pergantian host | DIDUKUNG | `SessionStore.kt:1040-1051` (`activeHostKey` reset + prompt dibuang) |
+
+**Limit 2 subagent tidak ada di runtime.** Sweep seluruh `*.kt`: angka 2 hanya muncul sebagai
+fixture UI (`ChatTabsCollapseTest.kt:124`, `ChatTopBarTest.kt:110`) dan dokumentasi; tidak ada
+batas runtime 2 yang perlu diubah. Batas sebenarnya milik backend dan bisa dikonfigurasi.
+
+**RE mode** adalah fitur yang belum diimplementasi di klien, bukan cacat integrasi: jangan
+diklaim tersedia sebelum ada pemanggilan `modeDossiers/*` dan permukaan UI-nya.
