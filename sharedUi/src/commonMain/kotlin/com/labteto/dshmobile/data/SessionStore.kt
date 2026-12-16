@@ -719,6 +719,13 @@ class SessionStore(
     /** The first-entry notice waiting to be accepted, or null when nothing is pending. */
     val securityEntryPrompt: StateFlow<SecurityEntryPrompt?> = _securityEntryPrompt.asStateFlow()
 
+    /**
+     * Whether a confirmation is already running. The Host consumes a challenge on the first
+     * accepted confirm, so a second tap must not spend a round trip on a challenge that no longer
+     * exists and must never be reported as its own success.
+     */
+    private val securityEntryConfirming = MutableStateFlow(false)
+
     private val _plugins = MutableStateFlow<PluginInventorySnapshot?>(null)
 
     /** The host's plugin inventory, or null when this deployment does not expose one. */
@@ -1035,6 +1042,7 @@ class SessionStore(
             featureAvailability.reset()
         }
         if (!sameHost(prev, state)) {
+            _securityEntryPrompt.value = null
             questionSessions.reset()
             uiAddons.reset()
             uiAddonsSettings.reset()
@@ -1044,7 +1052,12 @@ class SessionStore(
         else if (prev.phase == ConnectionPhase.CONNECTED && state.phase != ConnectionPhase.CONNECTED) questionSessions.disconnect()
         // A switch in flight when the socket drops can no longer be confirmed by a frame
         // on that socket, and the reconnect's baseline replaces the projection wholesale.
-        if (state.phase != ConnectionPhase.CONNECTED) permissionSwitch.reset()
+        if (state.phase != ConnectionPhase.CONNECTED) {
+            permissionSwitch.reset()
+            // The acknowledgement is per Host lifetime (backend `security-entry.ts:117-119`), so a
+            // challenge opened before a disconnect must never be replayed after the reconnect.
+            _securityEntryPrompt.value = null
+        }
         if (needsBaseline(prev, state)) {
             probeFeatures()
             triggerBaseline()
@@ -2102,6 +2115,10 @@ class SessionStore(
             val same = currentId == sessionId
             currentId = sessionId
             _currentSessionId.value = sessionId
+            // A first-entry challenge is bound to one new conversation. Opening another one makes
+            // the pending notice meaningless, and confirming it would pin the preset on the wrong
+            // session, so it is dropped here rather than left on screen.
+            if (!same) _securityEntryPrompt.value = null
             currentEvents.clear()
             currentHasMore = false
             currentBlank = sessionRows[sessionId]?.blank ?: true
@@ -3498,7 +3515,9 @@ class SessionStore(
         val sid = currentSessionId.value ?: return PresetSelectionOutcome.REJECTED
         val api = apiOrNull() ?: return PresetSelectionOutcome.REJECTED
         if (securityEntryBlocks(api, agentPreset)) {
-            _securityEntryPrompt.value = null
+            // A new challenge replaces the old one at the Host, so the pending prompt is replaced
+            // rather than merely cleared: leaving a stale challenge on screen would offer a
+            // confirmation the Host has already discarded.
             return when (val begun = api.beginSecurityEntry(sid, SECURITY_ENTRY_LOCALE)) {
                 is RpcResult.Ok -> {
                     _securityEntryPrompt.value = SecurityEntryPrompt(agentPreset, sid, begun.value)
@@ -3531,50 +3550,76 @@ class SessionStore(
      * pinned.
      */
     suspend fun confirmPendingSecurityEntry(): Boolean {
-        val prompt = _securityEntryPrompt.value ?: return false
-        val api = apiOrNull() ?: return false
-        var rounds = 0
-        while (rounds++ < SECURITY_ENTRY_MAX_POLLS) {
-            when (val probe = api.confirmSecurityEntry(prompt.challenge.id, prompt.sessionId, prompt.challenge.declaration)) {
-                is RpcResult.Ok -> {
-                    if (!probe.value.acknowledged) {
-                        setConnectionError(probe.value.toString())
-                        _securityEntryPrompt.value = null
-                        return false
-                    }
-                    _securityEntryPrompt.value = null
-                    return when (val r = api.agentPresetSelect(prompt.sessionId, prompt.preset)) {
-                        is RpcResult.Ok -> {
-                            refreshSessions()
-                            true
+        // One confirmation at a time. A second tap is not a second acknowledgement: it would spend
+        // the same single-use challenge again and could report success for a challenge the Host
+        // has already consumed.
+        if (!securityEntryConfirming.compareAndSet(expect = false, update = true)) return false
+        try {
+            val prompt = _securityEntryPrompt.value ?: return false
+            val api = apiOrNull() ?: return false
+            if (currentSessionId.value != prompt.sessionId) {
+                // The notice was opened for a session that is no longer open: applying it here
+                // would pin a preset on a different conversation than the one it was read for.
+                discardSecurityEntry(prompt)
+                return false
+            }
+            var rounds = 0
+            while (rounds++ < SECURITY_ENTRY_MAX_POLLS) {
+                when (val probe = api.confirmSecurityEntry(prompt.challenge.id, prompt.sessionId, prompt.challenge.declaration)) {
+                    is RpcResult.Ok -> {
+                        if (!probe.value.acknowledged) {
+                            setConnectionError("the Host did not record the acknowledgement")
+                            discardSecurityEntry(prompt)
+                            return false
                         }
-                        is RpcResult.Err -> {
-                            setConnectionError(r.error.message)
-                            false
+                        discardSecurityEntry(prompt)
+                        return when (val r = api.agentPresetSelect(prompt.sessionId, prompt.preset)) {
+                            is RpcResult.Ok -> {
+                                refreshSessions()
+                                true
+                            }
+                            is RpcResult.Err -> {
+                                setConnectionError(r.error.message)
+                                false
+                            }
                         }
                     }
-                }
-                is RpcResult.Err -> {
-                    if (probe.error.code != SECURITY_ENTRY_WAIT) {
-                        setConnectionError(probe.error.message)
-                        _securityEntryPrompt.value = null
-                        return false
+                    is RpcResult.Err -> {
+                        if (probe.error.code != SECURITY_ENTRY_WAIT) {
+                            // An expired, consumed or cancelled challenge lands here: the prompt is
+                            // cleared so the person can start again rather than tap a dead button.
+                            setConnectionError(probe.error.message)
+                            discardSecurityEntry(prompt)
+                            return false
+                        }
+                        val remaining = probe.error.details.jsonObject["remainingMs"]?.jsonPrimitive?.longOrNull ?: 0L
+                        delay(remaining.coerceAtMost(SECURITY_ENTRY_POLL_MS).coerceAtLeast(1))
                     }
-                    val remaining = probe.error.details.jsonObject["remainingMs"]?.jsonPrimitive?.longOrNull ?: 0L
-                    delay(remaining.coerceAtMost(SECURITY_ENTRY_POLL_MS).coerceAtLeast(1))
                 }
             }
+            setConnectionError("security entry confirmation did not settle")
+            discardSecurityEntry(prompt)
+            return false
+        } finally {
+            securityEntryConfirming.value = false
         }
-        setConnectionError("security entry confirmation did not settle")
-        _securityEntryPrompt.value = null
-        return false
     }
 
     /** Drop the pending first-entry notice without acknowledging it. */
     suspend fun cancelPendingSecurityEntry() {
         val prompt = _securityEntryPrompt.value ?: return
-        _securityEntryPrompt.value = null
+        discardSecurityEntry(prompt)
         apiOrNull()?.cancelSecurityEntry(prompt.challenge.id)
+    }
+
+    /**
+     * Forget [prompt] without touching the Host.
+     *
+     * Only the prompt that is still pending is cleared, so a challenge already replaced by a newer
+     * one is not dropped by the answer to the older.
+     */
+    private fun discardSecurityEntry(prompt: SecurityEntryPrompt) {
+        if (_securityEntryPrompt.value?.challenge?.id == prompt.challenge.id) _securityEntryPrompt.value = null
     }
 
     /**
