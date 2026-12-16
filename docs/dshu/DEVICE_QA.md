@@ -12,6 +12,32 @@ baris di bawah saat ini **UNTESTED**: belum ada pengujian perangkat sejak Putara
 - Backend acuan: `tmttimo5ratag/deepseek-harness-uncensored-id` @ `29ec5f30b18beb6350cc1fe69034ac6c53d91e8c`.
 - Build yang dipakai untuk QA harus menyebut SHA commit yang diuji, bukan "build terakhir".
 
+## Paket siap instal (Putaran H)
+
+Paket ada di `~/DEEPSHU-DEVICE-QA/` — di luar repository, tidak ikut ter-commit:
+
+| Berkas | Isi |
+|---|---|
+| `DeepSHU-debug.apk` | artefak CI apa adanya, SHA256 dicatat di `SHA256SUMS` |
+| `DeepSHU-debug-localcert.apk` | byte yang sama, ditandatangani ulang dengan debug keystore PC ini |
+| `SHA256SUMS` | checksum kedua APK |
+| `BUILD-INFO.md` | applicationId, versi, SDK, ukuran, SHA256, sertifikat, commit, URL run CI |
+| `INSTALL-ID.md` | cara memasang, konflik signature, rollback |
+| `DEVICE-QA-ID.md` | kartu identitas sesi pengujian |
+| `KNOWN-ISSUES.md` | temuan terverifikasi sebelum pengujian perangkat |
+
+**Konflik signature (terukur, bukan dugaan).** APK debug dari runner CI ditandatangani dengan
+kunci debug milik runner itu (`24eda341…`), sedangkan build debug lokal memakai
+`~/.android/debug.keystore` (`13021c8c…`). Kalau di HP sudah ada build debug lokal,
+`adb install` APK CI akan gagal `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. Pakai
+`DeepSHU-debug-localcert.apk` untuk memperbarui tanpa menghapus data, atau lakukan instalasi
+bersih bila data lama memang tidak dibutuhkan. Detail di `INSTALL-ID.md` §2B.
+
+**Baris sponsor.** Sejak Putaran H, Settings → About tidak lagi menampilkan baris "Sponsor on
+GitHub": halaman `github.com/sponsors/deepseek-harness-uncensored-id` menjawab 404 dan
+`openUri` gagal senyap. Ini perilaku yang benar, jangan dicatat sebagai FAIL.
+
+
 ## Cara mengambil artefak
 
 ```bash
