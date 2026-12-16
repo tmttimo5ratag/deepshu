@@ -84,18 +84,31 @@ jobs:
         env:
           HARNESS_REPO: ${{ inputs.harness_repo }}
           HARNESS_REV: ${{ inputs.harness_rev }}
+          # The DSHU harness repository is private. A token with read access to it is required, and
+          # the workflow fails with a clear message when it is absent rather than pretending the
+          # suite ran. The value is never echoed.
+          HARNESS_TOKEN: ${{ secrets.HARNESS_READ_TOKEN }}
         run: |
           set -euo pipefail
           if [ -z "${HARNESS_REPO:-}" ] || [ -z "${HARNESS_REV:-}" ]; then
             echo "::error::harness_repo and harness_rev must both be set"
             exit 1
           fi
-          # The checkout is anonymous and shallow-free: the revision is pinned by SHA, so a branch
-          # name cannot drift under it.
+          if [ -z "${HARNESS_TOKEN:-}" ]; then
+            echo "::error::the harness repository ${HARNESS_REPO} is private and HARNESS_READ_TOKEN is not configured; conformance cannot run against it"
+            echo "::error::add a fine-grained token with read access to ${HARNESS_REPO} as the HARNESS_READ_TOKEN repository secret"
+            exit 1
+          fi
+          # The revision is pinned by SHA, so a branch name cannot drift under it. The token is
+          # passed through an askpass helper, never in the URL, so it cannot land in a log line.
           git init harness
           git -C harness remote add origin "https://github.com/${HARNESS_REPO}.git"
+          export GIT_ASKPASS="${RUNNER_TEMP}/askpass.sh"
+          printf '#!/bin/sh\ncase "$1" in *Username*) echo x-access-token ;; *) echo "$HARNESS_TOKEN" ;; esac\n' > "$GIT_ASKPASS"
+          chmod +x "$GIT_ASKPASS"
           git -C harness fetch --depth 1 origin "${HARNESS_REV}"
           git -C harness checkout --detach FETCH_HEAD
+          unset GIT_ASKPASS
           echo "checked out $(git -C harness rev-parse HEAD)"
 
       - name: Install harness dependencies
