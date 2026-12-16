@@ -23,7 +23,7 @@ class LocalTestFeedTest {
     @Test
     fun `the feed answers GitHub's paths under the base`() {
         val feed = localTestFeed("http://10.0.2.2:8787/feed".toHttpUrl())!!
-        assertEquals("http://10.0.2.2:8787/feed/repos/tmttimo5ratag/deepseek-harness-uncensored-id/releases/latest", feed.latestReleaseUrl)
+        assertEquals("http://10.0.2.2:8787/feed/repos/tmttimo5ratag/deepshu/releases/latest", feed.latestReleaseUrl)
         assertEquals("http://10.0.2.2:8787/feed/releases/latest", feed.releasesPageUrl)
     }
 

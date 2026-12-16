@@ -49,7 +49,8 @@ data class UpdateFeed(
     val policy: DownloadHostPolicy,
 ) {
     companion object {
-        const val REPO = "tmttimo5ratag/deepseek-harness-uncensored-id"
+        // The APP repository, where the APKs are released — not the backend harness.
+        const val REPO = "tmttimo5ratag/deepshu"
 
         val GitHub = UpdateFeed(
             latestReleaseUrl = "https://api.github.com/repos/$REPO/releases/latest",
