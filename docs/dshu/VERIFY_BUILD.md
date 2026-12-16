@@ -1,6 +1,6 @@
-# VERIFY BUILD — Fase 10b (Verifikasi bertingkat, eksekusi nyata)
+# VERIFY BUILD — Fase 10b + Putaran A/C (Verifikasi bertingkat, eksekusi nyata)
 
-Repo: `fork/dev` @ `<repo-root>`, basis `9f90da4` (HEAD = basis).
+Repo: `fork/dev` @ `<repo-root>`, basis `9f90da4` (HEAD = `b93a84c`, 18 commit di atas basis).
 Eksekusi oleh thread utama (worker subagent diblokir monitor bash; 2x gagal: PI_AI_ERROR, TRANSPORT).
 JAVA_HOME: Temurin 17.0.21 (`~/tools/jdk-17*`), ANDROID_HOME: SDK lokal. `--no-daemon` semua run.
 
@@ -22,9 +22,9 @@ JAVA_HOME: Temurin 17.0.21 (`~/tools/jdk-17*`), ANDROID_HOME: SDK lokal. `--no-d
 
 | Item | Nilai |
 |---|---|
-| APK debug (github) | `app/build/outputs/apk/github/debug/app-github-debug.apk` 32.676.194 B, sha256 run-2 `b76ea778...a84d71` |
-| APK release (github, unsigned) | `app/build/outputs/apk/github/release/app-github-release-unsigned.apk` 23.386.075 B, sha256 `463a93f92ecd32a7ff0c7fb0f6e8c79a6ab79a35bcb9de16e6231af5f98b46f5` |
-| APK debug (play) | `app/build/outputs/apk/play/debug/app-play-debug.apk` 34.581.427 B, sha256 `b3432dd8ddc3247a4a0e00f75ac16324514ede053a945a21bb87c57e19961aa3` |
+| APK debug (github) | `app/build/outputs/apk/github/debug/app-github-debug.apk` 32.729.462 B, sha256 `b2136b5159cd5a6a6ff8a4f18f0c98beb259b4935eb956a5d3e81d3f5043b3df` (Putaran C, diverifikasi disk) |
+| APK release (github, unsigned) | `app/build/outputs/apk/github/release/app-github-release-unsigned.apk` 23.392.955 B, sha256 `627b35463dafc4390fc480fe8a7d3ed753ccd15b23ebfcb43cf2d8239ab43c13` (Putaran C, diverifikasi disk) |
+| APK debug (play) | `app/build/outputs/apk/play/debug/app-play-debug.apk` 31.887.276 B, sha256 `02743e39579b48173a5da8a8e7905e430d8462d3a82557c3bc9fc413847f8151` (Putaran C, diverifikasi disk) |
 | Signing | release = unsigned (tanpa `DSH_KEYSTORE`); debug = debug keystore default |
 
 ## Matriks lapisan (Bagian 10)
@@ -32,24 +32,27 @@ JAVA_HOME: Temurin 17.0.21 (`~/tools/jdk-17*`), ANDROID_HOME: SDK lokal. `--no-d
 | Lapisan | Perintah | Status |
 |---|---|---|
 | Unit test core | `:core:jvmTest` | PASS exit 0, 1373 test, 0 fail, 3 skip |
-| Unit test app (github) | `:app:testGithubDebugUnitTest` | 1206/1208 PASS, 2 sisa (flint flake upstream, 1 konflik zona) |
-| Unit test app (play) | `:app:testPlayDebugUnitTest` | 938/939 PASS, 1 sisa (PluginPresentation:445 zona) |
+| Unit test app (github) | `:app:testGithubDebugUnitTest` | PASS exit 0, 1208 test (Putaran C; 1 flake upstream RuntimeEngineTest:191 lolos saat isolasi) |
+| Unit test app (play) | `:app:testPlayDebugUnitTest` | PASS exit 0, 939/0/4skip |
 | Build debug (github) | `:app:assembleGithubDebug` | PASS exit 0 |
 | Build debug (play) | `:app:assemblePlayDebug` | PASS exit 0 |
 | Build release (github) | `:app:assembleGithubRelease` | PASS exit 0 (lint vital hijau setelah fix ExtraTranslation) |
 | Lint vital | bagian dari release | PASS setelah 5 key EN ditambah ke values/ |
-| Conformance | `DSH_HARNESS_SRC=... :conformance:test` | UNTESTED (butuh checkout DSHU teruji) |
-| Perangkat | install + connect | UNTESTED (tanpa emulator/perangkat; service DSHU inactive) |
+| Conformance | `DSH_HARNESS_SRC=... :conformance:test` | PASS 24/24 (12 suite, Putaran A/C, EXIT=0) |
+| Perangkat | install + connect | PASS (cold start/updater-off/riwayat/streaming via Tailscale pemilik); "percakapan baru" UNTESTED |
 | CI | fork-build.yml | UNTESTED (belum push/trigger) |
 
 ## Kesimpulan
 
-- :core:jvmTest: **PASS** penuh (1373/0).
-- :app:testGithubDebugUnitTest: 1206/1208 PASS (2 sisa: 1 flake upstream yang lolos saat isolasi,
-  1 konflik zona terlarang PluginPresentationTest:445 — usulan patch 2 baris di catatan konflik, tidak diterapkan).
-- :app:testPlayDebugUnitTest: 938/939 PASS (1 sisa konflik zona sama).
-- :app:assembleGithubDebug / assemblePlayDebug / assembleGithubRelease: **PASS** (3 APK, checksum dicatat).
+- :core:jvmTest: **PASS** penuh (1373/0, 3 skip) — konfirmasi Putaran A/C.
+- :app:testGithubDebugUnitTest: **PASS exit 0** (1208 test, Putaran C).
+- :app:testPlayDebugUnitTest: **PASS exit 0** (939/0/4skip, Putaran C).
+- :app:assembleGithubDebug / assemblePlayDebug / assembleGithubRelease: **PASS** — 3 APK Putaran C
+  (terverifikasi dari disk: ukuran `stat -c %s` + `sha256sum` cocok dengan tabel Putaran C).
 - Lint vital release: hijau setelah 5 key quota_compact_* EN ditambah ke values/strings.xml.
+- Conformance: **PASS 24/24** (12 suite, Putaran A/C).
+- Perangkat: PASS (cold start, updater off, muat riwayat, streaming + tool calls, force stop,
+  forget/logout) via uji Tailscale pemilik; "percakapan baru" = UNTESTED; CI = UNTESTED.
 - Tidak ada test yang dinonaktifkan untuk hasil hijau.
 
 ## Putaran A (update terbaru)

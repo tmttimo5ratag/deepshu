@@ -2,11 +2,13 @@
 
 ## Konteks Atas (baca dulu saat resume)
 - Master prompt: `DeepSHU-Master-Prompt.md` (root). Checkpoint: `.dsh-checkpoint.md` (root).
-- Repo mobile upstream: tmttimo5ratag/deepseek-harness-uncensored-id, SHA dasar `9f90da4214f0446aaab3486eb310c41d226337af`, branch kerja `fork/dev` (dari main).
-- Backend ref (read-only): `/tmp/dshu-backend-ref`, SHA `29ec5f30b18beb6350cc1fe69034ac6c53d91e8c`.
+- Master prompt aktif: `DeepSHU-Putaran-B-Master-Prompt.md`.
+- Repo upstream mobile: `sorsama/deepseek-harness-mobile`, SHA dasar `9f90da4214f0446aaab3486eb310c41d226337af`, branch kerja `fork/dev` (dari main).
+- Backend referensi (read-only): `deepseek-harness-uncensored-id` @ `29ec5f30b18beb6350cc1fe69034ac6c53d91e8c` (checkout `/tmp/dshu-backend-ref`).
+- Fork mobile: `https://github.com/tmttimo5ratag/deepshu`.
 - Zona terlarang: `sharedUi/`, `ui/screens/main/*`, `LICENSE`, `THIRD_PARTY_NOTICES.md`.
-- Target: applicationId `com.timo.deepshu.mobile`, label `DeepSHU`.
-- Lingkungan: JDK TIDAK terpasang (apt butuh password sudo), Android SDK belum ada. DSHU service `dsh-web-tailscale.service` = inactive. Disk 283G bebas, RAM 18G.
+- Target: applicationId `com.deepshu.mobile` (+ `.debug`), label `DeepSHU`.
+- Lingkungan: JDK Temurin 17 dan Android SDK sudah terpasang di `~/tools`. Disk 283G bebas, RAM 18G.
 
 ## Log
 fase | status | file/simbol | perintah aman | hasil/exit code | langkah berikut
@@ -32,7 +34,7 @@ fase | status | file/simbol | perintah aman | hasil/exit code | langkah berikut
 10a | PASS | VERIFY.md | docs/dshu/VERIFY.md (50 baris, agent-2 batch-1) | audit README 5 task valid; fork-build.yml 8 item valid; temuan minor non-blokir: upload release path wildcard bila DSH_KEYSTORE diset + blok permissions: contents: read belum ada | isi VERIFY_BUILD.md via eksekusi lead
 10b | PASS | VERIFY_BUILD.md | docs/dshu/VERIFY_BUILD.md (matriks run 1-7) | :core 1373/0 PASS; app github 1206/1208 (flake+konflik zona); app play 938/939 (konflik zona); 3 APK build PASS + checksum; lint vital hijau setelah 5 key EN values/ | fase 12
 10b-run1 | FAIL | :app:testGithubDebugUnitTest | rantai gradle lead (job bash-d4cf982681394146, log /tmp/dshu-f10-gradle.log) | :core:jvmTest PASS 1373/0/3 skip; :app 1208 test, 9 failed, 4 skipped, BUILD FAILED 3m20s; APK debug tidak di-rebuild (baseline utuh sha256 2fd57fe9...87e6). Akar: 6 test hitung locale 11 vs 12 (values-in baru), acct_summary EN, 2 manifest test sorsama, 1 flake RuntimeEngineTest:191 | batch 2: fix parity + preflight
-10b-fix1 | PASS | 8 file worker A (agent-3) | grep disk | 5 test parity 11→12 (Account:29, HarnessSettings:31, UiAddons:31, Usage:26, BalanceCurrency:31); acct_summary values-in = "Masuk ke DeepSeek dan lihat saldo Anda."; manifest testGithub sorsama=0 → tmtimo5ratag | re-run setelah terjemahan values-in
+10b-fix1 | PASS | 8 file worker A (agent-3) | grep disk | 5 test parity 11→12 (Account:29, HarnessSettings:31, UiAddons:31, Usage:26, BalanceCurrency:31); acct_summary values-in = "Masuk ke DeepSeek dan lihat saldo Anda."; manifest testGithub sorsama=0 → tmttimo5ratag | re-run setelah terjemahan values-in
 10b-run3 | PART | :app:testGithubDebugUnitTest + assembleGithubDebug (job bash-bd21ae41beda4c5c, /tmp/dshu-f10-run3.log) | 1208 test, 2 failed: RuntimeEngineTest:191 flake paralel (lolos EXIT=0 saat isolasi run-4), PluginPresentation:445 zona terlarang; BUILD FAILED 2m exit 1; VERIFY_BUILD.md tertulis lengkap (riwayat run 1-4 + checksum APK) | patch 2 baris 445 butuh keputusan pemilik; lanjut Play + release build
 10b-run2 | PART | rantai gradle lead (job bash-acda95039fed4efe, /tmp/dshu-f10-run2.log) | 1208 test, 2 failed (ManifestVerifierTest sig invalid — manifest resource diedit; PluginPresentation:445), 4 skip; APK rebuild sha256 b76ea778...a84d71 | fix sig: manifest kembali upstream + ManifestPolicyTest replace in-memory
 10b | PASS | VERIFY_BUILD.md matriks lengkap | /tmp/dshu-run5..7.log, /tmp/dshu-run6-*.log | :core 1373/0 PASS (run-7 exit 0); github unit 1206/1208 (flake upstream lolos isolasi + 1 konflik zona); play unit 938/939 (konflik zona); assembleGithubDebug/PlayDebug/GithubRelease semua PASS exit 0, 3 APK + sha256 dicatat; lint vital hijau setelah 5 key quota_compact EN ditambah ke values/ | fase 12 laporan

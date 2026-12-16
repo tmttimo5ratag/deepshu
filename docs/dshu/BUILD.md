@@ -6,25 +6,25 @@ Repo: fork/dev. Build lokal di PC Ubuntu, tanpa sudo.
 
 | Tool | Lokasi | Catatan |
 |---|---|---|
-| JDK 17 (Temurin) | `~/tools/` (JAVA_HOME) | sudah terpasang, versi 17.0.21 |
-| Android SDK 35 | `$ANDROID_HOME` | platform 35 + build-tools siap |
+| JDK 17 (Temurin) | `~/tools/jdk-17` (`JAVA_HOME`) | sudah terpasang, versi 17.0.21 |
+| Android SDK 35 | `~/tools/android-sdk` (`ANDROID_HOME`) | platform 35 + build-tools siap |
 | Gradle | wrapper `./gradlew` 8.11.1 | unduh otomatis saat pertama |
 
 ## Build debug
 
 ```bash
-export JAVA_HOME=~/tools/temurin-17   # sesuaikan path aktual di ~/tools
-export ANDROID_HOME=$HOME/Android/Sdk # sesuaikan
+export JAVA_HOME=<jdk-17>
+export ANDROID_HOME=<sdk>
 cd "<repo-root>"
-./gradlew :app:assembleGithubDebug
+./gradlew --no-daemon :app:assembleGithubDebug
 ```
 
-Output: `app/build/outputs/apk/github/debug/app-github-debug.apk` (~32.6 MB)
+Output: `app/build/outputs/apk/github/debug/app-github-debug.apk` (~32.7 MB)
 
 ## Build release (unsigned)
 
 ```bash
-./gradlew :app:assembleGithubRelease
+./gradlew --no-daemon :app:assembleGithubRelease
 # output: app/build/outputs/apk/github/release/app-github-release-unsigned.apk
 ```
 
@@ -56,9 +56,9 @@ sha256sum app-github-release.apk
 ## Verifikasi
 
 ```bash
-./gradlew :core:jvmTest                 # 1373 test
-./gradlew :app:testGithubDebugUnitTest  # 1208 test (1 flake upstream RuntimeEngineTest:191 diketahui — jalankan ulang terisolasi bila kena)
-./gradlew :app:lintGithubDebug          # lint
+./gradlew --no-daemon :core:jvmTest                 # 1373 test
+./gradlew --no-daemon :app:testGithubDebugUnitTest  # 1208 test (1 flake upstream RuntimeEngineTest:191 diketahui — jalankan ulang terisolasi bila kena)
+./gradlew --no-daemon :app:lintGithubDebug          # lint
 ```
 
 ## Conformance (lokal, bukan CI)
@@ -89,7 +89,7 @@ EXIT=0 dengan `DSH_HARNESS_SRC` menunjuk checkout harness ter-build.
 - Jangan jalankan build di sandbox worker — butuh akses SDK penuh dan waktu 6+ menit.
 - `JAVA_HOME`/`ANDROID_HOME` wajib di-export tiap shell; lupa = `Failed to find target with hash string android-35` atau `no Java compiler`.
 - Flake `RuntimeEngineTest:191` upstream: paralel kadang merah, isolasi selalu hijau. Jangan dimatikan.
-- APK debug sudah terverifikasi: 32.676.194 B, SHA256 `2fd57fe948b0a05a...e6` (potong di STATE.md).
+- APK debug sudah terverifikasi: 32.729.462 B, SHA256 `b2136b5159cd5a6a6ff8a4f18f0c98beb259b4935eb956a5d3e81d3f5043b3df`.
 - CI: `.github/workflows/fork-build.yml` (JDK 17, unit test + 2 APK unsigned + SHA256SUMS, `uses:` dipatok SHA commit). Status: **ditulis + lolos pemeriksaan lokal (YAML valid, semua task Gradle ada) — CI belum pernah jalan (UNTESTED)**. Conformance sengaja tidak di-CI: butuh harness checkout ter-build yang tidak bisa direproduksi dari repo ini.
 
 ## Membatalkan perubahan agen secara selektive

@@ -54,7 +54,7 @@ Test locale hardcoded 11 (SharedResourcesTest.kt:26, PermissionPresetLabelResour
 
 ## 4. Sisa "sorsama"
 
-- app/src: **0 match** ✓ (manifest testGithub kini menunjuk github.com/tmtimo5ratag, sesuai brief Worker A; grep diverifikasi).
+- app/src: **0 match** ✓ (manifest testGithub kini menunjuk github.com/tmttimo5ratag, sesuai brief Worker A; grep diverifikasi).
 - Di luar app/src (informasi, bukan scope brief): docs/SECURITY.md:63,245; docs/COMPATIBILITY.md:71,85,95; docs/ARCHITECTURE.md:152; docs/dshu/COMPATIBILITY.md:72; catatan historis docs/dshu/AUDIT_RUNTIME.md:3,13,20 dan docs/dshu/STATE.md:20,25,30.
 
 ## Kesimpulan risiko re-run

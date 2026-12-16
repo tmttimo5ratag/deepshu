@@ -10,6 +10,7 @@
 .cxx
 *.keystore
 *.jks
+*.jstore
 keystore.properties
 /capture-output/
 node_modules/
