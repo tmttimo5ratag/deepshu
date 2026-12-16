@@ -444,4 +444,10 @@
     <string name="support_tip_pending">Terima kasih! Tipmu masuk setelah pembayaran beres.</string>
     <string name="support_tip_unavailable">Tip sedang tidak tersedia.</string>
     <string name="support_sponsor_row">Jadi sponsor di GitHub</string>
+    <!-- ==== Notice keamanan (persetujuan preset saat pertama dipakai) ==== -->
+    <string name="security_entry_title">Notice keamanan</string>
+    <string name="security_entry_body">Preset ini memerlukan persetujuan notice keamanannya sebelum bisa dipakai.</string>
+    <string name="security_entry_confirm">Saya mengerti dan setuju</string>
+    <string name="security_entry_cancel">Batal</string>
+    <string name="security_entry_waiting">Menunggu waktu baca…</string>
 </resources>

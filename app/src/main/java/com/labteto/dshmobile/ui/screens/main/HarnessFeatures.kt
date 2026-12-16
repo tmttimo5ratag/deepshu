@@ -316,7 +316,12 @@ internal suspend fun SessionStore.stageFeatureDraft(host: String, text: String, 
     val api = apiForHost(host) ?: return false
     val id = api.sessionCreate(SessionCreateRequest()).featureValue().sessionId
     if (activeHostKey != host) return false
-    if (preset != null) api.agentPresetSelect(id, preset).featureValue()
+    // A preset behind the first-entry notice cannot be pinned from here: the notice needs a person
+    // to read it and echo the declaration back. Skipping it leaves the draft on the default preset
+    // instead of failing the whole staging step.
+    if (preset != null && !securityEntryRequiresAcknowledgement(host, preset)) {
+        api.agentPresetSelect(id, preset).featureValue()
+    }
     if (activeHostKey != host) return false
     composers.get(ComposerKey(host, id)).text = text
     openSession(id)

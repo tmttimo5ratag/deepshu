@@ -91,6 +91,7 @@ import com.labteto.dshmobile.core.wire.dto.JobFollowFrame
 import com.labteto.dshmobile.core.wire.dto.JobFollowFrameSerializer
 import com.labteto.dshmobile.core.wire.dto.JobFollowRequest
 import com.labteto.dshmobile.core.wire.dto.JobListRequest
+import com.labteto.dshmobile.core.wire.dto.SecurityEntryChallenge
 import com.labteto.dshmobile.core.wire.dto.SessionActivity
 import com.labteto.dshmobile.core.wire.dto.jobRowsOf
 import com.labteto.dshmobile.core.wire.dto.resolveSubagentReference
@@ -351,6 +352,32 @@ sealed interface ArchiveOutcome {
     data class Busy(val sessionId: String, val activity: List<SessionActivity>) : ArchiveOutcome
     data object Failed : ArchiveOutcome
 }
+
+/** What a request to pin an agent preset on the open session actually did. */
+enum class PresetSelectionOutcome {
+    /** The preset is pinned; the session's projection has advanced. */
+    APPLIED,
+
+    /** The Host gates this preset behind the first-entry notice; [SessionStore.securityEntryPrompt] holds it. */
+    NEEDS_CONFIRMATION,
+
+    /** Not connected, no open session, or the Host refused. */
+    REJECTED,
+}
+
+/**
+ * One pending first-entry acknowledgement.
+ *
+ * A web-profile Host refuses to pin the security preset onto a blank session until the person has
+ * read its notice and echoed the declaration back (`security-entry/required`). The challenge is
+ * single-use and carries its own reading interval, so the answer has to be bound to the exact
+ * challenge that was issued rather than to a preset name alone.
+ */
+data class SecurityEntryPrompt(
+    val preset: String,
+    val sessionId: String,
+    val challenge: SecurityEntryChallenge,
+)
 
 /**
  * Single source of truth for the connected harness's live state. All public surface is
@@ -686,6 +713,11 @@ class SessionStore(
 
     private val _agentPresets = MutableStateFlow<AgentPresetListValue?>(null)
     val agentPresets: StateFlow<AgentPresetListValue?> = _agentPresets.asStateFlow()
+
+    private val _securityEntryPrompt = MutableStateFlow<SecurityEntryPrompt?>(null)
+
+    /** The first-entry notice waiting to be accepted, or null when nothing is pending. */
+    val securityEntryPrompt: StateFlow<SecurityEntryPrompt?> = _securityEntryPrompt.asStateFlow()
 
     private val _plugins = MutableStateFlow<PluginInventorySnapshot?>(null)
 
@@ -3455,21 +3487,113 @@ class SessionStore(
     /**
      * Pin an agent preset onto the open session. The harness only allows this while the session is
      * blank; on a started session it answers `agent-preset-locked`, which surfaces as a normal error.
+     *
+     * A web-profile deployment also gates its security preset behind the first-entry notice, and
+     * answers `security-entry/required` for every selection until this Host lifetime has recorded
+     * the acknowledgement. Rather than surface that as a bare failure, the notice is opened here and
+     * handed back as [PresetSelectionOutcome.NEEDS_CONFIRMATION]: the person reads the declaration,
+     * [confirmPendingSecurityEntry] echoes it and pins the preset.
      */
-    suspend fun selectAgentPreset(agentPreset: String): Boolean {
-        val sid = currentSessionId.value ?: return false
-        val api = apiOrNull() ?: return false
+    suspend fun selectAgentPreset(agentPreset: String): PresetSelectionOutcome {
+        val sid = currentSessionId.value ?: return PresetSelectionOutcome.REJECTED
+        val api = apiOrNull() ?: return PresetSelectionOutcome.REJECTED
+        if (securityEntryBlocks(api, agentPreset)) {
+            _securityEntryPrompt.value = null
+            return when (val begun = api.beginSecurityEntry(sid, SECURITY_ENTRY_LOCALE)) {
+                is RpcResult.Ok -> {
+                    _securityEntryPrompt.value = SecurityEntryPrompt(agentPreset, sid, begun.value)
+                    PresetSelectionOutcome.NEEDS_CONFIRMATION
+                }
+                is RpcResult.Err -> {
+                    setConnectionError(begun.error.message)
+                    PresetSelectionOutcome.REJECTED
+                }
+            }
+        }
         return when (val r = api.agentPresetSelect(sid, agentPreset)) {
             is RpcResult.Ok -> {
                 refreshSessions()
-                true
+                PresetSelectionOutcome.APPLIED
             }
             is RpcResult.Err -> {
                 setConnectionError(r.error.message)
-                false
+                PresetSelectionOutcome.REJECTED
             }
         }
     }
+
+    /**
+     * Accept the pending first-entry notice and pin the preset it was opened for.
+     *
+     * The Host accepts the confirmation only after its own reading interval has elapsed, so a
+     * too-early confirm answers `security-entry/wait` with the remaining budget in its details;
+     * that server clock is polled instead of guessing a delay. Returns whether the preset is now
+     * pinned.
+     */
+    suspend fun confirmPendingSecurityEntry(): Boolean {
+        val prompt = _securityEntryPrompt.value ?: return false
+        val api = apiOrNull() ?: return false
+        var rounds = 0
+        while (rounds++ < SECURITY_ENTRY_MAX_POLLS) {
+            when (val probe = api.confirmSecurityEntry(prompt.challenge.id, prompt.sessionId, prompt.challenge.declaration)) {
+                is RpcResult.Ok -> {
+                    if (!probe.value.acknowledged) {
+                        setConnectionError(probe.value.toString())
+                        _securityEntryPrompt.value = null
+                        return false
+                    }
+                    _securityEntryPrompt.value = null
+                    return when (val r = api.agentPresetSelect(prompt.sessionId, prompt.preset)) {
+                        is RpcResult.Ok -> {
+                            refreshSessions()
+                            true
+                        }
+                        is RpcResult.Err -> {
+                            setConnectionError(r.error.message)
+                            false
+                        }
+                    }
+                }
+                is RpcResult.Err -> {
+                    if (probe.error.code != SECURITY_ENTRY_WAIT) {
+                        setConnectionError(probe.error.message)
+                        _securityEntryPrompt.value = null
+                        return false
+                    }
+                    val remaining = probe.error.details.jsonObject["remainingMs"]?.jsonPrimitive?.longOrNull ?: 0L
+                    delay(remaining.coerceAtMost(SECURITY_ENTRY_POLL_MS).coerceAtLeast(1))
+                }
+            }
+        }
+        setConnectionError("security entry confirmation did not settle")
+        _securityEntryPrompt.value = null
+        return false
+    }
+
+    /** Drop the pending first-entry notice without acknowledging it. */
+    suspend fun cancelPendingSecurityEntry() {
+        val prompt = _securityEntryPrompt.value ?: return
+        _securityEntryPrompt.value = null
+        apiOrNull()?.cancelSecurityEntry(prompt.challenge.id)
+    }
+
+    /**
+     * Whether [preset] on [host] would be refused for want of the first-entry acknowledgement.
+     *
+     * Callers that cannot show a notice — the automation drafter below, for one — use this to skip
+     * the preset instead of failing. A Host without the RPC, or any error, answers false: not
+     * gated is the safe reading for a pre-check that only decides whether to skip.
+     */
+    suspend fun securityEntryRequiresAcknowledgement(host: String, preset: String): Boolean {
+        val api = apiForHost(host) ?: return false
+        return securityEntryBlocks(api, preset)
+    }
+
+    private suspend fun securityEntryBlocks(api: DshApiClient, preset: String): Boolean =
+        when (val state = api.securityEntryState()) {
+            is RpcResult.Ok -> state.value.required && !state.value.acknowledged && state.value.preset == preset
+            is RpcResult.Err -> false
+        }
 
     /**
      * Stream the open session's log ZIP into [sink]. The caller owns [sink] and should close it;
@@ -3635,6 +3759,24 @@ class SessionStore(
 
         /** Minted by the client from a 404: no route claimed the endpoint. */
         const val CAPABILITY_UNAVAILABLE = "capability-unavailable"
+
+        /**
+         * The Host's refusal to record a confirmation before its reading interval has elapsed; the
+         * remaining budget rides in `details.remainingMs`.
+         */
+        const val SECURITY_ENTRY_WAIT = "security-entry/wait"
+
+        /**
+         * Language the notice text is issued in. The declaration is always echoed back exactly as
+         * the challenge issued it, so this only picks the wording the Host renders.
+         */
+        const val SECURITY_ENTRY_LOCALE = "en"
+
+        /** Longest single sleep while polling the Host's reading interval. */
+        const val SECURITY_ENTRY_POLL_MS = 500L
+
+        /** Bound on confirmation attempts, so a host that never settles cannot loop forever. */
+        const val SECURITY_ENTRY_MAX_POLLS = 60
 
         /** Largest file the base64 Remote fallback will carry; anything bigger needs the route. */
         const val MAX_ENCODED_UPLOAD_BYTES = 20L * 1024 * 1024

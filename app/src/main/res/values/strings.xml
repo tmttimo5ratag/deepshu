@@ -458,4 +458,10 @@
     <string name="support_tip_pending">Thanks! Your tip will go through once the payment clears.</string>
     <string name="support_tip_unavailable">Tips aren’t available right now.</string>
     <string name="support_sponsor_row">Sponsor on GitHub</string>
+    <!-- ==== Security entry notice (first-entry preset acknowledgement) ==== -->
+    <string name="security_entry_title">Security notice</string>
+    <string name="security_entry_body">This preset requires you to read and accept its security notice before it can be used.</string>
+    <string name="security_entry_confirm">I understand and agree</string>
+    <string name="security_entry_cancel">Cancel</string>
+    <string name="security_entry_waiting">Waiting for the reading period…</string>
 </resources>

@@ -16,9 +16,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +37,7 @@ import com.labteto.dshmobile.R
 import com.labteto.dshmobile.core.wire.dto.AgentPresetEntry
 import com.labteto.dshmobile.core.wire.dto.AgentPresetListValue
 import com.labteto.dshmobile.core.wire.dto.AgentPresetTrust
+import com.labteto.dshmobile.data.PresetSelectionOutcome
 import com.labteto.dshmobile.data.SessionStore
 import com.labteto.dshmobile.ui.components.DsBottomSheet
 import com.labteto.dshmobile.ui.components.DsPill
@@ -67,8 +70,60 @@ internal fun PresetsSheet(
     val haptics = rememberDsHaptics()
     // Null until a read has shown whether this host answers `agentPresets/read`.
     val viewable by store.presetCompositionAvailable.collectAsStateWithLifecycle()
+    val pendingNotice by store.securityEntryPrompt.collectAsStateWithLifecycle()
     var viewing by remember { mutableStateOf<AgentPresetEntry?>(null) }
+    var confirming by remember { mutableStateOf(false) }
     viewing?.let { PresetCompositionPage(it, store, onClose = { viewing = null }) }
+    // A web-profile Host gates its security preset behind the first-entry notice. The store opens
+    // the challenge and hands it here; the person reads the declaration, and only then does the
+    // confirmation pin the preset.
+    pendingNotice?.let { notice ->
+        AlertDialog(
+            onDismissRequest = {
+                haptics.tap()
+                scope.launch { store.cancelPendingSecurityEntry() }
+            },
+            title = { Text(stringResource(R.string.security_entry_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(DsSpacing.small)) {
+                    Text(stringResource(R.string.security_entry_body), style = DsType.small13)
+                    notice.challenge.declaration
+                        .takeIf { it.isNotBlank() }
+                        ?.let { Text(it, style = DsType.caption11, color = colors.labelTertiary) }
+                    if (confirming) {
+                        Text(
+                            stringResource(R.string.security_entry_waiting),
+                            style = DsType.caption11,
+                            color = colors.labelTertiary,
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !confirming,
+                    onClick = {
+                        haptics.selection()
+                        confirming = true
+                        scope.launch {
+                            val applied = store.confirmPendingSecurityEntry()
+                            confirming = false
+                            if (applied) onDismiss()
+                        }
+                    },
+                ) { Text(stringResource(R.string.security_entry_confirm)) }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !confirming,
+                    onClick = {
+                        haptics.tap()
+                        scope.launch { store.cancelPendingSecurityEntry() }
+                    },
+                ) { Text(stringResource(R.string.security_entry_cancel)) }
+            },
+        )
+    }
     DsBottomSheet(
         title = stringResource(R.string.presets_title),
         subtitle = if (sessionBlank) null else stringResource(R.string.presets_locked),
@@ -117,7 +172,7 @@ internal fun PresetsSheet(
                             .clickable(enabled = selectable) {
                                 haptics.selection()
                                 scope.launch {
-                                    if (store.selectAgentPreset(entry.id)) onDismiss()
+                                    if (store.selectAgentPreset(entry.id) == PresetSelectionOutcome.APPLIED) onDismiss()
                                 }
                             }
                             .heightIn(min = 60.dp)
