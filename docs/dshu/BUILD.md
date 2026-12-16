@@ -90,7 +90,7 @@ EXIT=0 dengan `DSH_HARNESS_SRC` menunjuk checkout harness ter-build.
 - `JAVA_HOME`/`ANDROID_HOME` wajib di-export tiap shell; lupa = `Failed to find target with hash string android-35` atau `no Java compiler`.
 - Flake `RuntimeEngineTest:191` upstream: paralel kadang merah, isolasi selalu hijau. Jangan dimatikan.
 - APK debug sudah terverifikasi: 32.729.462 B, SHA256 `b2136b5159cd5a6a6ff8a4f18f0c98beb259b4935eb956a5d3e81d3f5043b3df`.
-- CI: `.github/workflows/fork-build.yml` (JDK 17, unit test + 2 APK unsigned + SHA256SUMS, `uses:` dipatok SHA commit). Status: **ditulis + lolos pemeriksaan lokal (YAML valid, semua task Gradle ada) — CI belum pernah jalan (UNTESTED)**. Conformance sengaja tidak di-CI: butuh harness checkout ter-build yang tidak bisa direproduksi dari repo ini.
+- CI: `.github/workflows/fork-build.yml` (JDK 17, unit test + 2 APK unsigned + SHA256SUMS, `uses:` dipatok SHA commit). Status: **PASS (run hijau di repo fork, 12m20s, 2026-12-16)** — conformance sengaja tidak di-CI: butuh harness checkout ter-build yang tidak bisa direproduksi dari repo ini. Catatan: run pertama gagal di "Set up Android SDK" karena action meminta package `tools` yang sudah dihapus dari repo cmdline-tools; diperbaiki dengan mem-pin package `platform-tools platforms;android-35 build-tools;35.0.0` secara eksplisit (commit `44bbfe22`).
 
 ## Membatalkan perubahan agen secara selektive
 
