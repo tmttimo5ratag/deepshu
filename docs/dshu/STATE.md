@@ -12,6 +12,8 @@
 
 ## Log
 fase | status | file/simbol | perintah aman | hasil/exit code | langkah berikut
+B0 | PASS | docs/dshu/VERIFY_BUILD.md, docs/dshu/BUILD.md, .gitignore, docs/dshu/STATE.md, docs/dshu/PREFLIGHT_I18N.md | sha256sum 3 APK; git grep tmtimo5ratag; git diff --check; commit bdec063 | VERIFY_BUILD header HEAD=b93a84c (18 commit di atas 9f90da4), matriks lapisan (conformance 24/24, unit github/play, perangkat PASS kecuali percakapan baru UNTESTED, CI UNTESTED), artefak 3 APK Putaran C sha256 cocok disk; BUILD.md --no-daemon + placeholder + checksum debug; .gitignore *.jstore; STATE.md Konteks Atas (upstream sorsama, backend 29ec5f3, fork tmttimo5ratag/deepshu, master prompt B); typo tmtimo5ratag=0 di semua file ter-track; git diff --check exit 0; commit bdec063; tree bersih | B1
+B1 | RUNNING | - | - | - | -
 3 | PASS | env | command -v dsh-uncensored; systemctl is-active; git ls-remote | dsh-uncensored ada; service inactive; github reachable; exit 0 | -
 4 | PASS | repo | git clone --depth 1; git switch -c fork/dev | clone ok (28.7k files); fork/dev aktif; HEAD 9f90da4; file privat di .git/info/exclude | audit gradle + toolchain
 4 | PASS | gradle | read settings/build/libs.toml/wrapper | AGP 8.7.3, Kotlin 2.3.21, Gradle 8.11.1, JDK 17, compileSdk 35, minSdk 26, flavors github/play, modul :app :core :mock-harness :conformance :sharedUi | pasang JDK+SDK
