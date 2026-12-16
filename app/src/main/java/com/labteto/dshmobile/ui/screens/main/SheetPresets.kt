@@ -16,11 +16,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +38,8 @@ import com.labteto.dshmobile.core.wire.dto.AgentPresetTrust
 import com.labteto.dshmobile.data.PresetSelectionOutcome
 import com.labteto.dshmobile.data.SessionStore
 import com.labteto.dshmobile.ui.components.DsBottomSheet
+import com.labteto.dshmobile.ui.components.DsButtonVariant
+import com.labteto.dshmobile.ui.components.DsDialog
 import com.labteto.dshmobile.ui.components.DsPill
 import com.labteto.dshmobile.ui.components.DsTextAction
 import com.labteto.dshmobile.ui.components.rememberDsHaptics
@@ -76,51 +76,46 @@ internal fun PresetsSheet(
     viewing?.let { PresetCompositionPage(it, store, onClose = { viewing = null }) }
     // A web-profile Host gates its security preset behind the first-entry notice. The store opens
     // the challenge and hands it here; the person reads the declaration, and only then does the
-    // confirmation pin the preset.
+    // confirmation pin the preset. DsDialog is the shared plate: the window and the insets that keep
+    // the buttons off the gesture bar come from DsWindow, never from a hand-built AlertDialog.
     pendingNotice?.let { notice ->
-        AlertDialog(
-            onDismissRequest = {
+        DsDialog(
+            title = stringResource(R.string.security_entry_title),
+            onDismiss = {
                 haptics.tap()
                 scope.launch { store.cancelPendingSecurityEntry() }
             },
-            title = { Text(stringResource(R.string.security_entry_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(DsSpacing.small)) {
-                    Text(stringResource(R.string.security_entry_body), style = DsType.small13)
-                    notice.challenge.declaration
-                        .takeIf { it.isNotBlank() }
-                        ?.let { Text(it, style = DsType.caption11, color = colors.labelTertiary) }
-                    if (confirming) {
-                        Text(
-                            stringResource(R.string.security_entry_waiting),
-                            style = DsType.caption11,
-                            color = colors.labelTertiary,
-                        )
-                    }
+            body = {
+                Text(stringResource(R.string.security_entry_body), style = DsType.small13)
+                notice.challenge.declaration
+                    .takeIf { it.isNotBlank() }
+                    ?.let { Text(it, style = DsType.caption11, color = colors.labelTertiary) }
+                if (confirming) {
+                    Text(
+                        stringResource(R.string.security_entry_waiting),
+                        style = DsType.caption11,
+                        color = colors.labelTertiary,
+                    )
                 }
             },
-            confirmButton = {
-                TextButton(
+            actions = {
+                FeatureAction(stringResource(R.string.security_entry_cancel), enabled = !confirming) {
+                    haptics.tap()
+                    scope.launch { store.cancelPendingSecurityEntry() }
+                }
+                FeatureAction(
+                    stringResource(R.string.security_entry_confirm),
                     enabled = !confirming,
-                    onClick = {
-                        haptics.selection()
-                        confirming = true
-                        scope.launch {
-                            val applied = store.confirmPendingSecurityEntry()
-                            confirming = false
-                            if (applied) onDismiss()
-                        }
-                    },
-                ) { Text(stringResource(R.string.security_entry_confirm)) }
-            },
-            dismissButton = {
-                TextButton(
-                    enabled = !confirming,
-                    onClick = {
-                        haptics.tap()
-                        scope.launch { store.cancelPendingSecurityEntry() }
-                    },
-                ) { Text(stringResource(R.string.security_entry_cancel)) }
+                    variant = DsButtonVariant.Primary,
+                ) {
+                    haptics.selection()
+                    confirming = true
+                    scope.launch {
+                        val applied = store.confirmPendingSecurityEntry()
+                        confirming = false
+                        if (applied) onDismiss()
+                    }
+                }
             },
         )
     }
