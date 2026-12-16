@@ -26,7 +26,12 @@ jobs:
 
       - name: Set up Android SDK
         # android-actions/setup-android v3.2.2
+        # The action's default "tools" package no longer exists in current cmdline-tools
+        # repositories, so the packages are listed explicitly (platform + build-tools only).
         uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          accept-android-sdk-licenses: true
 
       - name: Setup Gradle
         # gradle/actions/setup-gradle v4.4.0 (repo: gradle/actions)
