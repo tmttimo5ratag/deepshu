@@ -149,12 +149,12 @@ internal fun SubagentsSheet(
         // "2 of 8 working" states the two facts the host actually publishes: how many children are
         // working, and what the concurrent cap is. It is not a progress bar and not a slot grid —
         // a session with one child and a cap of eight is the normal case, not a half-empty quota.
-        subtitle = when {
-            summary.total == 0 -> null
-            summary.limit != null ->
-                stringResource(R.string.subagents_count, summary.working, summary.limit)
-            else -> stringResource(R.string.subagents_count_no_limit, summary.working)
-        },
+        // Read into a local first: `limit` comes from another module, so the compiler will not
+        // smart-cast the property across the null check.
+        subtitle = summary.limit?.let { cap ->
+            if (summary.total == 0) null
+            else stringResource(R.string.subagents_count, summary.working, cap)
+        } ?: stringResource(R.string.subagents_count_no_limit, summary.working).takeIf { summary.total > 0 },
         onDismiss = {
             haptics.tap()
             onDismiss()
