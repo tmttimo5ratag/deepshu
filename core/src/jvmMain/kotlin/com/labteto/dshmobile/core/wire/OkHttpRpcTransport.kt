@@ -49,7 +49,12 @@ class OkHttpRpcTransport(
     writeTimeoutMs: Long = 30_000,
     private val authorization: String? = null,
     private val cookie: String? = null,
+    private val callTimeoutMs: Long = DEFAULT_RPC_CALL_TIMEOUT_MS,
 ) : RpcTransport {
+
+    init {
+        require(callTimeoutMs > 0) { "The RPC call timeout must be positive" }
+    }
 
     private val base: HttpUrl = baseUrl.toHttpUrl()
     private val hostHeader: String = hostHeaderFor(base)
@@ -57,6 +62,14 @@ class OkHttpRpcTransport(
         .connectTimeout(connectTimeoutMs, TimeUnit.MILLISECONDS)
         .readTimeout(readTimeoutMs, TimeUnit.MILLISECONDS)
         .writeTimeout(writeTimeoutMs, TimeUnit.MILLISECONDS)
+        .build()
+
+    // Keep transfer clients independent and honor tighter caller-supplied limits.
+    private val unaryClient = httpClient.newBuilder()
+        .callTimeout(
+            httpClient.callTimeoutMillis.toLong().takeIf { it > 0 }?.coerceAtMost(callTimeoutMs) ?: callTimeoutMs,
+            TimeUnit.MILLISECONDS,
+        )
         .build()
 
     private val packageClient by lazy { httpClient.newBuilder().readTimeout(0, TimeUnit.MILLISECONDS).callTimeout(0, TimeUnit.MILLISECONDS).build() }
@@ -74,7 +87,7 @@ class OkHttpRpcTransport(
                 .build()
             // Package operations are host-owned and may outlive the ordinary RPC read budget.
             // Keep the connection budget, and let explicit cancellation or the host settle them.
-            val carrier = if (path in setOf("/api/pluginManager/installBundle", "/api/pluginManager/waitForInstall", "/api/commands/execute")) packageClient else httpClient
+            val carrier = if (path in LONG_RUNNING_RPC_PATHS) packageClient else unaryClient
             val call = carrier.newCall(request)
             continuation.invokeOnCancellation { call.cancel() }
             call.enqueue(object : Callback {

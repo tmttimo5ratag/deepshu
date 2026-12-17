@@ -211,9 +211,19 @@ class TransportContractTest(private val kind: TransportKind) {
     }
 
     @Test
+    fun `ordinary calls expire before a longer socket deadline`() = runBlocking {
+        RecordingServer().route("/api/") { ex, _ -> Thread.sleep(2_500); ex.reply(200, "{}", json) }.start().use { server ->
+            val transport = kind.rpc(server.baseUrl, readTimeoutMs = 5_000, callTimeoutMs = 400)
+            val failure = failureOf { transport.post("/api/session.list", "{}") }
+            assertEquals(0, failure.status)
+            assertEquals(TransportFailure.TIMEOUT, TransportFailures.classify(failure))
+        }
+    }
+
+    @Test
     fun `package operations are exempt from the read deadline`() = runBlocking {
         RecordingServer().route("/api/") { ex, _ -> Thread.sleep(700); ex.reply(200, "{}", json) }.start().use { server ->
-            val transport = kind.rpc(server.baseUrl, readTimeoutMs = 200)
+            val transport = kind.rpc(server.baseUrl, readTimeoutMs = 200, callTimeoutMs = 400)
             assertEquals(200, transport.post("/api/pluginManager/waitForInstall", "{}").status)
             assertEquals(200, transport.post("/api/pluginManager/installBundle", "{}").status)
             // …and every other path is not.
@@ -224,7 +234,7 @@ class TransportContractTest(private val kind: TransportKind) {
     @Test
     fun `command execution is exempt from the read deadline`() = runBlocking {
         RecordingServer().route("/api/") { ex, _ -> Thread.sleep(700); ex.reply(200, "{}", json) }.start().use { server ->
-            val transport = kind.rpc(server.baseUrl, readTimeoutMs = 200)
+            val transport = kind.rpc(server.baseUrl, readTimeoutMs = 200, callTimeoutMs = 400)
             // A slow command such as /compact on a large session must not be cut by the 30s default.
             assertEquals(200, transport.post("/api/commands/execute", "{}").status)
         }

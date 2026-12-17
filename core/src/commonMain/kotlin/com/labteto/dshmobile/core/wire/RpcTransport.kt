@@ -3,6 +3,16 @@ package com.labteto.dshmobile.core.wire
 import kotlinx.io.IOException
 import kotlinx.io.Source
 
+/** A whole-call budget for ordinary RPCs, independent of socket inactivity. */
+internal const val DEFAULT_RPC_CALL_TIMEOUT_MS = 90_000L
+
+/** Host-owned operations can legitimately outlive both the read and whole-call deadlines. */
+internal val LONG_RUNNING_RPC_PATHS = setOf(
+    "/api/pluginManager/installBundle",
+    "/api/pluginManager/waitForInstall",
+    "/api/commands/execute",
+)
+
 /**
  * One HTTP carrier exchange: the status code and raw body of a POST /api request.
  * HTTP status is carrier-only — business errors arrive as HTTP 200 with `ok: false` in the body.

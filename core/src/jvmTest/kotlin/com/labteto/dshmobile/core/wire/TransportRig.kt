@@ -25,6 +25,7 @@ enum class TransportKind {
         readTimeoutMs: Long = 30_000,
         authorization: String? = null,
         cookie: String? = null,
+        callTimeoutMs: Long = DEFAULT_RPC_CALL_TIMEOUT_MS,
     ): RpcTransport = when (this) {
         OKHTTP -> OkHttpRpcTransport(
             baseUrl,
@@ -33,8 +34,9 @@ enum class TransportKind {
             readTimeoutMs,
             authorization = authorization,
             cookie = cookie,
+            callTimeoutMs = callTimeoutMs,
         )
-        KTOR -> KtorRpcTransport(baseUrl, ktor, connectTimeoutMs, readTimeoutMs, authorization, cookie)
+        KTOR -> KtorRpcTransport(baseUrl, ktor, connectTimeoutMs, readTimeoutMs, authorization, cookie, callTimeoutMs)
     }
 
     /** The carrier of the launch-token exchange and the relay calls. */

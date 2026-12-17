@@ -39,9 +39,6 @@ import kotlinx.io.buffered
 /** `application/json; charset=utf-8`, spelled as OkHttp writes it on the wire. */
 private val JSON_CONTENT_TYPE: ContentType = ContentType.parse("application/json; charset=utf-8")
 
-/** Package operations are host-owned and may outlive the ordinary RPC read budget. */
-private val UNBOUNDED_READ_PATHS = setOf("/api/pluginManager/installBundle", "/api/pluginManager/waitForInstall", "/api/commands/execute")
-
 /**
  * A multiplatform [RpcTransport] on Ktor: the iOS carrier, and a second, independent implementation
  * of the seam `OkHttpRpcTransport` sits behind.
@@ -78,7 +75,12 @@ class KtorRpcTransport(
     readTimeoutMs: Long = 30_000,
     private val authorization: String? = null,
     private val cookie: String? = null,
+    private val callTimeoutMs: Long = DEFAULT_RPC_CALL_TIMEOUT_MS,
 ) : RpcTransport {
+
+    init {
+        require(callTimeoutMs > 0) { "The RPC call timeout must be positive" }
+    }
 
     private val endpoint = HarnessEndpoint.of(baseUrl)
 
@@ -91,10 +93,14 @@ class KtorRpcTransport(
         // Resolved before the request so a bad route is the IllegalArgumentException it is for
         // OkHttp, not a transport failure.
         val target = endpoint.resolve(path)
-        val socketTimeout = if (path in UNBOUNDED_READ_PATHS) INFINITE else readTimeout
+        val longRunning = path in LONG_RUNNING_RPC_PATHS
         return carrier {
             val response = client.post {
-                carrierRequest(target, connectTimeout, socketTimeout)
+                carrierRequest(
+                    target, connectTimeout,
+                    socketMs = if (longRunning) INFINITE else readTimeout,
+                    requestMs = if (longRunning) INFINITE else callTimeoutMs,
+                )
                 setBody(TextContent(body, JSON_CONTENT_TYPE))
             }
             readUnary(response)
@@ -180,7 +186,12 @@ class KtorRpcTransport(
         }
     }
 
-    private fun HttpRequestBuilder.carrierRequest(target: String, connectMs: Long, socketMs: Long) {
+    private fun HttpRequestBuilder.carrierRequest(
+        target: String,
+        connectMs: Long,
+        socketMs: Long,
+        requestMs: Long? = null,
+    ) {
         url(target)
         header(HttpHeaders.Host, endpoint.hostHeader)
         if (authorization != null) header(HttpHeaders.Authorization, authorization)
@@ -188,6 +199,7 @@ class KtorRpcTransport(
         timeout {
             connectTimeoutMillis = connectMs
             socketTimeoutMillis = socketMs
+            if (requestMs != null) requestTimeoutMillis = requestMs
         }
     }
 
