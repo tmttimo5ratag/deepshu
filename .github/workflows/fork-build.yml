@@ -43,8 +43,56 @@ jobs:
       - name: Core JVM unit tests
         run: ./gradlew :core:jvmTest --no-daemon
 
+      - name: Shared UI unit tests
+        run: ./gradlew :sharedUi:testDebugUnitTest --no-daemon
+
+      - name: Mock harness tests
+        run: ./gradlew :mock-harness:test --no-daemon
+
       - name: App unit tests (githubDebug)
         run: ./gradlew :app:testGithubDebugUnitTest --no-daemon
+
+      - name: App unit tests (playDebug)
+        run: ./gradlew :app:testPlayDebugUnitTest --no-daemon
+
+      - name: Fail when nothing actually ran
+        # The same gate conformance.yml uses. A green Gradle run proves nothing if every test
+        # skipped: "no failures" is exactly what a fully skipped run reports. The XML is the record,
+        # so the totals are read from it rather than from Gradle's exit code.
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob, sys, xml.etree.ElementTree as ET
+          roots = {
+              'core:jvmTest': 'core/build/test-results/jvmTest',
+              'sharedUi:testDebugUnitTest': 'sharedUi/build/test-results/testDebugUnitTest',
+              'mock-harness:test': 'mock-harness/build/test-results/test',
+              'app:testGithubDebugUnitTest': 'app/build/test-results/testGithubDebugUnitTest',
+              'app:testPlayDebugUnitTest': 'app/build/test-results/testPlayDebugUnitTest',
+          }
+          grand = {'tests': 0, 'failures': 0, 'errors': 0, 'skipped': 0}
+          for name, root in roots.items():
+              totals = dict(grand, tests=0, failures=0, errors=0, skipped=0)
+              paths = glob.glob(root + '/*.xml')
+              if not paths:
+                  sys.exit('%s produced no test results under %s' % (name, root))
+              for path in paths:
+                  suite = ET.parse(path).getroot()
+                  for key in totals:
+                      totals[key] += int(suite.get(key, 0))
+              executed = totals['tests'] - totals['skipped']
+              print('%-32s tests=%d executed=%d failures=%d errors=%d skipped=%d'
+                    % (name, totals['tests'], executed, totals['failures'], totals['errors'], totals['skipped']))
+              if totals['tests'] == 0:
+                  sys.exit('%s discovered no tests' % name)
+              if executed == 0:
+                  sys.exit('%s executed nothing: every test skipped is not a pass' % name)
+              if totals['failures'] or totals['errors']:
+                  sys.exit('%s failed: %d failures, %d errors' % (name, totals['failures'], totals['errors']))
+              for key in grand:
+                  grand[key] += totals[key]
+          print('TOTAL tests=%d failures=%d errors=%d skipped=%d' % (grand['tests'], grand['failures'], grand['errors'], grand['skipped']))
+          PY
 
       - name: Build github debug APK
         run: ./gradlew :app:assembleGithubDebug --no-daemon
