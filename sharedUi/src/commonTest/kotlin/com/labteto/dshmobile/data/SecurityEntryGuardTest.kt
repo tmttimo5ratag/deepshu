@@ -53,6 +53,7 @@ import kotlin.test.Test
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SecurityEntryGuardTest {
+    private val stores = mutableListOf<SessionStore>()
 
     @BeforeTest
     fun mainDispatcher() {
@@ -62,7 +63,17 @@ class SecurityEntryGuardTest {
 
     @AfterTest
     fun resetMainDispatcher() {
-        Dispatchers.resetMain()
+        // The quota collector runs on Main. Wait for it even if an assertion failed.
+        try {
+            runBlocking {
+                withTimeout(WAIT_MS) {
+                    for (store in stores) store.closeAndJoin()
+                }
+            }
+        } finally {
+            stores.clear()
+            Dispatchers.resetMain()
+        }
     }
 
     @Test
@@ -252,7 +263,7 @@ class SecurityEntryGuardTest {
     // ------------------------------------------------------------------ the scripted Host
 
     /** A Host whose answers each test states; anything it does not model fails like an unregistered route. */
-    private class ScriptedHost(
+    private inner class ScriptedHost(
         private val required: Boolean,
         private val acknowledged: Boolean = false,
         /** How many too-early confirmations to answer; -1 never settles. */
@@ -352,7 +363,7 @@ class SecurityEntryGuardTest {
 
         private val link = ScriptedLink(DshApiClient(transport))
 
-        fun rig(): Rig = Rig(link)
+        fun rig(): Rig = Rig(link).also { stores.add(it.store) }
 
         suspend fun up() = link.up()
         fun down() = link.down()
