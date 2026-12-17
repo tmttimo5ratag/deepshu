@@ -8,28 +8,61 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** The subset of a GitHub release this app reads. */
+/**
+ * The subset of a GitHub release this app reads.
+ *
+ * [draft] and [prerelease] are read even though `releases/latest` already excludes both: a feed this
+ * build was pointed at — the debug override, or anything standing in front of GitHub — need not be
+ * GitHub's own endpoint, and a release its author has not published is not something to offer.
+ */
 @Serializable
-private data class GithubRelease(
+internal data class GithubRelease(
     @SerialName("tag_name") val tagName: String = "",
     @SerialName("html_url") val htmlUrl: String = "",
     /** The release notes, in GitHub's Markdown. */
     val body: String? = null,
     val assets: List<GithubAsset> = emptyList(),
+    /** An unpublished draft: visible to its author, never offered here. */
+    val draft: Boolean = false,
+    /** A pre-release: the stable channel does not offer it. */
+    val prerelease: Boolean = false,
 )
 
 @Serializable
-private data class GithubAsset(
+internal data class GithubAsset(
     val name: String = "",
     @SerialName("browser_download_url") val downloadUrl: String = "",
     val size: Long = -1,
 )
+
+/**
+ * What asking for the latest release produced.
+ *
+ * The three cases are kept apart because they mean different things and used to collapse into one
+ * `null`. A repository that has published no release is a *successful* check with nothing to offer;
+ * a request that never got an answer is a failure worth retrying. Reporting both as "could not reach
+ * GitHub" told the reader the network was down when the project simply had no release yet, and
+ * resetting the automatic-check stamp on both made a release-less repository ask again on every
+ * return to the app.
+ */
+internal sealed interface LatestFetch {
+    /** The endpoint answered with a release document. */
+    data class Ok(val release: GithubRelease) : LatestFetch
+
+    /** The endpoint answered 404: this repository has no published release. */
+    data object NoRelease : LatestFetch
+
+    /** No usable answer: offline, timed out, rate limited, refused, or a body that did not parse. */
+    data object Failed : LatestFetch
+}
+
 
 /** One file attached to a release, by the name GitHub lists it under; [size] is -1 when unknown. */
 data class ReleaseAsset(val name: String, val url: String, val size: Long = -1)
@@ -78,6 +111,43 @@ internal fun trimNotes(body: String?): String? {
 }
 
 /**
+ * The release page the dialog may open, given the URL the release metadata carried.
+ *
+ * The page URL is data from the network, so a feed that is not GitHub's — the debug override, or
+ * anything standing in front of GitHub — could point the dialog at any site. Only this repository's
+ * own releases page is accepted: HTTPS, `github.com`, the default port, no credentials in the URL,
+ * and a path under `/tmttimo5ratag/deepshu/`. Everything else falls back to the feed's own releases
+ * page, which is derived from the feed rather than from the response.
+ *
+ * The trailing slash in the path prefix matters: `/tmttimo5ratag/deepshu-evil/...` must not pass.
+ * `HttpUrl` normalizes dot segments before this runs, so `/tmttimo5ratag/deepshu/../../x` has
+ * already become `/x` and is refused.
+ *
+ * This is a separate policy from [DownloadHostPolicy]: the release page is opened in a browser, the
+ * APK is downloaded by this app, and the two do not accept the same set of URLs.
+ */
+internal fun releasePageUrl(candidate: String, feed: UpdateFeed): String {
+    val url = candidate.toHttpUrlOrNull() ?: return feed.releasesPageUrl
+    val ownPage = url.isHttps &&
+        url.port == 443 &&
+        url.host == "github.com" &&
+        url.username.isEmpty() &&
+        url.password.isEmpty() &&
+        url.encodedPath.startsWith("/${UpdateFeed.REPO}/")
+    return if (ownPage) url.toString() else feed.releasesPageUrl
+}
+
+/**
+ * Is this release one the stable channel may offer?
+ *
+ * A draft is unpublished and a pre-release is not stable, so neither is offered whatever its tag
+ * says. The check runs before the version comparison: a `v9.0.0-rc1` draft must not be able to
+ * outrank the installed build and then be filtered afterwards.
+ */
+internal fun isOfferableRelease(release: GithubRelease): Boolean = !release.draft && !release.prerelease
+
+
+/**
  * Is [candidate] a later version than [current]?
  *
  * Compares the numeric core only, so a `v` prefix and any `-rc1`/`-beta` suffix are ignored — which
@@ -107,6 +177,34 @@ internal fun isNewerVersion(candidate: String, current: String): Boolean {
 }
 
 /**
+ * Turn one HTTP answer into a [LatestFetch].
+ *
+ * Pure on purpose: the mapping is the part that was wrong — every non-2xx became "could not reach
+ * GitHub", so a repository with no release read as a network failure — and a pure function can be
+ * tested for each status without a server, a context, or a store.
+ *
+ * @param status the HTTP status code.
+ * @param body the response body, or null when the response carried none.
+ * @param decode parses a release document; the default is the real JSON decoder.
+ */
+internal fun classifyLatest(
+    status: Int,
+    body: String?,
+    decode: (String) -> GithubRelease = { raw ->
+        Json { ignoreUnknownKeys = true }.decodeFromString(GithubRelease.serializer(), raw)
+    },
+): LatestFetch = when {
+    // GitHub answers 404 for a repository with no published release. The request succeeded; the
+    // repository simply has nothing to offer.
+    status == 404 -> LatestFetch.NoRelease
+    // 403/429 rate limits, 401 refused credentials, 5xx GitHub's own trouble: no answer about
+    // releases, so the check may be retried.
+    status !in 200..299 -> LatestFetch.Failed
+    body == null -> LatestFetch.Failed
+    else -> runCatching { LatestFetch.Ok(decode(body)) }.getOrElse { LatestFetch.Failed }
+}
+
+/**
  * Asks GitHub whether a newer release exists.
  *
  * This is the only request the app itself makes to anything other than the harness the user
@@ -122,8 +220,6 @@ class UpdateChecker @Inject constructor(
     private val hostsStore: HostsStore,
     private val feeds: UpdateFeedSource,
 ) {
-    private val json = Json { ignoreUnknownKeys = true }
-
     private val _available = MutableStateFlow<AvailableUpdate?>(null)
 
     /** The update to offer, or null when there is none, none wanted, or none confirmed yet. */
@@ -155,9 +251,17 @@ class UpdateChecker @Inject constructor(
         // Stamped only once a check really runs, so switching the check on is honoured at the
         // next resume rather than up to six hours later.
         lastAutoCheckAt = now
-        // A check that never reached GitHub (no network yet at launch, a connect that timed out)
-        // does not count: the next return to the app tries again instead of six hours later.
-        if (check(currentVersion, ignoreDismissed = false) == CheckOutcome.Unreachable) lastAutoCheckAt = 0L
+        when (check(currentVersion, ignoreDismissed = false)) {
+            // GitHub answered. Whether there is a release, no release yet, or one already
+            // installed, the question was answered: the next check waits the full interval.
+            is CheckOutcome.Available, is CheckOutcome.UpToDate,
+            is CheckOutcome.Dismissed, CheckOutcome.NoRelease -> Unit
+            // The request never got an answer. Retry sooner than six hours, but not on every
+            // return to the app: a phone that keeps this process in memory would otherwise ask
+            // again on every resume, which is the repeated checking this stamp exists to stop.
+            CheckOutcome.Unreachable ->
+                lastAutoCheckAt = now - (AUTO_CHECK_INTERVAL_MS - AUTO_RETRY_INTERVAL_MS)
+        }
     }
 
     /**
@@ -176,7 +280,25 @@ class UpdateChecker @Inject constructor(
 
     private suspend fun check(currentVersion: String, ignoreDismissed: Boolean): CheckOutcome {
         val feed = feeds.current()
-        val release = fetchLatest(feed) ?: return CheckOutcome.Unreachable
+        val release = when (val fetched = fetchLatest(feed)) {
+            is LatestFetch.Ok -> fetched.release
+            // The repository has published nothing. That is an answer, not a failure: there is no
+            // update to offer and nothing to retry, so the reader is told exactly that.
+            LatestFetch.NoRelease -> {
+                _available.value = null
+                _latest.value = null
+                return CheckOutcome.NoRelease
+            }
+            LatestFetch.Failed -> return CheckOutcome.Unreachable
+        }
+        // Stable channel: a draft or a pre-release is not offered, whatever its tag says. This
+        // runs before the version comparison so an unpublished `v9.0.0-rc1` cannot outrank the
+        // installed build and then be discarded afterwards.
+        if (!isOfferableRelease(release)) {
+            _available.value = null
+            _latest.value = null
+            return CheckOutcome.NoRelease
+        }
         val version = release.tagName.trim().removePrefix("v")
         if (version.isEmpty() || !isNewerVersion(version, currentVersion)) {
             _available.value = null
@@ -187,9 +309,13 @@ class UpdateChecker @Inject constructor(
             release.assets.map { ReleaseAsset(it.name, it.downloadUrl, it.size) },
             allowed = { feed.policy.allowsUrl(it) },
         )
-        val pageUrl = release.htmlUrl.takeIf { it.startsWith("https://") || feed.policy.allowsUrl(it) }
-            ?: feed.releasesPageUrl
-        val update = AvailableUpdate(version, pageUrl, apk, checksums, trimNotes(release.body))
+        val update = AvailableUpdate(
+            version,
+            releasePageUrl(release.htmlUrl, feed),
+            apk,
+            checksums,
+            trimNotes(release.body),
+        )
         _latest.value = update
         if (!ignoreDismissed) {
             val dismissed = runCatching { hostsStore.settingsOnce().dismissedUpdate }.getOrNull()
@@ -216,20 +342,21 @@ class UpdateChecker @Inject constructor(
         runCatching { hostsStore.setDismissedUpdate(version) }
     }
 
-    private suspend fun fetchLatest(feed: UpdateFeed): GithubRelease? = withContext(Dispatchers.IO) {
-        if (!feed.policy.allowsUrl(feed.latestReleaseUrl)) return@withContext null
+    private suspend fun fetchLatest(feed: UpdateFeed): LatestFetch = withContext(Dispatchers.IO) {
+        if (!feed.policy.allowsUrl(feed.latestReleaseUrl)) return@withContext LatestFetch.Failed
         val request = Request.Builder()
             .url(feed.latestReleaseUrl)
             .header("Accept", "application/vnd.github+json")
             .get()
             .build()
-        runCatching {
+        try {
             client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) return@use null
-                val body = response.body?.string() ?: return@use null
-                json.decodeFromString(GithubRelease.serializer(), body)
+                classifyLatest(response.code, response.body?.string())
             }
-        }.getOrNull()
+        } catch (error: IOException) {
+            // Offline, DNS, TLS, connect or read timeout: no answer was received.
+            LatestFetch.Failed
+        }
     }
 
     /** What a check found. */
@@ -237,11 +364,24 @@ class UpdateChecker @Inject constructor(
         data class Available(val update: AvailableUpdate) : CheckOutcome
         data class UpToDate(val latest: String) : CheckOutcome
         data class Dismissed(val version: String) : CheckOutcome
+        /**
+         * The check reached the release endpoint and there is nothing to offer: the repository has
+         * published no release yet, or the only release it has is a draft or a pre-release. This is
+         * distinct from [Unreachable] because the request succeeded.
+         */
+        data object NoRelease : CheckOutcome
         data object Unreachable : CheckOutcome
     }
 
     internal companion object {
         /** Six hours: often enough to notice a release the same day, rare enough to be free. */
         const val AUTO_CHECK_INTERVAL_MS = 6L * 60 * 60 * 1000
+
+        /**
+         * How long after a failed automatic check the next one may run. Long enough that a phone
+         * resuming repeatedly does not ask on every foreground, short enough that a launch with no
+         * network yet is retried the same session.
+         */
+        const val AUTO_RETRY_INTERVAL_MS = 5L * 60 * 1000
     }
 }

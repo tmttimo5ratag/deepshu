@@ -116,10 +116,18 @@ fun UpdateSettingsRows(settings: AppSettings, onSet: ((AppSettings) -> AppSettin
             size = DsButtonSize.Small,
         )
         // A newer version is offered by the app's own update dialog, which the
-        // checker raises; only the two outcomes that dialog cannot show are said here.
+        // checker raises; only the outcomes that dialog cannot show are said here.
         when (val outcome = checkResult) {
             is UpdateChecker.CheckOutcome.UpToDate -> Text(
                 stringResource(R.string.settings_update_up_to_date),
+                style = DsType.small13,
+                color = colors.labelTertiary,
+                modifier = Modifier.weight(1f),
+            )
+            // GitHub answered and the repository has nothing published. Said plainly, because
+            // "couldn't reach GitHub" would blame the network for a project with no release.
+            UpdateChecker.CheckOutcome.NoRelease -> Text(
+                stringResource(R.string.settings_update_no_release),
                 style = DsType.small13,
                 color = colors.labelTertiary,
                 modifier = Modifier.weight(1f),
