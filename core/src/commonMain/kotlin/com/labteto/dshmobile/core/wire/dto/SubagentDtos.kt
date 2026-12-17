@@ -51,6 +51,12 @@ sealed class SubagentListEntry {
         @SerialName("hasChildren") val hasChildren: Boolean,
         @SerialName("mode") val mode: String = "one-shot",
         @SerialName("label") val label: String? = null,
+        /**
+         * When the parent catalog recorded this child, in epoch milliseconds; 0 when the host
+         * published none. Carried through from the `subagentCatalog` projection so the sheet can
+         * say when a child started instead of only whether it is running.
+         */
+        @SerialName("createdAt") val createdAt: Long = 0,
     ) : SubagentListEntry() {
         override val kind: String get() = "child"
     }
@@ -65,6 +71,8 @@ sealed class SubagentListEntry {
         @SerialName("label") val label: String? = null,
         /** The name the parent knows this child by (harness 0.2.2-rc.2); absent on older entries. */
         @SerialName("name") val name: String? = null,
+        /** When the parent catalog recorded this child, in epoch milliseconds; 0 when unknown. */
+        @SerialName("createdAt") val createdAt: Long = 0,
     ) : SubagentListEntry() {
         override val kind: String get() = "child"
     }
@@ -79,6 +87,8 @@ sealed class SubagentListEntry {
         @SerialName("label") val label: String,
         /** The name the parent knows this child by (harness 0.2.2-rc.2); absent on older entries. */
         @SerialName("name") val name: String? = null,
+        /** When the parent catalog recorded this child, in epoch milliseconds; 0 when unknown. */
+        @SerialName("createdAt") val createdAt: Long = 0,
     ) : SubagentListEntry() {
         override val kind: String get() = "child"
     }
@@ -191,13 +201,15 @@ fun subagentEntriesFromCatalog(value: JsonElement?, running: (String) -> Boolean
         when (entry.mode) {
             "continuable" -> SubagentListEntry.ChildContinuable(
                 id = entry.id, activity = activity, hasChildren = false, label = entry.label ?: entry.id,
-                name = entry.name,
+                name = entry.name, createdAt = entry.createdAt,
             )
             "external" -> SubagentListEntry.ChildExternal(
                 id = entry.id, activity = activity, label = entry.label, name = entry.name,
+                createdAt = entry.createdAt,
             )
             "one-shot" -> SubagentListEntry.ChildOneShot(
                 id = entry.id, activity = activity, hasChildren = false, label = entry.label,
+                createdAt = entry.createdAt,
             )
             else -> SubagentListEntry.Diagnostic(id = entry.id, reason = entry.label ?: entry.mode)
         }

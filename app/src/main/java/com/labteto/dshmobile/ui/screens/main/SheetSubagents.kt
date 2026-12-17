@@ -58,6 +58,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.labteto.dshmobile.R
 import com.labteto.dshmobile.core.session.ConversationSnapshot
 import com.labteto.dshmobile.core.wire.dto.SubagentListEntry
+import com.labteto.dshmobile.core.wire.dto.subagentCreatedAt
+import com.labteto.dshmobile.core.wire.dto.subagentSummary
 import com.labteto.dshmobile.data.SessionStore
 import com.labteto.dshmobile.ui.components.DsBottomSheet
 import com.labteto.dshmobile.ui.components.DsButton
@@ -137,10 +139,22 @@ internal fun SubagentsSheet(
     }
     val queues by store.sessionQueues.collectAsStateWithLifecycle()
     val selectedInList = entries.any { subagentId(it) == childId }
+    // The harness's concurrent cap, when this client managed to read it. Null is not "no cap":
+    // it means the sheet does not know the cap and therefore says only how many are working.
+    val limit by store.subagentLimit.collectAsStateWithLifecycle()
+    val summary = remember(entries, limit) { subagentSummary(entries, limit) }
 
     DsBottomSheet(
         title = stringResource(R.string.subagents_title),
-        subtitle = entries.size.takeIf { it > 0 }?.toString(),
+        // "2 of 8 working" states the two facts the host actually publishes: how many children are
+        // working, and what the concurrent cap is. It is not a progress bar and not a slot grid —
+        // a session with one child and a cap of eight is the normal case, not a half-empty quota.
+        subtitle = when {
+            summary.total == 0 -> null
+            summary.limit != null ->
+                stringResource(R.string.subagents_count, summary.working, summary.limit)
+            else -> stringResource(R.string.subagents_count_no_limit, summary.working)
+        },
         onDismiss = {
             haptics.tap()
             onDismiss()
@@ -309,6 +323,16 @@ private fun SubagentCard(
                         color = if (running) colors.accent else colors.labelTertiary,
                         maxLines = 1,
                     )
+                    // When the parent catalog recorded this child. Shown only when the host
+                    // published a time: a row without one says nothing rather than "1970".
+                    subagentCreatedAt(entry)?.let { created ->
+                        Text(
+                            stringResource(R.string.subagents_started, startedLabel(created)),
+                            style = DsType.caption11,
+                            color = colors.labelTertiary,
+                            maxLines = 1,
+                        )
+                    }
                 }
                 modeLabel?.let { DsPill(text = it) }
                 if (!external) {
@@ -557,4 +581,14 @@ private fun SendDisc(enabled: Boolean, onClick: () -> Unit) {
     }
 }
 
-
+/**
+ * A creation time as the row shows it: the local clock time, because the reader is comparing it with
+ * their own sense of when they started the work, not with a monotonic counter.
+ *
+ * `java.time` is available on the API levels this app supports (minSdk 26), so no desugaring is
+ * needed and no extra dependency is pulled in for one label.
+ */
+private fun startedLabel(epochMillis: Long): String =
+    java.time.Instant.ofEpochMilli(epochMillis)
+        .atZone(java.time.ZoneId.systemDefault())
+        .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
