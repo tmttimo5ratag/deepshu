@@ -101,6 +101,8 @@ class RuntimeEngine(
          * operation's: a stop that took over a start in flight owns the state from then on.
          */
         fun finish(terminal: RuntimeState) {
+            // A terminal-state observer may begin a guest command immediately.
+            layerOwner.compareAndSet(this, null)
             if (claim.compareAndSet(this, null)) _state.value = terminal
         }
     }
@@ -231,8 +233,8 @@ class RuntimeEngine(
      */
     private val guestCommands = java.util.concurrent.atomic.AtomicInteger()
 
-    @Volatile
-    private var layersChanging = false
+    // A late finally from a completed operation must not clear its successor's guard.
+    private val layerOwner = AtomicReference<Op?>(null)
 
     /**
      * Ask to run a guest command now. False while the runtime is being installed, updated or
@@ -240,7 +242,7 @@ class RuntimeEngine(
      */
     fun beginGuestCommand(): Boolean {
         guestCommands.incrementAndGet()
-        if (layersChanging || !_state.value.hasInstall() || _state.value.busy && _state.value !is RuntimeState.Starting && _state.value !is RuntimeState.Stopping) {
+        if (layerOwner.get() != null || !_state.value.hasInstall() || _state.value.busy && _state.value !is RuntimeState.Starting && _state.value !is RuntimeState.Stopping) {
             guestCommands.decrementAndGet()
             return false
         }
@@ -261,9 +263,12 @@ class RuntimeEngine(
             return false
         }
         if (changesLayers) {
-            layersChanging = true
+            if (!layerOwner.compareAndSet(null, op)) {
+                claim.compareAndSet(op, null)
+                return false
+            }
             if (guestCommands.get() > 0) {
-                layersChanging = false
+                layerOwner.compareAndSet(op, null)
                 claim.compareAndSet(op, null)
                 return false
             }
@@ -272,7 +277,7 @@ class RuntimeEngine(
             try {
                 transition.withLock { block(op) }
             } finally {
-                if (changesLayers) layersChanging = false
+                if (changesLayers) layerOwner.compareAndSet(op, null)
                 // Normally already released by [Op.finish]; this covers an operation that ends
                 // without a terminal state (a restart with nothing installed, a failure not handled).
                 claim.compareAndSet(op, null)
