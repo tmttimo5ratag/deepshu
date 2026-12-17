@@ -122,7 +122,7 @@ fun subagentRunning(entry: SubagentListEntry): Boolean = when (entry) {
 // ---------------------------------------------------------------------------
 
 /**
- * Localized copy for the four presets the harness ships.
+ * Localized copy for the shipped presets the app translates itself.
  *
  * The host does *not* localize these. It reads `name`/`description` straight out of each preset's
  * `preset.yml`, and those files are written in Chinese — so `agentPreset.list` answers `标准模式`
@@ -130,13 +130,21 @@ fun subagentRunning(entry: SubagentListEntry): Boolean = when (entry) {
  * built-ins with its own translations, and this is the same table for the same four ids.
  *
  * `ptc` is the id harness 0.2.x ships; `code` is the id older hosts used, kept as an alias so a
- * client talking to one of those still gets a translated row.
+ * client talking to one of those still gets a translated row. `reverse`, `security` and `writing`
+ * are the three specialised modes the harness also ships; the Reverse Engineering mode is `reverse`.
  */
 internal fun builtInPresetStrings(id: String): Pair<StringResource, StringResource>? = when (id) {
     "standard" -> Res.string.preset_standard_name to Res.string.preset_standard_desc
     "ptc", "code" -> Res.string.preset_code_name to Res.string.preset_code_desc
     "minimal" -> Res.string.preset_minimal_name to Res.string.preset_minimal_desc
     "cordis" -> Res.string.preset_cordis_name to Res.string.preset_cordis_desc
+    // The three specialised modes. `reverse` is the Reverse Engineering mode, and it is the reason
+    // this table had to grow: without an entry the picker and the session chip showed the raw wire
+    // id `reverse` with no summary at all, which read as an unlabelled unknown rather than as a
+    // mode the harness ships.
+    "reverse" -> Res.string.preset_reverse_name to Res.string.preset_reverse_desc
+    "security" -> Res.string.preset_security_name to Res.string.preset_security_desc
+    "writing" -> Res.string.preset_writing_name to Res.string.preset_writing_desc
     else -> null
 }
 

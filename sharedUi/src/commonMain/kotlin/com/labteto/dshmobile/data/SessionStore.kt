@@ -25,6 +25,7 @@ import com.labteto.dshmobile.core.wire.RpcResult
 import com.labteto.dshmobile.core.wire.decodeFromJsonElement
 import com.labteto.dshmobile.core.wire.dto.APPROVAL_REQUEST_EVENT
 import com.labteto.dshmobile.core.wire.dto.AgentPresetListValue
+import com.labteto.dshmobile.core.wire.dto.NewConversationDefaultMode
 import com.labteto.dshmobile.core.wire.dto.ApprovalOutcome
 import com.labteto.dshmobile.core.wire.dto.ApprovalRequestEvent
 import com.labteto.dshmobile.core.wire.dto.AskUserQuestionAnswer
@@ -714,6 +715,33 @@ class SessionStore(
     private val _agentPresets = MutableStateFlow<AgentPresetListValue?>(null)
     val agentPresets: StateFlow<AgentPresetListValue?> = _agentPresets.asStateFlow()
 
+    /**
+     * The tier a new conversation follows when nobody picks a mode, or null when this host does not
+     * answer the question at all.
+     *
+     * Kept apart from [agentPresets] because the two are different questions: the roster is *which
+     * modes exist*, this is *which one a new session starts in*. A host that has no such policy
+     * leaves this null, and the settings row that edits it stays hidden rather than offering a
+     * choice the host would refuse.
+     */
+    private val _newConversationDefault = MutableStateFlow<NewConversationDefaultMode?>(null)
+    val newConversationDefault: StateFlow<NewConversationDefaultMode?> = _newConversationDefault.asStateFlow()
+
+    /** True while a write of the new-conversation default is in flight, so the row can go inert. */
+    private val _newConversationDefaultSaving = MutableStateFlow(false)
+    val newConversationDefaultSaving: StateFlow<Boolean> = _newConversationDefaultSaving.asStateFlow()
+
+    /**
+     * The harness's concurrent-child cap (`subagent.maxActiveSubagents`), or null when this client
+     * could not read it.
+     *
+     * Read from the settings describe rather than assumed: the harness defaults it to 8 but a
+     * deployment may set anything from 1 upwards, and the subagent sheet says "2 of 8" only when it
+     * actually knows the 8. Null means the sheet shows the working count alone.
+     */
+    private val _subagentLimit = MutableStateFlow<Int?>(null)
+    val subagentLimit: StateFlow<Int?> = _subagentLimit.asStateFlow()
+
     private val _securityEntryPrompt = MutableStateFlow<SecurityEntryPrompt?>(null)
 
     /** The first-entry notice waiting to be accepted, or null when nothing is pending. */
@@ -1138,6 +1166,11 @@ class SessionStore(
             // thing the reader actually looks at. Neither throws — each reports its own failure —
             // so nothing downstream has to know whether they have landed yet.
             launch { refreshAgentPresets() }
+            // The other half of the mode surface: which mode a new session starts in. Read here so
+            // a reconnect or a host switch refreshes it with the roster rather than leaving a
+            // stale policy from the previous host on screen.
+            launch { refreshNewConversationDefault() }
+            launch { refreshSubagentLimit() }
             launch { refreshPermissionCatalog() }
             // The list is the one read the landing session is chosen from, so it alone is awaited.
             refreshSessions()
@@ -1241,6 +1274,9 @@ class SessionStore(
             }
             "agent-preset/selected" -> scope.launch {
                 refreshAgentPresets()
+                // Selecting a mode can move the inherited tier — `last-conversation` follows the
+                // newest successful conversation — so the policy is re-read with the roster.
+                refreshNewConversationDefault()
                 refreshCommands()
             }
             // The rest of the host's allowlist is either developer tooling (`cordis/*`), or a
@@ -3498,6 +3534,70 @@ class SessionStore(
         when (val r = api.agentPresetList()) {
             is RpcResult.Ok -> _agentPresets.value = r.value
             is RpcResult.Err -> log("agentPreset.list unavailable (${r.error.code}): ${r.error.message}")
+        }
+    }
+
+    /**
+     * Read the harness's concurrent-child cap out of the settings describe.
+     *
+     * `settings/describe` already carries every namespace's effective value, so this costs one call
+     * that the connect path makes anyway; a host that does not list the `subagent` namespace leaves
+     * the cap null and the sheet simply omits it.
+     */
+    suspend fun refreshSubagentLimit() {
+        val api = apiOrNull() ?: return
+        when (val described = api.settingsDescribe()) {
+            is RpcResult.Ok -> {
+                val subagent = described.value.namespaces.firstOrNull { it.ns == "subagent" }
+                val raw = (subagent?.value as? JsonObject)
+                    ?.get("maxActiveSubagents") as? JsonPrimitive
+                _subagentLimit.value = raw?.intOrNull?.takeIf { it > 0 }
+            }
+            is RpcResult.Err -> _subagentLimit.value = null
+        }
+    }
+
+    /**
+     * Read the new-conversation default policy. Called beside [refreshAgentPresets], so both halves
+     * of the mode surface arrive together after a connect, a reconnect or a host switch.
+     */
+    suspend fun refreshNewConversationDefault() {
+        val api = apiOrNull() ?: return
+        when (val r = api.newConversationDefaultPolicy()) {
+            is RpcResult.Ok -> _newConversationDefault.value = r.value.mode
+            is RpcResult.Err -> {
+                // A host without the call, or one that refuses it, has no such policy to show.
+                _newConversationDefault.value = null
+                log("agentPreset.newConversationDefaultPolicy unavailable (${r.error.code}): ${r.error.message}")
+            }
+        }
+    }
+
+    /**
+     * Commit the tier a new conversation follows.
+     *
+     * @return true when the host accepted it and answered with the committed policy.
+     *
+     * [NewConversationDefaultMode.UNKNOWN] is never written: it is this client's placeholder for a
+     * value a later harness introduced, and echoing it back would ask the host to store nonsense.
+     */
+    suspend fun setNewConversationDefault(mode: NewConversationDefaultMode): Boolean {
+        val api = apiOrNull() ?: return false
+        val wire = mode.wireValue ?: return false
+        if (!_newConversationDefaultSaving.compareAndSet(false, true)) return false
+        return try {
+            when (val r = api.setNewConversationDefault(wire)) {
+                is RpcResult.Ok -> {
+                    _newConversationDefault.value = r.value.mode
+                    true
+                }
+                is RpcResult.Err -> {
+                    log("agentPreset.setNewConversationDefault refused (${r.error.code}): ${r.error.message}")
+                    false
+                }
+            }
+        } finally {
+            _newConversationDefaultSaving.value = false
         }
     }
 

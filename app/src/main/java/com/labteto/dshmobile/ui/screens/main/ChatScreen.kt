@@ -549,15 +549,14 @@ fun ChatScreen(
                 // A child session runs on the model its parent gave it, and the host refuses a
                 // switch there; the chip states the model but offers no picker that could fail.
                 modelsEnabled = currentSubagent == null,
-                // The harness pins the preset once a session has started, so the chip — which
-                // reads as a picker — is only offered while the session is still blank. After
-                // that the preset is a fact, and the Details panel states it as one.
+                // The active mode is named for the whole life of the session, not only while it
+                // is blank. The harness pins the preset once work has started, so the sheet the
+                // chip opens is read-only after that — but which mode a session runs in is a fact
+                // worth seeing, and the sheet already says it is locked and why. A child session
+                // runs on the mode its parent gave it, so the chip is not offered there at all;
+                // its own details state the fact instead of offering a switch.
                 agentPresetLabel = currentSession?.agentPreset
-                    ?.takeIf {
-                        // Pinning a preset resolves the ordinary agent, which a child's identity
-                        // is not; the Details panel states the fact instead of offering a switch.
-                        currentSubagent == null && agentPresets?.modeSelectionEnabled != false && currentSession.blank
-                    }
+                    ?.takeIf { currentSubagent == null && agentPresets?.modeSelectionEnabled != false }
                     ?.let { agentPresetLabel(it, agentPresets) },
                 subagentCount = subagents.size,
                 detailsOpen = detailsOpen,

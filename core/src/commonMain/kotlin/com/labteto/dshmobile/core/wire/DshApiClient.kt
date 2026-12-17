@@ -634,6 +634,26 @@ class DshApiClient(
             "agentPresets/cancelSecurityEntry",
             args { put("id", JsonPrimitive(challengeId)) },
         )
+    /**
+     * `agentPresets/newConversationDefaultPolicy` — the tier a new conversation follows when its
+     * caller names no mode.
+     *
+     * The harness answers this whether or not the profile can persist it, so a host that refuses
+     * the write still reports the policy it is actually running under.
+     */
+    suspend fun newConversationDefaultPolicy(): RpcResult<NewConversationDefaultPolicy> =
+        callEmpty("agentPresets/newConversationDefaultPolicy")
+    /**
+     * `agentPresets/setNewConversationDefault` — commits that tier, persisting it for later launches.
+     *
+     * The argument is the bare mode string, not an object: the harness declares the parameter as
+     * `mode: NewConversationDefaultMode`, so it travels as `{"args":{"mode":"..."}}`.
+     */
+    suspend fun setNewConversationDefault(mode: String): RpcResult<NewConversationDefaultPolicy> =
+        call(
+            "agentPresets/setNewConversationDefault",
+            args { put("mode", JsonPrimitive(mode)) },
+        )
 
     // Harness 0.1.7 declares presets in profile YAML: `agentPresets/copy`, `deletePreset` and the
     // `settings/*AgentPresetDirectory` pair are gone, and this client never offered authoring.

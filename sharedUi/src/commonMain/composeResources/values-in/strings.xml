@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Indonesian copy for the three shipped modes the shared label table gained in Round I.
+
+  This file is deliberately partial: every other key in `values/strings.xml` falls back to English
+  here, so the app does not claim an Indonesian translation it does not have. Only the strings this
+  round actually added are translated, and the rest of the locale can grow without touching them.
+-->
+<resources>
+    <string name="preset_reverse_name">Mode Reverse Engineering</string>
+    <string name="preset_reverse_desc">Mode reverse-engineering. Menyimpan buku kasus di .reverse/, membaca sampel, dan memakai mesin REA yang sudah dikonfigurasi host ini.</string>
+    <string name="preset_security_name">Mode Security</string>
+    <string name="preset_security_desc">Mode security. Menyimpan catatan engagement di .security/, bekerja dari bukti yang Anda catat, bukan dari daftar target.</string>
+    <string name="preset_writing_name">Mode Menulis</string>
+    <string name="preset_writing_desc">Mode menulis. Mengirim dokumen gaya dan bible yang Anda pilih pada setiap permintaan, dan menyimpan daftar mana yang dipakai.</string>
+</resources>

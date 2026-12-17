@@ -35,6 +35,7 @@ import com.labteto.dshmobile.R
 import com.labteto.dshmobile.core.wire.dto.AgentPresetEntry
 import com.labteto.dshmobile.core.wire.dto.AgentPresetListValue
 import com.labteto.dshmobile.core.wire.dto.AgentPresetTrust
+import com.labteto.dshmobile.core.wire.dto.NewConversationDefaultMode
 import com.labteto.dshmobile.data.PresetSelectionOutcome
 import com.labteto.dshmobile.data.SessionStore
 import com.labteto.dshmobile.ui.components.DsBottomSheet
@@ -73,6 +74,11 @@ internal fun PresetsSheet(
     val pendingNotice by store.securityEntryPrompt.collectAsStateWithLifecycle()
     var viewing by remember { mutableStateOf<AgentPresetEntry?>(null) }
     var confirming by remember { mutableStateOf(false) }
+    // Which mode a session started without a choice follows. Null means this host does not answer
+    // the question, and the section below is not drawn at all.
+    val newDefault by store.newConversationDefault.collectAsStateWithLifecycle()
+    val savingDefault by store.newConversationDefaultSaving.collectAsStateWithLifecycle()
+    var defaultRefused by remember { mutableStateOf(false) }
     viewing?.let { PresetCompositionPage(it, store, onClose = { viewing = null }) }
     // A web-profile Host gates its security preset behind the first-entry notice. The store opens
     // the challenge and hands it here; the person reads the declaration, and only then does the
@@ -241,6 +247,84 @@ internal fun PresetsSheet(
                             )
                         }
                     }
+                }
+            }
+            // Which mode a session started without a choice follows. This is a policy about
+            // inheritance, not a mode: it never changes the open session, so it stays usable after
+            // the harness has pinned this one. A host that does not answer the question draws
+            // nothing here rather than offering a choice it would refuse.
+            newDefault?.let { current ->
+                Text(
+                    stringResource(R.string.preset_new_default_title),
+                    style = DsType.rowTitle,
+                    color = colors.labelPrimary,
+                    modifier = Modifier.padding(top = DsSpacing.small),
+                )
+                Text(
+                    stringResource(R.string.preset_new_default_hint),
+                    style = DsType.caption11,
+                    color = colors.labelTertiary,
+                )
+                NewConversationDefaultRows(
+                    current = current,
+                    enabled = !savingDefault,
+                    onPick = { mode ->
+                        haptics.selection()
+                        scope.launch { defaultRefused = !store.setNewConversationDefault(mode) }
+                    },
+                )
+                if (defaultRefused) {
+                    Text(
+                        stringResource(R.string.preset_new_default_failed),
+                        style = DsType.caption11,
+                        color = colors.warnLabel,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The three tiers a new conversation can follow, as tappable rows rather than a segmented control:
+ * three labels of this length do not fit a 360 dp phone at a large font scale, and a row wraps.
+ */
+@Composable
+private fun NewConversationDefaultRows(
+    current: NewConversationDefaultMode,
+    enabled: Boolean,
+    onPick: (NewConversationDefaultMode) -> Unit,
+) {
+    val colors = DsTheme.colors
+    val options = listOf(
+        NewConversationDefaultMode.ALWAYS_DEFAULT to R.string.preset_new_default_always,
+        NewConversationDefaultMode.LAST_CONVERSATION to R.string.preset_new_default_last,
+        NewConversationDefaultMode.LAST_CONVERSATION_IN_WORKSPACE to R.string.preset_new_default_last_workspace,
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(DsSpacing.tiny)) {
+        options.forEach { (mode, label) ->
+            val selected = mode == current
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(enabled = enabled && !selected) { onPick(mode) }
+                    .heightIn(min = 48.dp)
+                    .padding(horizontal = DsSpacing.small, vertical = DsSpacing.xsmall),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    stringResource(label),
+                    style = DsType.small13,
+                    color = if (selected) colors.accent else colors.labelPrimary,
+                    modifier = Modifier.weight(1f),
+                )
+                if (selected) {
+                    Icon(
+                        Icons.Filled.Check,
+                        contentDescription = stringResource(R.string.presets_current),
+                        tint = colors.accent,
+                        modifier = Modifier.size(16.dp),
+                    )
                 }
             }
         }

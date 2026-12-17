@@ -198,3 +198,48 @@ data class AgentPresetDocument(
     /** One sentence on what this preset is for. */
     @SerialName("description") val description: String? = null,
 )
+
+/**
+ * The tier a new conversation follows when its caller names no mode.
+ *
+ * The harness's own values, from `agent-preset-registry/src/types.ts:29`. They are a policy about
+ * *which* mode a new session inherits, not a mode itself: `always-default` ignores the history,
+ * `last-conversation` follows the newest successful conversation anywhere, and
+ * `last-conversation-in-workspace` follows the newest one inside the project the session joins.
+ */
+@Serializable
+enum class NewConversationDefaultMode {
+    @SerialName("always-default")
+    ALWAYS_DEFAULT,
+
+    @SerialName("last-conversation")
+    LAST_CONVERSATION,
+
+    @SerialName("last-conversation-in-workspace")
+    LAST_CONVERSATION_IN_WORKSPACE,
+
+    /** A value a later harness added; the picker shows nothing rather than guessing. */
+    UNKNOWN,
+    ;
+
+    /**
+     * The wire spelling this tier is sent as, or null for [UNKNOWN].
+     *
+     * Null rather than a guess: [UNKNOWN] is this client's placeholder for a value a later harness
+     * introduced, and sending one of the three known spellings in its place would ask the host to
+     * store a policy the reader never chose.
+     */
+    val wireValue: String?
+        get() = when (this) {
+            ALWAYS_DEFAULT -> "always-default"
+            LAST_CONVERSATION -> "last-conversation"
+            LAST_CONVERSATION_IN_WORKSPACE -> "last-conversation-in-workspace"
+            UNKNOWN -> null
+        }
+}
+
+/** Value of `agentPresets/newConversationDefaultPolicy` and `setNewConversationDefault`. */
+@Serializable
+data class NewConversationDefaultPolicy(
+    @SerialName("mode") val mode: NewConversationDefaultMode = NewConversationDefaultMode.UNKNOWN,
+)
