@@ -15,8 +15,8 @@
     <string name="quota_compact_day">j</string>
     <string name="quota_compact_hour">h</string>
     <string name="quota_compact_minute">min</string>
-    <string name="quota_compact_session">5 h</string>
-    <string name="quota_compact_week">sem.</string>
+    <string name="quota_compact_session">5h</string>
+    <string name="quota_compact_week">sem</string>
     <string name="security_entry_title">Avis de sécurité</string>
     <string name="security_entry_body">Pour utiliser ce préréglage, vous devez lire et accepter son avis de sécurité.</string>
     <string name="security_entry_confirm">Je comprends et j’accepte</string>

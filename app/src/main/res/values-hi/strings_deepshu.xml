@@ -15,7 +15,7 @@
     <string name="quota_compact_day">दि</string>
     <string name="quota_compact_hour">घं</string>
     <string name="quota_compact_minute">मि</string>
-    <string name="quota_compact_session">5 घं</string>
+    <string name="quota_compact_session">5घं</string>
     <string name="quota_compact_week">सप्ताह</string>
     <string name="security_entry_title">सुरक्षा सूचना</string>
     <string name="security_entry_body">इस प्रीसेट का उपयोग करने से पहले सुरक्षा सूचना पढ़ना और स्वीकार करना ज़रूरी है।</string>

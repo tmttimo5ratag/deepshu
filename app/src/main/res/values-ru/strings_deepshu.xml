@@ -14,9 +14,9 @@
     <string name="preset_new_default_unavailable">Этот сервер не сохраняет режим по умолчанию для новых сеансов.</string>
     <string name="quota_compact_day">д</string>
     <string name="quota_compact_hour">ч</string>
-    <string name="quota_compact_minute">мин</string>
-    <string name="quota_compact_session">5 ч</string>
-    <string name="quota_compact_week">нед.</string>
+    <string name="quota_compact_minute">м</string>
+    <string name="quota_compact_session">5ч</string>
+    <string name="quota_compact_week">нед</string>
     <string name="security_entry_title">Уведомление о безопасности</string>
     <string name="security_entry_body">Чтобы использовать эту настройку, прочитайте и примите уведомление о безопасности.</string>
     <string name="security_entry_confirm">Понимаю и принимаю</string>

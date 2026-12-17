@@ -14,7 +14,7 @@
     <string name="preset_new_default_unavailable">此服务器不保存新会话的默认模式。</string>
     <string name="quota_compact_day">天</string>
     <string name="quota_compact_hour">小时</string>
-    <string name="quota_compact_minute">分钟</string>
+    <string name="quota_compact_minute">分</string>
     <string name="quota_compact_session">5小时</string>
     <string name="quota_compact_week">周</string>
     <string name="security_entry_title">安全提示</string>

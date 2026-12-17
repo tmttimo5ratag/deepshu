@@ -15,8 +15,8 @@
     <string name="quota_compact_day">ي</string>
     <string name="quota_compact_hour">س</string>
     <string name="quota_compact_minute">د</string>
-    <string name="quota_compact_session">٥ س</string>
-    <string name="quota_compact_week">أسبوع</string>
+    <string name="quota_compact_session">٥س</string>
+    <string name="quota_compact_week">أسب</string>
     <string name="security_entry_title">إشعار أمان</string>
     <string name="security_entry_body">يجب قراءة إشعار الأمان والموافقة عليه قبل استخدام هذا الإعداد المسبق.</string>
     <string name="security_entry_confirm">أفهم وأوافق</string>

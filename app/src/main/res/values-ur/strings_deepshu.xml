@@ -15,7 +15,7 @@
     <string name="quota_compact_day">دن</string>
     <string name="quota_compact_hour">گھ</string>
     <string name="quota_compact_minute">منٹ</string>
-    <string name="quota_compact_session">۵ گھنٹے</string>
+    <string name="quota_compact_session">5گھ</string>
     <string name="quota_compact_week">ہفتہ</string>
     <string name="security_entry_title">سیکیورٹی نوٹس</string>
     <string name="security_entry_body">یہ پری سیٹ استعمال کرنے سے پہلے سیکیورٹی نوٹس پڑھنا اور قبول کرنا ضروری ہے۔</string>
