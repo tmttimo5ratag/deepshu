@@ -23,6 +23,12 @@ import com.labteto.dshmobile.shared.resources.preset_minimal_desc
 import com.labteto.dshmobile.shared.resources.preset_minimal_name
 import com.labteto.dshmobile.shared.resources.preset_standard_desc
 import com.labteto.dshmobile.shared.resources.preset_standard_name
+import com.labteto.dshmobile.shared.resources.preset_reverse_desc
+import com.labteto.dshmobile.shared.resources.preset_reverse_name
+import com.labteto.dshmobile.shared.resources.preset_security_desc
+import com.labteto.dshmobile.shared.resources.preset_security_name
+import com.labteto.dshmobile.shared.resources.preset_writing_desc
+import com.labteto.dshmobile.shared.resources.preset_writing_name
 import com.labteto.dshmobile.shared.resources.workflow_completed
 import com.labteto.dshmobile.shared.resources.workflow_failed
 import com.labteto.dshmobile.shared.resources.workflow_running
