@@ -165,3 +165,48 @@ batas runtime 2 yang perlu diubah. Batas sebenarnya milik backend dan bisa dikon
 
 **RE mode** adalah fitur yang belum diimplementasi di klien, bukan cacat integrasi: jangan
 diklaim tersedia sebelum ada pemanggilan `modeDossiers/*` dan permukaan UI-nya.
+
+## 12. Putaran I — mode, subagent, updater, Guardian (SHA e61530d0, backend 29ec5f30)
+
+Metode: kontrak backend read-only + conformance runtime terhadap harness nyata. Rincian per
+dokumen ada di `MODE_INTEGRATION.md`, `SUBAGENT_MONITORING.md`, `GUARDIAN_COMPATIBILITY.md`,
+`BACKEND_PATCH_REQUIREMENTS.md`.
+
+### Yang berubah dari Putaran H
+
+| Butir | Putaran H | Putaran I |
+|---|---|---|
+| Mode `reverse`/`security`/`writing` | tampil sebagai id mentah | bernama + deskripsi, ID/EN |
+| Chip mode aktif | hanya saat sesi kosong | sepanjang sesi |
+| Default sesi baru | tidak ada | `newConversationDefaultPolicy` + `setNewConversationDefault` |
+| Subagent timing | tidak dimodelkan | `SubagentTiming` + 4 keadaan |
+| Batas subagent | tidak dibaca | dibaca dari `settings/describe` |
+| Subagent `createdAt` | di-decode, tidak ditampilkan | ditampilkan per baris |
+| Updater 404 | semua jadi `Unreachable` | `NoRelease` terpisah |
+| Updater draft/prerelease | tidak difilter | ditolak sebelum perbandingan versi |
+| Updater URL halaman | menerima https apa pun | hanya repo ini, feed diputuskan dulu |
+
+### Konformansi (dijalankan, bukan statis)
+
+| Transport | Discovered | Executed | Passed | Failed | Skipped | Durasi | Exit |
+|---|---|---|---|---|---|---|---|
+| OkHttp | 24 | 24 | 24 | 0 | 0 | 5m41s | 0 |
+| Ktor | 24 | 24 | 24 | 0 | 0 | 5m41s | 0 |
+
+Backend `29ec5f30b18beb6350cc1fe69034ac6c53d91e8c` di `/tmp/dshu-conformance-test`, Node `v24.22.3`.
+Kedua transport terbukti berbeda: `HandshakeConformanceTest.kt:70-77` meng-assert
+`KtorRpcTransport`/`KtorMuxSocket` vs `OkHttpRpcTransport`/`WsChannel`.
+
+### Unit test
+
+CI run 50027091506: **4585 test, 0 FAIL, 0 ERROR, 11 SKIP** — core 1391, sharedUi 972,
+mock-harness 46, app githubDebug 1237, app playDebug 939. Gate CI menolak modul yang tidak
+menghasilkan hasil, tidak menemukan test, atau seluruhnya skip.
+
+### Yang masih terbuka
+
+- `modeDossiers/*` (16 RPC) tidak dipakai aplikasi — fitur UI baru, bukan cacat integrasi.
+- Panel batas token tidak ada; `maxTokens` hanya di-decode.
+- Admission resource selain 413 dan `workspace/session-active` tidak dipetakan.
+- Kapasitas Guardian tidak terlihat oleh klien; `shu-build` tidak terpasang di host.
+- Seluruh skenario perangkat (18 dari Putaran H + 11 dari Putaran I) **UNTESTED**.

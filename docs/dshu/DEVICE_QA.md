@@ -86,6 +86,24 @@ Isi kolom Hasil dengan PASS/FAIL/BLOCKED/UNTESTED, dan Bukti dengan hal yang ben
   kosong).
 - Skenario 18 memerlukan fitur automation aktif pada host.
 
+## Skenario Putaran I
+
+Sebelas skenario baru untuk kemampuan yang ditambahkan pada Putaran I. Semua **UNTESTED**.
+
+| # | Skenario | Langkah | Harapan | Hasil | Bukti |
+|---|---|---|---|---|---|
+| 19 | Nama mode khusus | Buka sheet preset | `Reverse Engineering mode`, `Security mode`, `Writing mode` tampil bernama, bukan id mentah (`reverse`) | UNTESTED | — |
+| 20 | Mode aktif sepanjang sesi | Mulai sesi, kirim satu pesan, lihat chip mode | Chip tetap menampilkan nama mode; sheet yang dibuka menyatakan mode terkunci dan alasannya | UNTESTED | — |
+| 21 | Default sesi baru | Di sheet preset, ubah "Mode untuk sesi baru" | Pilihan tersimpan; tidak hilang setelah aplikasi ditutup; host yang tidak mendukung tidak menampilkan bagian itu | UNTESTED | — |
+| 22 | Empat subagent aktif | Jalankan empat subagent pada sesi yang sama | Subjudul "Bekerja: 4 dari 8"; empat baris terbaca tanpa overflow di layar 360 dp | UNTESTED | — |
+| 23 | Subagent tanpa timing | Buka sheet subagent pada host yang tidak menerbitkan `subagentTiming` | Baris tanpa durasi, tanpa "1970", tanpa persentase karangan | UNTESTED | — |
+| 24 | Reconnect memuat ulang mode dan batas | Putuskan jaringan saat sesi aktif, sambungkan kembali | Roster mode dan batas subagent dimuat ulang; nilai basi dari host sebelumnya tidak tertinggal | UNTESTED | — |
+| 25 | Resume sesi lama | Buka sesi lama dari drawer | Mode yang dipakai benar; subjudul subagent dari data baru | UNTESTED | — |
+| 26 | Token limit | Capai batas token pada host | Pesan batas tercapai tampil; tidak ada persentase palsu | UNTESTED | — |
+| 27 | Timeout | Biarkan permintaan melewati batas waktu | Pesan timeout jelas, ada tawaran coba lagi, tidak ada retry tanpa batas | UNTESTED | — |
+| 28 | Updater tanpa rilis | Menu update, "Periksa sekarang" | "Belum ada rilis yang diterbitkan" — bukan "GitHub tidak bisa dijangkau" | UNTESTED | — |
+| 29 | Pemeriksaan otomatis tidak berulang | Buka-tutup aplikasi beberapa kali | Pemeriksaan otomatis tidak berjalan setiap kembali ke foreground | UNTESTED | — |
+
 ## Riwayat pengujian perangkat
 
 | Tanggal | SHA build | Perangkat | Android | Hasil | Catatan |
