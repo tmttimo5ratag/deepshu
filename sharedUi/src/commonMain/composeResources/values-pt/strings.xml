@@ -532,6 +532,12 @@
     <string name="preset_minimal_name">Modo mínimo</string>
     <string name="preset_standard_desc">Agente de programação completo com edição de arquivos, shell, busca em arquivos e na web, habilidades, planejamento, objetivos, subagentes e fluxos de trabalho.</string>
     <string name="preset_standard_name">Modo padrão</string>
+    <string name="preset_reverse_name">Reverse Engineering mode</string>
+    <string name="preset_reverse_desc">Reverse-engineering mode. Keeps a case ledger under .reverse/, reads samples, and reaches the REA engines this host has configured.</string>
+    <string name="preset_security_name">Security mode</string>
+    <string name="preset_security_desc">Security mode. Keeps an engagement ledger under .security/, working from evidence you record rather than from a target list.</string>
+    <string name="preset_writing_name">Writing mode</string>
+    <string name="preset_writing_desc">Writing mode. Sends the style and bible documents you select with every request, and keeps the registry of which ones are in use.</string>
     <string name="projects_title">Projetos neste telefone</string>
     <string name="questions_answer_refused">O harness não aceitou essa resposta (%1$s).</string>
     <string name="questions_answer_unsent">Não foi possível acessar o harness.</string>

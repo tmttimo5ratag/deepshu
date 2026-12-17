@@ -126,8 +126,13 @@ internal fun trimNotes(body: String?): String? {
  *
  * This is a separate policy from [DownloadHostPolicy]: the release page is opened in a browser, the
  * APK is downloaded by this app, and the two do not accept the same set of URLs.
+ *
+ * The feed is consulted before the URL. Only the real GitHub feed can ever yield a GitHub page; a
+ * debug build running against a local test feed always answers with that feed's own page, so a
+ * release document served locally cannot send the browser to github.com.
  */
 internal fun releasePageUrl(candidate: String, feed: UpdateFeed): String {
+    if (feed != UpdateFeed.GitHub) return feed.releasesPageUrl
     val url = candidate.toHttpUrlOrNull() ?: return feed.releasesPageUrl
     val ownPage = url.isHttps &&
         url.port == 443 &&

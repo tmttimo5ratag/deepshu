@@ -340,12 +340,6 @@
     <string name="settings_update_up_to_date">Kamu memakai versi terbaru.</string>
     <string name="settings_update_unreachable">GitHub tidak bisa dijangkau.</string>
     <string name="settings_update_no_release">Belum ada rilis yang diterbitkan.</string>
-    <string name="preset_reverse_name">Mode Reverse Engineering</string>
-    <string name="preset_reverse_desc">Menyimpan buku kasus di .reverse/, membaca sampel, dan memakai mesin REA yang sudah dikonfigurasi host ini.</string>
-    <string name="preset_security_name">Mode Security</string>
-    <string name="preset_security_desc">Menyimpan catatan engagement di .security/, bekerja dari bukti yang Anda catat, bukan dari daftar target.</string>
-    <string name="preset_writing_name">Mode Menulis</string>
-    <string name="preset_writing_desc">Mengirim dokumen gaya dan bible yang Anda pilih pada setiap permintaan, dan menyimpan daftar mana yang dipakai.</string>
     <string name="preset_mode_active">Mode aktif</string>
     <string name="preset_mode_locked">Harness mengunci mode setelah sesi berjalan. Mulai sesi baru untuk memilih mode lain.</string>
     <string name="preset_new_default_title">Mode untuk sesi baru</string>

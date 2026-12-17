@@ -532,6 +532,12 @@
     <string name="preset_minimal_name">मिनिमल मोड</string>
     <string name="preset_standard_desc">फ़ाइल एडिट, शेल, फ़ाइल और वेब सर्च, स्किल, प्लानिंग, लक्ष्य, सबएजेंट और वर्कफ़्लो वाला पूरा कोडिंग एजेंट।</string>
     <string name="preset_standard_name">स्टैंडर्ड मोड</string>
+    <string name="preset_reverse_name">Reverse Engineering mode</string>
+    <string name="preset_reverse_desc">Reverse-engineering mode. Keeps a case ledger under .reverse/, reads samples, and reaches the REA engines this host has configured.</string>
+    <string name="preset_security_name">Security mode</string>
+    <string name="preset_security_desc">Security mode. Keeps an engagement ledger under .security/, working from evidence you record rather than from a target list.</string>
+    <string name="preset_writing_name">Writing mode</string>
+    <string name="preset_writing_desc">Writing mode. Sends the style and bible documents you select with every request, and keeps the registry of which ones are in use.</string>
     <string name="projects_title">इस फ़ोन पर प्रोजेक्ट</string>
     <string name="questions_answer_refused">harness ने वह उत्तर नहीं लिया (%1$s)।</string>
     <string name="questions_answer_unsent">harness तक नहीं पहुँच पाए।</string>
