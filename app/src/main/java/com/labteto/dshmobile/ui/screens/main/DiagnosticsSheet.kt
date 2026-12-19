@@ -117,8 +117,11 @@ internal fun DiagnosticsSheet(
                 detail = response["entry"] as? JsonObject
                 if (detail == null) page = null
                 val ttl = response.field("remainingMs")?.toLongOrNull() ?: 0L
+                if (detail == null) baseline = null
                 if (ttl > 0) {
                     delay(ttl.coerceAtMost(900_000L))
+                    draft = ""
+                    baseline = null
                     detail = null
                     page = null
                 }
@@ -202,25 +205,20 @@ internal fun DiagnosticsSheet(
                         }) { Text("Bandingkan") }
                     }
                     Text(selected.title() + " · " + event, style = MaterialTheme.typography.titleMedium, color = color)
-                    if (selected.field("kind") == "attempt") {
-                        Text("Model pilihan · " + (fields.field("selected") ?: "Tidak tersedia"), color = color)
-                        Text("Model terkirim · " + (fields.field("sent") ?: "Belum teramati"), color = color)
-                        Text("Model respons · " + (fields.field("reported") ?: "Tidak dilaporkan"), color = color)
-                        if (fields.field("capture") == "adapter_input") Text("Hanya input adapter", color = color)
-                        Text("Perbedaan alias tidak membuktikan pergantian model.", color = color)
-                    }
                     if (selected.field("kind") == "runtime") Text("Periksa kuota, inode dan batas proses di host. Ruang kosong saja tidak memastikan penyebab.", color = color)
                     Text("Bukti · " + selected.field("at"), color = color)
                     Text("Asal: " + (fields.field("origin")?.takeUnless { it == "unknown" } ?: "Tidak diketahui"), color = color)
                 }
-                items(fields.keys.filter { fields.field(it) != null && it !in listOf("selected", "sent", "reported") || it == "sent" && selected.field("kind") == "dispatch" && fields.field(it) != null }) { k ->
+                val providerKeys = if (selected.field("kind") == "attempt") setOf("selected", "sent", "reported") else emptySet()
+                items(fields.keys.filter { it !in providerKeys && fields.field(it) != null }) { k ->
                     Text(k + " · " + fields.field(k), color = color)
                 }
                 if (selected.field("kind") == "attempt") item {
                     Text("Provider", style = MaterialTheme.typography.titleMedium, color = color)
                     for (key in listOf("selected", "sent", "reported")) {
                         val name = when (key) { "selected" -> "Pilihan"; "sent" -> "Payload"; else -> "Respons" }
-                        Text(name + " · " + (fields.field(key) ?: "Tidak dilaporkan"), color = color)
+                        val missing = if (key == "sent") "Belum teramati" else "Tidak dilaporkan"
+                        Text(name + " · " + (fields.field(key) ?: missing), color = color)
                     }
                     Text("Perbedaan nama model saja belum membuktikan pergantian model.", color = color)
                     Text("Prompt dan konteks", style = MaterialTheme.typography.titleMedium, color = color)
