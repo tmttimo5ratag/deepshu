@@ -3,6 +3,12 @@ package com.labteto.dshmobile.ui.screens.main
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import com.labteto.dshmobile.core.session.AssistantMessageNode
+import com.labteto.dshmobile.core.session.ChatBlock
+import com.labteto.dshmobile.core.session.EventFold
+import com.labteto.dshmobile.core.session.SessionEventEnvelope
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 class SubagentCardTest {
     @Test
@@ -33,6 +39,47 @@ class SubagentCardTest {
         assertEquals(false, closed.canOpen("a", 1_299L))
         assertEquals(true, closed.canOpen("b", 1_010L))
         assertEquals(true, closed.canOpen("a", 1_300L))
+    }
+
+    @Test
+    fun streamingRowKeySurvivesRefoldsWhenSyntheticSequenceChanges() {
+        fun row(seq: Long) = AssistantMessageNode(
+            seq = seq,
+            messageId = null,
+            turn = 3,
+            step = 2,
+            blocks = listOf(ChatBlock(kind = "text", text = "partial")),
+            streaming = true,
+        )
+
+        assertEquals(subagentTranscriptItemKey(row(100)), subagentTranscriptItemKey(row(104)))
+        assertEquals("event:100", subagentTranscriptItemKey(row(100).copy(streaming = false)))
+    }
+
+    @Test
+    fun transcriptEventSimulationKeepsUniqueKeysAt100500And1000Rows() {
+        for (count in listOf(100, 500, 1_000)) {
+            val events = (0 until count).map { index ->
+                val seq = index.toLong()
+                SessionEventEnvelope(
+                    type = "tool/call",
+                    seq = seq,
+                    time = seq,
+                    data = buildJsonObject {
+                        put("callId", "call-$index")
+                        put("name", "inspect")
+                        put("arguments", "{}")
+                        put("turn", 1)
+                        put("step", index)
+                    },
+                )
+            }
+            val nodes = EventFold("subagent-$count").fold(events).nodes
+            val keys = nodes.map(::subagentTranscriptItemKey)
+
+            assertEquals(count, nodes.size)
+            assertEquals(count, keys.distinct().size)
+        }
     }
 
     @Test

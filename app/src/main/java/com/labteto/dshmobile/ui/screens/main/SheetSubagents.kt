@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -32,7 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key as compositionKey
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -56,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.labteto.dshmobile.R
 import com.labteto.dshmobile.core.session.ConversationSnapshot
+import com.labteto.dshmobile.core.session.ChatNode
 import com.labteto.dshmobile.core.wire.dto.SubagentListEntry
 import com.labteto.dshmobile.core.wire.dto.subagentCreatedAt
 import com.labteto.dshmobile.core.wire.dto.subagentSummary
@@ -446,15 +449,8 @@ private fun ChildBody(
                         presentation = WorkStepPresentation(policy, taps, openFrom),
                     )
                     // Bound the inner viewport: the enclosing sheet scrolls vertically too.
-                    compositionKey(childId) {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp),
-                            verticalArrangement = Arrangement.spacedBy(DsSpacing.tiny),
-                        ) {
-                            items(child.nodes, key = { it.seq }) { node ->
-                                ChatNodeItem(node, childContext)
-                            }
-                        }
+                    SubagentTranscriptList(childId, child.nodes) { node ->
+                        ChatNodeItem(node, childContext)
                     }
                 }
             }
@@ -518,6 +514,25 @@ private fun ChildBody(
                 style = DsType.caption11,
                 color = colors.labelTertiary,
             )
+        }
+    }
+}
+
+@Composable
+internal fun SubagentTranscriptList(
+    childId: String,
+    nodes: List<ChatNode>,
+    modifier: Modifier = Modifier,
+    listState: LazyListState? = null,
+    itemContent: @Composable (ChatNode) -> Unit,
+) {
+    key(childId) {
+        LazyColumn(
+            modifier = modifier.fillMaxWidth().heightIn(max = 320.dp),
+            state = listState ?: rememberLazyListState(),
+            verticalArrangement = Arrangement.spacedBy(DsSpacing.tiny),
+        ) {
+            items(nodes, key = ::subagentTranscriptItemKey) { node -> itemContent(node) }
         }
     }
 }

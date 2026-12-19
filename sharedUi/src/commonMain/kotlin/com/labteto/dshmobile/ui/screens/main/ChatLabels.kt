@@ -2,6 +2,8 @@ package com.labteto.dshmobile.ui.screens.main
 
 import com.labteto.dshmobile.core.markdown.InlineSegment
 import com.labteto.dshmobile.core.markdown.parseInlineSegments
+import com.labteto.dshmobile.core.session.AssistantMessageNode
+import com.labteto.dshmobile.core.session.ChatNode
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -129,6 +131,17 @@ internal fun subagentTitle(label: String): String =
             is InlineSegment.Link -> part.text
         }
     }.ifBlank { label }
+
+/**
+ * Durable nodes use their event sequence. Provisional assistant rows are re-folded during a
+ * response stream and their synthetic sequence is not stable, so key them by the open attempt.
+ */
+fun subagentTranscriptItemKey(node: ChatNode): String =
+    if (node is AssistantMessageNode && node.streaming && node.turn != null && node.step != null) {
+        "stream:${node.turn}:${node.step}"
+    } else {
+        "event:${node.seq}"
+    }
 
 /** A null choice after a tap explicitly hides even a late transcript snapshot. */
 data class SubagentDisclosure(

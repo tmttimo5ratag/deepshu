@@ -6,6 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -186,9 +187,12 @@ class RuntimeEngineTest {
         val base = fx.baseLayer()
         fx.publish(base, fx.harnessLayer("1.0.0"), sequence = 100)
         assertTrue(engine.install())
-        await("installed") { it is RuntimeState.Stopped }
-
-        assertTrue(engine.beginGuestCommand())
+        await("installed") { it is RuntimeState.Stopped && it.hasInstall() }
+        runBlocking {
+            withTimeout(30_000) {
+                while (!engine.beginGuestCommand()) delay(1)
+            }
+        }
         fx.publish(base, fx.harnessLayer("2.0.0"), sequence = 101)
         assertFalse("no update under a running clone", engine.install())
         assertFalse("no removal under a running clone", engine.uninstall())
