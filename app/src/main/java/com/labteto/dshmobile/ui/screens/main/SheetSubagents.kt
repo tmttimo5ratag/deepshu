@@ -108,7 +108,10 @@ internal fun SubagentsSheet(
     val scope = rememberCoroutineScope()
     val colors = DsTheme.colors
     val haptics = rememberDsHaptics()
-    val childId = conversation?.sessionId
+    // Only follow external opens until the user makes a choice in this sheet.
+    var disclosure by remember(store) { mutableStateOf(SubagentDisclosure()) }
+    val childId = disclosure.selected(conversation?.sessionId)
+    val visibleChild = conversation?.takeIf { it.sessionId == childId }
     val connection by store.connectionState.collectAsStateWithLifecycle()
     LaunchedEffect(connection.phase) {
         if (connection.phase == com.labteto.dshmobile.connection.ConnectionPhase.CONNECTED && childId != null) {
@@ -181,13 +184,19 @@ internal fun SubagentsSheet(
                     onClick = {
                         if (id != null) {
                             haptics.selection()
-                            scope.launch { store.openSubagentTranscript(id) }
+                            disclosure = disclosure.toggle(id, conversation?.sessionId)
+                            childPanel = false
+                            if (disclosure.selected(null) == null) {
+                                store.closeSubagentTranscript()
+                            } else {
+                                scope.launch { store.openSubagentTranscript(id) }
+                            }
                         }
                     },
                 ) {
-                    if (selected && conversation != null) {
+                    if (selected && visibleChild != null) {
                         ChildBody(
-                            child = conversation,
+                            child = visibleChild,
                             store = store,
                             mode = mode,
                             workStepDisplay = workStepDisplay,
@@ -201,7 +210,7 @@ internal fun SubagentsSheet(
                                 delivery = it
                             },
                             queueOperation = queueOperation,
-                            queues = queues[conversation.sessionId].orEmpty(),
+                            queues = queues[visibleChild.sessionId].orEmpty(),
                             sendChild = {
                                 haptics.confirm()
                                 sendChild()
@@ -216,10 +225,10 @@ internal fun SubagentsSheet(
             }
             // A child opened from somewhere other than this catalog still needs its transcript;
             // without a card to put it in, it gets the same body as a block of its own.
-            if (conversation != null && !selectedInList) {
+            if (visibleChild != null && !selectedInList) {
                 Column(Modifier.padding(top = DsSpacing.small)) {
                     ChildBody(
-                        child = conversation,
+                        child = visibleChild,
                         store = store,
                         mode = mode,
                         workStepDisplay = workStepDisplay,
@@ -233,7 +242,7 @@ internal fun SubagentsSheet(
                             delivery = it
                         },
                         queueOperation = queueOperation,
-                        queues = queues[conversation.sessionId].orEmpty(),
+                        queues = queues[visibleChild.sessionId].orEmpty(),
                         sendChild = {
                             haptics.confirm()
                             sendChild()

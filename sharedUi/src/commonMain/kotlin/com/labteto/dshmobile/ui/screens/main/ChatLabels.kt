@@ -1,5 +1,7 @@
 package com.labteto.dshmobile.ui.screens.main
 
+import com.labteto.dshmobile.core.markdown.InlineSegment
+import com.labteto.dshmobile.core.markdown.parseInlineSegments
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -114,6 +116,26 @@ fun subagentLabel(entry: SubagentListEntry): String? = when (entry) {
     is SubagentListEntry.ChildContinuable -> entry.label
     is SubagentListEntry.Diagnostic -> entry.reason
     else -> null
+}?.let(::subagentTitle)
+
+internal fun subagentTitle(label: String): String =
+    parseInlineSegments(label).joinToString("") { part ->
+        when (part) {
+            is InlineSegment.Plain -> part.text
+            is InlineSegment.Bold -> part.text
+            is InlineSegment.Italic -> part.text
+            is InlineSegment.Strikethrough -> part.text
+            is InlineSegment.Code -> part.text
+            is InlineSegment.Link -> part.text
+        }
+    }.ifBlank { label }
+
+/** A null choice after a tap explicitly hides even a late transcript snapshot. */
+data class SubagentDisclosure(private val manual: Boolean = false, private val id: String? = null) {
+    fun selected(incoming: String?): String? = if (manual) id else incoming
+
+    fun toggle(tapped: String, incoming: String?): SubagentDisclosure =
+        SubagentDisclosure(manual = true, id = tapped.takeUnless { it == selected(incoming) })
 }
 
 fun subagentRunning(entry: SubagentListEntry): Boolean = when (entry) {

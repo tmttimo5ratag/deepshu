@@ -124,6 +124,7 @@ import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -3195,14 +3196,21 @@ class SessionStore(
                         is SessionFollowFrame.AssistantStream -> live.accept(frame.frame)
                         null -> Unit
                     }
-                    _subagentConversation.value = EventFold(childSessionId).fold(events.sortedBy { it.seq }, live.transientEnvelopes()).copy(hasMore = hasMore)
+                    val snapshot = EventFold(childSessionId).fold(events.sortedBy { it.seq }, live.transientEnvelopes()).copy(hasMore = hasMore)
+                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                    _subagentConversation.value = snapshot
                 }
             } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
             catch (failure: Exception) { setConnectionError(failure.message) }
         }
     }
 
-    fun closeSubagentTranscript() { childFollowJob?.cancel(); childFollowJob = null }
+    fun closeSubagentTranscript() {
+        childFollowJob?.cancel()
+        childFollowJob = null
+        _subagentConversation.value = null
+        _subagentMode.value = null
+    }
 
     suspend fun createWorkspace(path: String) {
         val api = apiOrNull() ?: return
