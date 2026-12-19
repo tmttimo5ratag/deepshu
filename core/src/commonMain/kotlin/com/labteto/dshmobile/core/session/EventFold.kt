@@ -4,6 +4,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
@@ -42,6 +43,8 @@ private fun SessionEventEnvelope.sourceKindOf(): String? =
  *    the settlement lands.
  *  - `assistant/attempt` is a model attempt that committed no surface message
  *    (failed, retried, cancelled before any text); it is log-only here.
+ *  - `llm/retry` and `llm/retry-started` share one visible row per `retryId`; the latter updates
+ *    the scheduled row instead of adding a second indicator for the same provider request.
  *  - interruption: harness 0.1.0-rc.8 marks a cancelled turn's finalized prefix
  *    on the `assistant/message` itself, and that wins; a `turn/end` whose reason
  *    kind is `interrupted`/`aborted`/`error` marks the turn's assistant node
@@ -307,7 +310,33 @@ private class FoldState(private val sessionId: String) {
             "compaction/start", "compaction/end", "compaction/prune" -> nodes.add(CompactionNode(event.seq, event.type, data))
             "compaction/summary" -> nodes.add(CompactionNode(event.seq, event.type, data))
 
-            "llm/retry", "llm/retry-started" -> nodes.add(RetryNode(event.seq, event.type, data))
+            "llm/retry" -> {
+                val retryId = retryIdOf(data)
+                val existing = retryId?.let { id -> nodes.indexOfLast { node ->
+                    node is RetryNode && retryIdOf(node.data) == id
+                } } ?: -1
+                if (existing < 0) nodes.add(RetryNode(event.seq, event.type, data))
+                else nodes[existing] = RetryNode(nodes[existing].seq, event.type, data)
+            }
+
+            "llm/retry-started" -> {
+                val retryId = retryIdOf(data)
+                val existing = retryId?.let { id -> nodes.indexOfLast { node ->
+                    node is RetryNode && retryIdOf(node.data) == id
+                } } ?: -1
+                if (existing < 0) {
+                    nodes.add(RetryNode(event.seq, event.type, data))
+                } else {
+                    val previous = nodes[existing] as RetryNode
+                    val merged = buildJsonObject {
+                        (previous.data as? JsonObject)?.forEach { (key, value) -> put(key, value) }
+                        (data as? JsonObject)?.forEach { (key, value) -> put(key, value) }
+                        // retry-started completes the scheduled row; it is not a second retry.
+                        put("delayMs", JsonPrimitive(0))
+                    }
+                    nodes[existing] = RetryNode(previous.seq, "llm/retry", merged)
+                }
+            }
 
             "command/run", "command/done" -> nodes.add(CommandNode(event.seq, event.type, data))
 
@@ -498,3 +527,6 @@ private class FoldState(private val sessionId: String) {
         }
     }
 }
+
+private fun retryIdOf(data: JsonElement): String? =
+    ((data as? JsonObject)?.get("retryId") as? JsonPrimitive)?.contentOrNull

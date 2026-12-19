@@ -6,6 +6,7 @@ import com.labteto.dshmobile.core.wire.encodeToJsonElement
 import com.labteto.dshmobile.core.wire.dto.SessionEvent
 import com.labteto.dshmobile.core.wire.dto.SessionEventSerializer
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -20,6 +21,34 @@ class EventFoldTest {
 
     private fun event(type: String, seq: Long, data: kotlinx.serialization.json.JsonObject): SessionEventEnvelope =
         SessionEventEnvelope(type, seq, seq, data)
+
+    @Test
+    fun scheduledAndStartedRetryEventsFoldIntoOneVisibleRowPerRetryId() {
+        val events = mutableListOf<SessionEventEnvelope>()
+        var seq = 0L
+        for (retry in 1..5) {
+            events += event("llm/retry", seq++, buildJsonObject {
+                put("retryId", "provider-retry-1")
+                put("provider", "snifox")
+                put("retry", retry)
+                put("maxRetries", 5)
+                put("delayMs", 1000)
+                putJsonObject("failure") { put("code", "SERVER"); put("message", "HTTP 502") }
+            })
+            events += event("llm/retry-started", seq++, buildJsonObject {
+                put("retryId", "provider-retry-1")
+                put("retry", retry)
+            })
+        }
+
+        val retries = EventFold("s1").fold(events).nodes.filterIsInstance<RetryNode>()
+
+        assertEquals(1, retries.size)
+        assertEquals("llm/retry", retries.single().kind)
+        assertEquals(5, retries.single().data.jsonObject["retry"]?.jsonPrimitive?.intOrNull)
+        assertEquals(0, retries.single().data.jsonObject["delayMs"]?.jsonPrimitive?.intOrNull)
+        assertEquals("provider-retry-1", retries.single().data.jsonObject["retryId"]?.jsonPrimitive?.content)
+    }
 
     /**
      * A failed turn's end as the harness records it: `reason = { kind: 'error', error: LlmFailure }`,
