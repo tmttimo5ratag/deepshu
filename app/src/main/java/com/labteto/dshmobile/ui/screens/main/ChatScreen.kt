@@ -173,6 +173,7 @@ fun ChatScreen(
 
     var panelKey by remember { mutableStateOf<ComposerKey?>(null) }
     var feedback by remember { mutableStateOf<Triple<ComposerKey, String, Boolean>?>(null) }
+    var diagnosticsId by remember(hostKey, currentSessionId) { mutableStateOf<String?>(null) }
     var sheet by remember { mutableStateOf<ChatSheet?>(null) }
     // A message chosen from the history sheet, waiting for the transcript to scroll to it. Held
     // here rather than inside the transcript because the pick is made in a sheet that outlives no
@@ -536,7 +537,7 @@ fun ChatScreen(
         overlayBottomRoom = addonsRoom.let { with(LocalDensity.current) { it.bottom.toDp() } },
         footerQuotaText = usageFooterText(quota, quotaProvider, quotaLimit, quotaNow),
         // A sheet or panel over the chat keeps the bar's view tabs where they are.
-        tabsLocked = sheet != null || panelKey != null || popup != null || rewindFrom != null ||
+        tabsLocked = diagnosticsId != null || sheet != null || panelKey != null || popup != null || rewindFrom != null ||
             referencePicker != null || openJobId != null,
         topBar = { tabsVisible ->
             ChatTopBar(
@@ -582,6 +583,9 @@ fun ChatScreen(
             )
         },
         notices = {
+            currentSessionId?.let { id ->
+                DiagnosticsEntry { diagnosticsId = id }
+            }
             // No model to answer: the last turn's failure code said so, or the harness has no
             // provider it can use. Only while connected, since the way out is a harness call. Its
             // calm notice stands in for the raw error the harness reports for that same turn.
@@ -750,6 +754,19 @@ fun ChatScreen(
             initialStep = remember(seq) { RewindDecoration.fromMessage(rewindContext, seq, preview) },
         )
     }
+    diagnosticsId?.let { target ->
+        androidx.compose.runtime.key(hostKey, currentSessionId, target) {
+            DiagnosticsSheet(store, hostKey, target, target == currentSessionId,
+                onDismiss = { diagnosticsId = null },
+                onDraft = { proposal ->
+                    if (target == store.currentSessionId.value && hostKey == store.activeHostKey) {
+                        diagnosticsId = null
+                        editPrompt(proposal)
+                    }
+                },
+            )
+        }
+    }
     replaceDraftWith?.let { text ->
         ConfirmDialog(
             title = stringResource(R.string.hold_replace_draft_title),
@@ -853,6 +870,7 @@ fun ChatScreen(
             onDismiss = { sheet = null },
         )
         ChatSheet.Subagents -> SubagentsSheet(
+            onDiagnostics = { id -> sheet = null; diagnosticsId = id },
             store = store,
             entries = subagents,
             conversation = subagentConversation,

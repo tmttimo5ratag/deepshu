@@ -95,6 +95,7 @@ import kotlinx.coroutines.launch
  */
 @Composable
 internal fun SubagentsSheet(
+    onDiagnostics: (String) -> Unit = {},
     store: SessionStore,
     entries: List<SubagentListEntry>,
     conversation: ConversationSnapshot?,
@@ -212,6 +213,7 @@ internal fun SubagentsSheet(
                     },
                 ) {
                     if (selected && visibleChild != null) {
+                        DiagnosticsEntry { onDiagnostics(visibleChild.sessionId) }
                         ChildBody(
                             child = visibleChild,
                             store = store,
@@ -244,6 +246,7 @@ internal fun SubagentsSheet(
             // without a card to put it in, it gets the same body as a block of its own.
             if (visibleChild != null && !selectedInList) {
                 Column(Modifier.padding(top = DsSpacing.small)) {
+                    DiagnosticsEntry { onDiagnostics(visibleChild.sessionId) }
                     ChildBody(
                         child = visibleChild,
                         store = store,
