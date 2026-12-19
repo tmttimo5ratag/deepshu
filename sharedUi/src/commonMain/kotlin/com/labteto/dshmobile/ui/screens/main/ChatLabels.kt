@@ -131,7 +131,18 @@ internal fun subagentTitle(label: String): String =
     }.ifBlank { label }
 
 /** A null choice after a tap explicitly hides even a late transcript snapshot. */
-data class SubagentDisclosure(private val manual: Boolean = false, private val id: String? = null) {
+data class SubagentDisclosure(
+    private val manual: Boolean = false,
+    private val id: String? = null,
+    private val closedId: String? = null,
+    private val closedAtMs: Long = 0,
+) {
+    fun collapse(child: String, nowMs: Long): SubagentDisclosure =
+        SubagentDisclosure(manual = true, closedId = child, closedAtMs = nowMs)
+
+    fun canOpen(child: String, nowMs: Long): Boolean =
+        child != closedId || nowMs - closedAtMs >= 300L
+
     fun selected(incoming: String?): String? = if (manual) id else incoming
 
     fun toggle(tapped: String, incoming: String?): SubagentDisclosure =

@@ -1,11 +1,6 @@
 package com.labteto.dshmobile.ui.screens.main
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import com.labteto.dshmobile.ui.components.clickable
@@ -19,6 +14,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -27,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -34,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key as compositionKey
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -112,6 +111,14 @@ internal fun SubagentsSheet(
     var disclosure by remember(store) { mutableStateOf(SubagentDisclosure()) }
     val childId = disclosure.selected(conversation?.sessionId)
     val visibleChild = conversation?.takeIf { it.sessionId == childId }
+    fun collapseChild(id: String) {
+        // A second queued minimize action must never turn into an open action.
+        if (disclosure.selected(conversation?.sessionId) != id) return
+        disclosure = disclosure.collapse(id, android.os.SystemClock.uptimeMillis())
+        childPanel = false
+        store.closeSubagentTranscript()
+        haptics.selection()
+    }
     val connection by store.connectionState.collectAsStateWithLifecycle()
     LaunchedEffect(connection.phase) {
         if (connection.phase == com.labteto.dshmobile.connection.ConnectionPhase.CONNECTED && childId != null) {
@@ -158,6 +165,18 @@ internal fun SubagentsSheet(
             if (summary.total == 0) null
             else stringResource(R.string.subagents_count, summary.working, cap)
         } ?: stringResource(R.string.subagents_count_no_limit, summary.working).takeIf { summary.total > 0 },
+        trailing = {
+            // This control stays within reach while the transcript or catalog scrolls.
+            if (childId != null) {
+                IconButton(onClick = { collapseChild(childId) }) {
+                    Icon(
+                        Icons.Filled.KeyboardArrowDown,
+                        contentDescription = stringResource(R.string.preview_collapse),
+                        modifier = Modifier.graphicsLayer { rotationZ = 180f },
+                    )
+                }
+            }
+        },
         onDismiss = {
             haptics.tap()
             onDismiss()
@@ -182,15 +201,13 @@ internal fun SubagentsSheet(
                     entry = entry,
                     selected = selected,
                     onClick = {
-                        if (id != null) {
+                        if (id != null && selected) {
+                            collapseChild(id)
+                        } else if (id != null && disclosure.canOpen(id, android.os.SystemClock.uptimeMillis())) {
                             haptics.selection()
-                            disclosure = disclosure.toggle(id, conversation?.sessionId)
+                            disclosure = SubagentDisclosure(manual = true, id = id)
                             childPanel = false
-                            if (disclosure.selected(null) == null) {
-                                store.closeSubagentTranscript()
-                            } else {
-                                scope.launch { store.openSubagentTranscript(id) }
-                            }
+                            scope.launch { store.openSubagentTranscript(id) }
                         }
                     },
                 ) {
@@ -320,7 +337,7 @@ private fun SubagentCard(
                 )
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        subagentLabel(entry) ?: subagentId(entry).orEmpty(),
+                        remember(entry) { subagentLabel(entry) ?: subagentId(entry).orEmpty() },
                         style = DsType.rowTitle,
                         color = colors.labelPrimary,
                         maxLines = 2,
@@ -353,11 +370,7 @@ private fun SubagentCard(
                     )
                 }
             }
-            AnimatedVisibility(
-                visible = selected,
-                enter = expandVertically(DsAnimations.expand) + fadeIn(DsAnimations.fade),
-                exit = shrinkVertically(DsAnimations.expand) + fadeOut(DsAnimations.fade),
-            ) {
+            if (selected) {
                 Column(Modifier.padding(bottom = DsSpacing.small)) { content() }
             }
         }
@@ -396,14 +409,13 @@ private fun ChildBody(
                 color = colors.labelTertiary,
             )
         } else {
-            Column(
+            Box(
                 Modifier
                     .fillMaxWidth()
                     .clip(DsShapes.code)
                     .background(colors.bgLayer1)
                     .border(1.dp, colors.borderL1, DsShapes.code)
                     .padding(DsSpacing.small),
-                verticalArrangement = Arrangement.spacedBy(DsSpacing.tiny),
             ) {
                 androidx.compose.runtime.CompositionLocalProvider(
                     LocalAttachmentScope provides (store.activeHostKey.orEmpty() to child.sessionId),
@@ -412,14 +424,13 @@ private fun ChildBody(
                         onOpenWorkspace()
                     },
                 ) {
-                    // The same level as the main transcript. This column is not lazy, so a level
-                    // that opens rows opens only the newest few: everything is composed at once.
                     val policy = workStepPolicyFor(workStepDisplay)
                     val taps = remember(childId, workStepDisplay) { RowDisclosureMemory() }
                     val openFrom = remember(child.nodes, policy) {
                         if (policy.rowsStartOpen) {
-                            child.nodes.filterIsInstance<com.labteto.dshmobile.core.session.ToolCallNode>()
-                                .takeLast(CHILD_OPEN_ROWS).firstOrNull()?.seq ?: Long.MAX_VALUE
+                            child.nodes.asReversed().asSequence()
+                                .filterIsInstance<com.labteto.dshmobile.core.session.ToolCallNode>()
+                                .take(CHILD_OPEN_ROWS).lastOrNull()?.seq ?: Long.MAX_VALUE
                         } else Long.MIN_VALUE
                     }
                     val childContext = ChatNodeContext(
@@ -431,7 +442,17 @@ private fun ChildBody(
                         onFeedback = { _, _ -> },
                         presentation = WorkStepPresentation(policy, taps, openFrom),
                     )
-                    child.nodes.forEach { node -> ChatNodeItem(node, childContext) }
+                    // Bound the inner viewport: the enclosing sheet scrolls vertically too.
+                    compositionKey(childId) {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp),
+                            verticalArrangement = Arrangement.spacedBy(DsSpacing.tiny),
+                        ) {
+                            items(child.nodes, key = { it.seq }) { node ->
+                                ChatNodeItem(node, childContext)
+                            }
+                        }
+                    }
                 }
             }
         }

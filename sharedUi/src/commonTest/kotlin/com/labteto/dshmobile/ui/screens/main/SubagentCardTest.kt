@@ -26,6 +26,16 @@ class SubagentCardTest {
     }
 
     @Test
+    fun duplicateTapAfterCollapseDoesNotReopenOrBlockAnotherChild() {
+        val closed = SubagentDisclosure().collapse("a", 1_000L)
+        assertNull(closed.selected("a"))
+        assertEquals(false, closed.canOpen("a", 1_000L))
+        assertEquals(false, closed.canOpen("a", 1_299L))
+        assertEquals(true, closed.canOpen("b", 1_010L))
+        assertEquals(true, closed.canOpen("a", 1_300L))
+    }
+
+    @Test
     fun titleKeepsTextAndLiteralCode() {
         assertEquals("C1, C2, C4 — await", subagentTitle("**C1, C2, C4** — `await`"))
         assertEquals("C3 — 2 * 3", subagentTitle("**C3** — 2 * 3"))
