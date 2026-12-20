@@ -16,6 +16,7 @@ import com.labteto.dshmobile.ui.components.DsBottomSheet
 import com.labteto.dshmobile.ui.theme.DsTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.*
 
@@ -55,6 +56,16 @@ private suspend fun SessionStore.queryDiagnostics(host: String, id: String, op: 
     return Json.parseToJsonElement(result.value).jsonObject
 }
 
+/** Local only. A draft belongs to one event and never sends a message. */
+internal data class DiagnosticsDraft(val event: String, val text: String = "") {
+    fun edit(value: String) = copy(text = value.take(2000))
+    fun proposal(current: String, lead: Boolean, conflict: String?, outcome: String?, corrected: Boolean): String? {
+        if (!lead || !corrected || event.isBlank() || current != event || text.isBlank() || conflict.isNullOrBlank()) return null
+        if (outcome != "suspected_refusal" && outcome != "explicit_refusal") return null
+        return "Klarifikasi untuk percobaan $event. " + text.trim()
+    }
+}
+
 private data class Query(val operation: String, val argument: String = "", val revision: Int = 0)
 
 @Composable
@@ -76,8 +87,7 @@ internal fun DiagnosticsSheet(
     var cursor by remember { mutableStateOf("") }
     var acknowledge by remember { mutableStateOf(false) }
     var confirmClear by remember { mutableStateOf(false) }
-    var draft by remember { mutableStateOf("") }
-    var editing by remember { mutableStateOf(false) }
+    var draft by remember { mutableStateOf<DiagnosticsDraft?>(null) }
     var moved by remember { mutableStateOf(false) }
     val scroll = rememberLazyListState()
     val mode = page?.field("mode")
@@ -90,8 +100,8 @@ internal fun DiagnosticsSheet(
         detail = null
         acknowledge = false
         confirmClear = false
-        editing = false
-        draft = ""
+        draft = null
+        moved = false
         if (op != "detail") cursor = arg
         if (op == "clear" || op == "metadata") baseline = null
         query = Query(op, arg, query.revision + 1)
@@ -99,11 +109,13 @@ internal fun DiagnosticsSheet(
     LaunchedEffect(query) {
         var op = query.operation
         while (true) {
+            val started = android.os.SystemClock.elapsedRealtime()
             val response = try {
                 store.queryDiagnostics(host, id, op, query.argument)
             } catch (cancel: CancellationException) {
                 throw cancel
             } catch (_: Exception) { null }
+            ensureActive()
             pending = false
             offline = response == null
             if (response == null) {
@@ -114,13 +126,17 @@ internal fun DiagnosticsSheet(
             }
             sync = java.text.DateFormat.getTimeInstance().format(java.util.Date())
             if (op == "detail") {
-                detail = response["entry"] as? JsonObject
+                detail = (response["entry"] as? JsonObject)?.takeIf {
+                    it.field("eventId") == query.argument && it.field("sessionId") == id
+                }
                 if (detail == null) page = null
                 val ttl = response.field("remainingMs")?.toLongOrNull() ?: 0L
                 if (detail == null) baseline = null
                 if (ttl > 0) {
-                    delay(ttl.coerceAtMost(900_000L))
-                    draft = ""
+                    val elapsed = android.os.SystemClock.elapsedRealtime() - started
+                    delay((ttl.coerceAtMost(900_000L) - elapsed).coerceAtLeast(0L))
+                    draft = null
+                    acknowledge = false
                     baseline = null
                     detail = null
                     page = null
@@ -239,18 +255,24 @@ internal fun DiagnosticsSheet(
                 }
                 if (conflict != null) item {
                     Text("Kemungkinan konflik hanya-baca dan perubahan pada pesan $conflict.", color = color)
-                    TextButton(onClick = { acknowledge = !acknowledge; editing = false }) {
+                    TextButton(onClick = { acknowledge = !acknowledge; draft = null }) {
                         Text(if (acknowledge) "Batalkan koreksi" else "Tandai salah klasifikasi")
                     }
-                    if (candidate && acknowledge && !editing) TextButton(onClick = { editing = true }) { Text("Perjelas permintaan") }
+                    if (candidate && acknowledge && draft == null) TextButton(onClick = { draft = DiagnosticsDraft(event) }) { Text("Perjelas permintaan") }
                 }
-                if (candidate && editing) item {
+                val currentDraft = draft
+                if (candidate && acknowledge && currentDraft != null && currentDraft.event == event) item {
+                    val proposal = currentDraft.proposal(event, lead, conflict, selected.field("outcome"), acknowledge)
                     Text("Klarifikasi untuk $event. Masukkan lingkup dan fakta yang ingin diperjelas.", color = color)
-                    OutlinedTextField(value = draft, onValueChange = { draft = it.take(2000) }, label = { Text("Maksud saya") })
+                    OutlinedTextField(value = currentDraft.text, onValueChange = { draft = currentDraft.edit(it) }, label = { Text("Maksud saya") })
                     Row {
-                        TextButton(onClick = { editing = false }) { Text("Batal") }
-                        TextButton(enabled = draft.isNotBlank() && !moved, onClick = {
-                            if (!moved) { moved = true; onDraft("Klarifikasi untuk percobaan $event. " + draft.trim()) }
+                        TextButton(onClick = { draft = null; acknowledge = false }) { Text("Batal") }
+                        TextButton(enabled = proposal != null && !moved, onClick = {
+                            if (!moved && proposal != null && draft == currentDraft && acknowledge && detail === selected) {
+                                moved = true
+                                draft = null
+                                onDraft(proposal)
+                            }
                         }) { Text("Ke editor") }
                     }
                 }
