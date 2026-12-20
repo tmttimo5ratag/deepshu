@@ -5,14 +5,14 @@
 Putaran H menyimpulkan bahwa SHU-Server-Guardian **tidak ada** di host ini. Kesimpulan itu salah.
 Pencariannya hanya di dalam repo DSHU dan di `~/hermes-guard`.
 
-Guardian ada di `/home/timo/Project AI/SHU-Server-Guardian`, HEAD
+Guardian ada di `$HOME/Project AI/SHU-Server-Guardian`, HEAD
 `1ac4e4a13f2b141dc8cd5d401887259a309fb5e2`, yaitu commit historis yang diharapkan (`1ac4e4a`).
 
 ## 1. Guardian bukan Hermes Memory Guard
 
 | Aspek | SHU-Server-Guardian | Hermes Memory Guard |
 |---|---|---|
-| Path | `/home/timo/Project AI/SHU-Server-Guardian` | `~/hermes-guard` |
+| Path | `$HOME/Project AI/SHU-Server-Guardian` | `~/hermes-guard` |
 | Fungsi | kontrol kapasitas host: memori, PSI, kapasitas worker, izin heavy build | health gate plugin `memory-guard` Hermes: presisi blokir perintah shell, ledger blok |
 | State | `.guardian/adaptive-state.json` (schema `shu-adaptive-control/v1`) | `~/.hermes/guard/health.json`, `ledger.db` |
 | Pemicu | timer systemd user | dipanggil oleh plugin Hermes |
@@ -25,7 +25,7 @@ sistem akan salah simpul.
 
 | Komponen | Bukti |
 |---|---|
-| Source repo | `/home/timo/Project AI/SHU-Server-Guardian` @ `1ac4e4a1` |
+| Source repo | `$HOME/Project AI/SHU-Server-Guardian` @ `1ac4e4a1` |
 | Runtime | `~/.local/bin/shu-guardian` → `scripts/shu-guardian` |
 | Service | `~/.config/systemd/user/shu-guardian.service` + drop-in `95-adaptive-persist.conf:15` |
 | Timer | `~/.config/systemd/user/shu-guardian.timer`, `OnUnitActiveSec=30` |

@@ -98,9 +98,8 @@ Rebuild Putaran C (EXIT=0):
 | app-play-debug.apk | 31.887.276 | `02743e39579b48173a5da8a8e7905e430d8462d3a82557c3bc9fc413847f8151` |
 | app-github-release-unsigned.apk | 23.392.955 | `627b35463dafc4390fc480fe8a7d3ed753ccd15b23ebfcb43cf2d8239ab43c13` |
 
-Catatan instalasi: applicationId berubah dari `com.timo.deepshu.mobile` ke `com.deepshu.mobile`
-(release; debug = `com.deepshu.mobile.debug`), jadi APK baru terpasang **berdampingan** dengan
-APK lama yang masih terpasang secara terpisah. `git diff --check` bersih; tidak ada perubahan
+Aplikasi memakai `com.deepshu.mobile` untuk release dan `com.deepshu.mobile.debug` untuk debug.
+APK dengan ID lama dapat tetap terpasang **berdampingan**. `git diff --check` bersih; tidak ada perubahan
 di zona terlarang.
 
 ## Sisa

@@ -4,7 +4,7 @@ Date: 2026-12-20 (WIB)
 
 ## Candidate and integration
 
-- Android candidate fetched at `c6df37edd81744168a8e8cd8232ebe3964e132a7` on `fork/dev` in `/home/timo/dshu-diagnostics-android`.
+- Android candidate fetched at `c6df37edd81744168a8e8cd8232ebe3964e132a7` on `fork/dev` in `$HOME/dshu-diagnostics-android`.
 - Preserved operator worktree and integrated the uncommitted LazyColumn work: stable streaming item keys, extracted `SubagentTranscriptList`, EventFold key simulation, and instrumentation coverage for 100/500/1000 transcript rows.
 - The isolated diagnostics sheet is exposed for the lead and selected subagent. The sheet polls only while composed; unsupported/older RPC is rendered as unavailable. Closing the sheet does not call a worker interruption API.
 - Stabilized an existing `RuntimeEngineTest` race: it now waits for the installed state and for a guest command slot, rather than sampling the brief interval while the install layer lock is still held.
