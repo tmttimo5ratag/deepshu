@@ -127,6 +127,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -395,7 +396,14 @@ class SessionStore(
     private val connection: HarnessConnection,
     private val lastSessions: LastSessionStore,
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val storeJob = SupervisorJob()
+    private val scope = CoroutineScope(storeJob + Dispatchers.Default)
+
+    /** Stop all observers before the owner releases its dispatchers. */
+    internal suspend fun closeAndJoin() {
+        storeJob.cancelAndJoin()
+    }
+
     private val lock = SynchronizedObject()
     private val baselineMutex = Mutex()
     private val noCurrentGoalMessage = { platform.noCurrentGoalMessage }

@@ -1,0 +1,25 @@
+<resources>
+    <string name="subagents_count">En curso: %1$d de %2$d</string>
+    <string name="subagents_count_no_limit">En curso: %1$d</string>
+    <string name="subagents_started">Inicio: %1$s</string>
+    <string name="settings_update_no_release">Todavía no se ha publicado ninguna versión.</string>
+    <string name="preset_mode_active">Modo activo</string>
+    <string name="preset_mode_locked">El modo queda fijado al iniciar la sesión. Inicia otra sesión para cambiarlo.</string>
+    <string name="preset_new_default_title">Modo para sesiones nuevas</string>
+    <string name="preset_new_default_hint">Modo que se usa si no eliges uno al iniciar una sesión.</string>
+    <string name="preset_new_default_always">Siempre el modo predeterminado</string>
+    <string name="preset_new_default_last">Modo de la última sesión</string>
+    <string name="preset_new_default_last_workspace">Último modo usado en este proyecto</string>
+    <string name="preset_new_default_failed">El servidor rechazó esa opción.</string>
+    <string name="preset_new_default_unavailable">Este servidor no guarda un modo predeterminado para sesiones nuevas.</string>
+    <string name="quota_compact_day">d</string>
+    <string name="quota_compact_hour">h</string>
+    <string name="quota_compact_minute">min</string>
+    <string name="quota_compact_session">5h</string>
+    <string name="quota_compact_week">sem</string>
+    <string name="security_entry_title">Aviso de seguridad</string>
+    <string name="security_entry_body">Para usar este ajuste debes leer y aceptar su aviso de seguridad.</string>
+    <string name="security_entry_confirm">Entiendo y acepto</string>
+    <string name="security_entry_cancel">Cancelar</string>
+    <string name="security_entry_waiting">Esperando a que termine el tiempo de lectura…</string>
+</resources>
