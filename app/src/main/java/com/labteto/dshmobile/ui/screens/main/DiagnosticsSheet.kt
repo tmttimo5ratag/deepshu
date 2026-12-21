@@ -18,6 +18,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
 import com.labteto.dshmobile.core.wire.dto.subagentEntryName
+import com.labteto.dshmobile.core.wire.dto.subagentSummary
 import com.labteto.dshmobile.data.SessionStore
 import com.labteto.dshmobile.ui.components.DsBottomSheet
 import com.labteto.dshmobile.ui.theme.DsTheme
@@ -110,7 +111,10 @@ private fun DiagnosticsContent(
     var confirmClear by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf<DiagnosticsDraft?>(null) }
     var moved by remember { mutableStateOf(false) }
-    val scroll = rememberLazyListState()
+    val overviewScroll = rememberLazyListState()
+    val historyScroll = rememberLazyListState()
+    val scroll = if (tab == DiagnosticTab.Overview) overviewScroll else historyScroll
+    LaunchedEffect(cursor, group) { historyScroll.scrollToItem(0) }
     val mode = page?.field("mode")
     val allowed = page?.field("allowInspect") == "true"
     val list = remember(page, id) { page?.eventsFor(id).orEmpty() }
@@ -142,14 +146,17 @@ private fun DiagnosticsContent(
             query = Query("list", cursor, query.revision + 1)
         }
     }
-    LaunchedEffect(query, showEvents) {
+    val requested = query
+    LaunchedEffect(requested, showEvents) {
         if (!showEvents) return@LaunchedEffect
-        var op = query.operation
+        var op = requested.operation
         while (true) {
+            if (query != requested) return@LaunchedEffect
             val started = android.os.SystemClock.elapsedRealtime()
-            val reply = repository.query(id, op, query.argument)
+            val reply = repository.query(id, op, requested.argument)
             val response = reply.data
             ensureActive()
+            if (query != requested) return@LaunchedEffect
             pending = false
             failure = if (response == null && op == "clear")
                 "Penghapusan belum terkonfirmasi. Muat ulang sebelum mencoba lagi." else reply.error
@@ -164,7 +171,7 @@ private fun DiagnosticsContent(
             if (op == "detail") {
                 val elapsed = android.os.SystemClock.elapsedRealtime() - started
                 val ttl = response.remainingDetailMs(mode == "inspect", elapsed)
-                detail = response.matchingEntry(id, query.argument)?.takeIf { ttl > 0 }
+                detail = response.matchingEntry(id, requested.argument)?.takeIf { ttl > 0 }
                 if (detail == null) {
                     baseline = null
                     page = null
@@ -178,7 +185,11 @@ private fun DiagnosticsContent(
                 }
                 break
             }
-            if (response.field("mode") !in listOf("metadata", "inspect")) baseline = null
+            if (mode != response.field("mode") || response.field("mode") !in listOf("metadata", "inspect")) {
+                baseline = null
+                confirmClear = false
+                consent = false
+            }
             page = response
             if (response.field("mode") !in listOf("metadata", "inspect") || cursor.isNotEmpty()) break
             delay(3000)
@@ -307,7 +318,7 @@ private fun DiagnosticsContent(
                             }
                         }
                     }
-                    if (tab == DiagnosticTab.History && page?.field("more") == "true") item {
+                    if (tab == DiagnosticTab.History && page?.field("more") == "true" && !list.lastOrNull()?.field("seq").isNullOrBlank()) item {
                         TextButton(onClick = { request("list", list.lastOrNull()?.field("seq").orEmpty()) }) { Text("30 lebih lama") }
                     }
                     if (cursor.isNotEmpty()) item { TextButton(onClick = { request("list") }) { Text("Terbaru") } }
