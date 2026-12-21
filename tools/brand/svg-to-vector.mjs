@@ -1,4 +1,4 @@
-// Converts brand/deepseek-mobile.svg into an Android adaptive-icon VectorDrawable.
+// Converts brand/deepshu-launcher.svg into an Android adaptive-icon VectorDrawable.
 //
 // The SVG's artwork lives inside one <g transform="matrix(...)">; VectorDrawable groups
 // support only one translate+scale, so both the SVG matrix and the adaptive-icon
@@ -6,7 +6,7 @@
 //
 //   p' = k * (M * p - c) + canvasCenter        (M = SVG group matrix, c = transformed bbox center)
 //
-// with k chosen so the whole transformed bounding box fits inside the 66dp safe circle
+// with k chosen so every path and its control points fit inside the 66dp safe circle
 // of the 108dp adaptive-icon canvas (viewport 1254), plus ~3% padding.
 //
 // Usage: node tools/brand/svg-to-vector.mjs <input.svg> <output.xml>
@@ -119,10 +119,14 @@ const CANVAS_CENTER = VIEWPORT / 2;
 const SAFE_RADIUS = (66 / 108) * VIEWPORT / 2;
 const cx = (bbox.minX + bbox.maxX) / 2;
 const cy = (bbox.minY + bbox.maxY) / 2;
-const halfW = (bbox.maxX - bbox.minX) / 2;
-const halfH = (bbox.maxY - bbox.minY) / 2;
-const halfDiag = Math.hypot(halfW, halfH);
-const k = (SAFE_RADIUS / halfDiag) * 0.97; // 3% padding inside the safe circle
+// A cubic stays in the convex hull of its control points. Fit those points directly
+// so empty corners of a wide logo do not shrink the artwork.
+let radius = 0;
+for (const { out } of transforms) {
+  for (const [x, y] of out) radius = Math.max(radius, Math.hypot(x - cx, y - cy));
+}
+if (!(radius > 0) || !Number.isFinite(radius)) throw new Error('No drawable geometry in SVG');
+const k = (SAFE_RADIUS / radius) * 0.97; // 3% padding inside the safe circle
 // Compose SVG matrix M (p -> sx*p + tx) with the fit into ONE scale+translate:
 //   p' = k*(M*p - c) + C  =  (k*sx)*p + (C + k*(tx - c))
 const finalScale = k * sx;
@@ -134,7 +138,7 @@ console.log('fit k:', k.toFixed(4), 'final scale:', finalScale.toFixed(4), 'fina
 const fmt = (n) => String(Math.round(n * 1000) / 1000);
 const lines = [
   '<?xml version="1.0" encoding="utf-8"?>',
-  '<!-- DeepSeek Mobile launcher/splash mark, converted from brand/deepseek-mobile.svg.',
+  '<!-- DeepSHU launcher foreground generated with tools/brand/svg-to-vector.mjs.',
   '     Artwork fits inside the 66dp adaptive-icon safe zone. -->',
   '<vector xmlns:android="http://schemas.android.com/apk/res/android"',
   '    android:width="108dp"',
