@@ -10,9 +10,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.SecureFlagPolicy
+import android.view.WindowManager
+import androidx.compose.ui.platform.LocalView
+import com.labteto.dshmobile.ui.components.DsFullScreenDialog
+import com.labteto.dshmobile.ui.components.dsDialogWindow
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -407,18 +408,17 @@ private fun DiagnosticsContent(
         fun back() {
             if (detail != null) request("list", cursor) else expanded = false
         }
-        Dialog(onDismissRequest = { back() }, properties = DialogProperties(
-            usePlatformDefaultWidth = false, securePolicy = SecureFlagPolicy.SecureOn,
-        )) {
-            Surface(Modifier.fillMaxSize()) {
-                Column(Modifier.safeDrawingPadding().imePadding().padding(horizontal = 16.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        TextButton(onClick = { back() }) { Text(if (detail == null) "Perkecil" else "Kembali") }
-                        TextButton(onClick = onDismiss) { Text("Tutup") }
-                    }
-                    Text(targetName, style = MaterialTheme.typography.titleMedium)
-                    content()
+        DsFullScreenDialog(onDismissRequest = { back() }) {
+            // This is the dedicated diagnostics window, never the activity behind it.
+            val view = LocalView.current
+            SideEffect { view.dsDialogWindow()?.addFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+            Column(Modifier.fillMaxSize().imePadding().padding(horizontal = 16.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    TextButton(onClick = { back() }) { Text(if (detail == null) "Perkecil" else "Kembali") }
+                    TextButton(onClick = onDismiss) { Text("Tutup") }
                 }
+                Text(targetName, style = MaterialTheme.typography.titleMedium)
+                content()
             }
         }
     } else {
