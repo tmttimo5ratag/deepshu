@@ -178,11 +178,11 @@ class HoldGestureTest {
         compose.onNodeWithText(context.getString(R.string.chat_tool_group_count, 1)).performClick()
         compose.waitForIdle()
 
-        holdOn("List the sources")
+        holdOn("\u2066List the sources\u2069")
         compose.onNodeWithText(string(R.string.hold_copy_command)).performClick()
         compose.runOnIdle { assertEquals("ls -la src", clipboard.text) }
 
-        holdOn("List the sources")
+        holdOn("\u2066List the sources\u2069")
         compose.onNodeWithText(string(R.string.hold_copy_output)).performClick()
         compose.runOnIdle { assertEquals("main.kt", clipboard.text) }
     }

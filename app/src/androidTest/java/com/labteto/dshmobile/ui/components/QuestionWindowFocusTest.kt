@@ -23,6 +23,7 @@ import com.labteto.dshmobile.R
 import com.labteto.dshmobile.core.wire.dto.AskUserQuestionItem
 import com.labteto.dshmobile.ui.theme.DshTheme
 import org.junit.Assert.assertFalse
+import androidx.compose.ui.test.onNodeWithTag
 import org.junit.Rule
 import org.junit.Test
 
@@ -80,7 +81,9 @@ class QuestionWindowFocusTest {
         compose.onNodeWithContentDescription(context.getString(R.string.ux_b_view_questions)).performClick()
         compose.onNode(hasSetTextAction()).performScrollTo().requestFocus()
         compose.waitUntil { paused }
-        compose.onNodeWithContentDescription(context.getString(R.string.common_close)).performClick()
+        compose.onNodeWithTag(DS_SHEET_CLOSE_TAG).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag(DS_SHEET_CLOSE_TAG).assertDoesNotExist()
         compose.waitUntil { !paused }
     }
 }

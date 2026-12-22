@@ -21,6 +21,7 @@ import com.labteto.dshmobile.core.wire.dto.AskUserQuestionOption
 import com.labteto.dshmobile.ui.theme.DshTheme
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import androidx.compose.ui.test.performScrollTo
 import org.junit.Rule
 import org.junit.Test
 
@@ -111,9 +112,12 @@ class QuestionCardStarvationTest {
             }
         }
 
-        // With the keyboard down everything is on screen, which is the state people report as fine.
+        // A long question can put the field below the fold even without an IME.
+        // Check the viewport before attempting a scroll so a zero-height regression fails fast.
+        assertTrue("The initial answer viewport must have height", bodyHeight() > 0f)
+        compose.onNode(hasSetTextAction()).performScrollTo()
         assertNotEquals("Submit should start in view", Rect.Zero, submitBounds())
-        assertNotEquals("the field should start in view", Rect.Zero, fieldBounds())
+        assertNotEquals("the field must be reachable before opening the keyboard", Rect.Zero, fieldBounds())
 
         // The keyboard opens and the column has this much left for the card.
         height = CRAMPED_HEIGHT
