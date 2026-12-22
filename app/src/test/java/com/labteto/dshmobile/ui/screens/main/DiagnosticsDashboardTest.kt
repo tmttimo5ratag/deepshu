@@ -18,6 +18,16 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DiagnosticsDashboardTest {
+    @Test fun captureContainsCountsOnly() {
+        val rows = listOf(
+            body("""{"sessionId":"PRIVATE","outcome":"completed","fields":{"selected":"PRIVATE"}}"""),
+            body("""{"outcome":"operational_error","detail":{"instructions":"PRIVATE"}}"""),
+            body("""{"outcome":"PRIVATE"}"""),
+        )
+        assertEquals(CaptureSummary(3, 1, 1), captureSummary(rows))
+        assertEquals(CaptureSummary(0, 0, 0), captureSummary(emptyList()))
+    }
+
     private fun body(text: String) = Json.parseToJsonElement(text).jsonObject
 
     // ------------------------------------------------------------------

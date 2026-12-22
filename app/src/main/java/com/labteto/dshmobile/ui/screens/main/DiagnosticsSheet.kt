@@ -2,6 +2,7 @@ package com.labteto.dshmobile.ui.screens.main
 
 import android.os.SystemClock
 import android.view.WindowManager
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -438,7 +439,13 @@ internal fun DiagnosticsSheetBody(
         }
     }
 
-    if (state.expanded || state.detail != null) {
+    var preview by remember(controller, state.detail, state.expanded) {
+        mutableStateOf<CaptureSummary?>(null)
+    }
+    val snapshot = preview
+    if (snapshot != null) {
+        CapturePreview(snapshot) { preview = null }
+    } else if (state.expanded || state.detail != null) {
         fun back() {
             if (state.detail != null) controller.request(scope, "list", state.cursor)
             else controller.setExpanded(false)
@@ -451,6 +458,9 @@ internal fun DiagnosticsSheetBody(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     TextButton(enabled = !state.pending, onClick = { back() }) {
                         Text(if (state.detail == null) "Perkecil" else "Kembali")
+                    }
+                    if (state.detail == null) {
+                        TextButton(onClick = { preview = captureSummary(list) }) { Text("Tangkapan") }
                     }
                     TextButton(onClick = onDismiss) { Text("Tutup") }
                 }
@@ -465,6 +475,8 @@ internal fun DiagnosticsSheetBody(
             onDismiss = onDismiss,
             trailing = { TextButton(onClick = { controller.setExpanded(true) }) { Text("Perluas") } },
         ) {
+            val sheetView = LocalView.current
+            SideEffect { sheetView.dsDialogWindow()?.addFlags(WindowManager.LayoutParams.FLAG_SECURE) }
             Box(Modifier.heightIn(max = 540.dp)) { content() }
         }
     }
@@ -536,6 +548,66 @@ internal fun DiagnosticsServer(
                             Text("P95 berpasangan mengukur selisih antarperlakuan, bukan waktu respons chat.")
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+// The capture window receives only counts. Never pass through labels or wire fields.
+internal data class CaptureSummary(val total: Int, val completed: Int, val attention: Int)
+
+internal fun captureSummary(rows: List<JsonObject>) = CaptureSummary(
+    total = rows.size,
+    completed = rows.count { it.field("outcome") == "completed" },
+    attention = rows.count { it.attention() },
+)
+
+private val syntheticSummary = CaptureSummary(24, 18, 4)
+
+@Composable
+private fun CapturePreview(snapshot: CaptureSummary, close: () -> Unit) {
+    var enabled by remember { mutableStateOf(false) }
+    var simulation by remember { mutableStateOf(false) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE) enabled = false
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    val counts = if (simulation) syntheticSummary else snapshot
+    // Replace the window when changing policy. Never clear a flag on an existing window.
+    key(enabled) {
+        DsFullScreenDialog(onDismissRequest = close) {
+            val view = LocalView.current
+            SideEffect {
+                if (!enabled) view.dsDialogWindow()?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            }
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                TextButton(onClick = close) { Text("Kembali ke diagnostik") }
+                Text(
+                    if (simulation) "SIMULASI · DATA SINTETIS" else "Ringkasan halaman saat dibuka",
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                Text("Total peristiwa · ${counts.total}")
+                Text("Selesai · ${counts.completed}")
+                Text("Perlu perhatian · ${counts.attention}")
+                HorizontalDivider()
+                Text("Hanya jumlah peristiwa. Identitas, pesan dan detail disembunyikan.")
+                Button(onClick = { enabled = !enabled }) {
+                    Text(if (enabled) "Screenshot ON" else "Screenshot OFF")
+                }
+                Text("Izin hanya untuk pratinjau ini. Proteksi perangkat tetap berlaku.")
+                OutlinedButton(onClick = {
+                    enabled = false
+                    simulation = !simulation
+                }) {
+                    Text(if (simulation) "Kembali ke ringkasan" else "Coba simulasi")
                 }
             }
         }
