@@ -760,7 +760,13 @@ fun ChatScreen(
                 onTarget = { next -> diagnosticsId = next },
                 onDismiss = { diagnosticsId = null },
                 onDraft = { proposal ->
-                    if (currentSubagent == null && target == store.currentSessionId.value && hostKey == store.activeHostKey) {
+                    if (
+                        currentSubagent == null &&
+                        hostKey.isNotEmpty() &&
+                        target == store.currentSessionId.value &&
+                        hostKey == store.activeHostKey &&
+                        composer.key == ComposerKey(hostKey, target)
+                    ) {
                         diagnosticsId = null
                         editPrompt(proposal)
                     }

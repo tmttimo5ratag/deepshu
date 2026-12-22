@@ -1,0 +1,46 @@
+name: Android dashboard UI
+on:
+  pull_request:
+    paths:
+      - 'app/**'
+      - '.github/workflows/dashboard-ui.yml'
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Compile instrumentation tests
+        run: ./gradlew :app:assembleGithubDebugAndroidTest :app:assembleGithubDebug --stacktrace --no-daemon
+      - name: Boot API 35 emulator
+        run: |
+          sudo setfacl -m "u:$(whoami):rw" /dev/kvm
+          image='system-images;android-35;google_apis;x86_64'
+          sdkmanager "emulator" "$image"
+          echo no | avdmanager create avd -n dashboard -k "$image" --force
+          "$ANDROID_HOME/emulator/emulator" -avd dashboard -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          timeout 300 adb wait-for-device
+          timeout 300 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done'
+          adb shell input keyevent 82
+          for scale in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global "$scale" 0; done
+      - name: Run connected Android tests
+        run: ./gradlew :app:connectedGithubDebugAndroidTest --stacktrace --no-daemon
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dashboard-instrumentation
+          path: |
+            app/build/reports/androidTests/
+            app/build/outputs/androidTest-results/

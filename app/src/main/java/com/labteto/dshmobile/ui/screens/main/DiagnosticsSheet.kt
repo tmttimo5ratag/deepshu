@@ -1,5 +1,7 @@
 package com.labteto.dshmobile.ui.screens.main
 
+import android.os.SystemClock
+import android.view.WindowManager
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -9,30 +11,29 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import android.view.WindowManager
 import androidx.compose.ui.platform.LocalView
-import com.labteto.dshmobile.ui.components.DsFullScreenDialog
-import com.labteto.dshmobile.ui.components.dsDialogWindow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
+import com.labteto.dshmobile.core.wire.dto.SubagentListEntry
 import com.labteto.dshmobile.core.wire.dto.subagentEntryName
 import com.labteto.dshmobile.core.wire.dto.subagentSummary
 import com.labteto.dshmobile.data.SessionStore
 import com.labteto.dshmobile.ui.components.DsBottomSheet
+import com.labteto.dshmobile.ui.components.DsFullScreenDialog
+import com.labteto.dshmobile.ui.components.dsDialogWindow
 import com.labteto.dshmobile.ui.theme.DsTheme
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
-import kotlinx.serialization.json.*
+import kotlinx.serialization.json.JsonObject
 
 @Composable
 internal fun DiagnosticsEntry(onClick: () -> Unit) {
     TextButton(onClick = onClick) { Text("Diagnostik", color = DsTheme.colors.accent) }
 }
 
-private fun JsonObject.title() = when (val outcome = field("outcome")) {
+private fun outcomeTitle(outcome: String?) = when (outcome) {
     "attempted" -> "Pengiriman dicoba"
     "http_response" -> "Respons HTTP diterima"
     "unassessed" -> "Belum dapat dinilai"
@@ -50,6 +51,9 @@ private fun JsonObject.title() = when (val outcome = field("outcome")) {
     else -> outcome ?: "Belum dapat dinilai"
 }
 
+private fun JsonObject.title() = outcomeTitle(field("outcome"))
+private fun DiagnosticDetailMetadata.title() = outcomeTitle(outcome)
+
 /** Local only. A draft belongs to one event and never sends a message. */
 internal data class DiagnosticsDraft(val event: String, val text: String = "") {
     fun edit(value: String) = copy(text = value.take(2000))
@@ -59,8 +63,6 @@ internal data class DiagnosticsDraft(val event: String, val text: String = "") {
         return "Klarifikasi untuk percobaan $event. " + text.trim()
     }
 }
-
-private data class Query(val operation: String, val argument: String = "", val revision: Int = 0)
 
 @Composable
 internal fun DiagnosticsSheet(
@@ -75,208 +77,207 @@ internal fun DiagnosticsSheet(
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     if (!lifecycleState.isAtLeast(Lifecycle.State.STARTED)) return
     val connection by store.connectionState.collectAsStateWithLifecycle()
-    key(host, id, connection.phase, store.apiForHost(host)) {
-        DiagnosticsContent(store, host, id, lead, onTarget, onDismiss, onDraft)
+    val apiInstance = store.apiForHost(host)
+    key(host, id, connection.phase, apiInstance) {
+        val repository = remember(store, host, apiInstance) { DiagnosticsRepository(store, host) }
+        val controller = remember(repository, id, lead) {
+            DiagnosticsController(
+                repository = repository,
+                sessionId = id,
+                lead = lead,
+                clockMs = SystemClock::elapsedRealtime,
+            )
+        }
+        val agents by store.subagents.collectAsStateWithLifecycle()
+        val limit by store.subagentLimit.collectAsStateWithLifecycle()
+        val parent by store.currentSessionId.collectAsStateWithLifecycle()
+        val summary = subagentSummary(agents, limit)
+        val capacity = summary.limit?.let { "${summary.working} dari $it worker aktif" }
+            ?: "${summary.working} worker aktif · batas belum diketahui"
+        val workerName = agents.firstOrNull { subagentId(it) == id }?.let { subagentEntryName(it) }
+        val targetName = (if (lead) "Sesi utama" else workerName ?: "Worker") + " · " + id.takeLast(10)
+        DiagnosticsSheetBody(
+            controller = controller,
+            repository = repository,
+            id = id,
+            targetName = targetName,
+            capacity = capacity,
+            agents = agents,
+            parentSessionId = parent,
+            hostName = connection.host?.name,
+            connectionPhase = connection.phase.name,
+            onTarget = onTarget,
+            onDismiss = onDismiss,
+            onDraft = onDraft,
+        )
     }
 }
 
 @Composable
-private fun DiagnosticsContent(
-    store: SessionStore, host: String, id: String, lead: Boolean,
-    onTarget: (String) -> Unit, onDismiss: () -> Unit, onDraft: (String) -> Unit,
+internal fun DiagnosticsSheetBody(
+    controller: DiagnosticsController,
+    repository: DiagnosticsRepository,
+    id: String,
+    targetName: String,
+    capacity: String,
+    agents: List<SubagentListEntry>,
+    parentSessionId: String?,
+    hostName: String?,
+    connectionPhase: String,
+    onTarget: (String) -> Unit,
+    onDismiss: () -> Unit,
+    onDraft: (String) -> Unit,
 ) {
-    val repository = remember(store, host) { DiagnosticsRepository(store, host) }
-    val agents by store.subagents.collectAsStateWithLifecycle()
-    val limit by store.subagentLimit.collectAsStateWithLifecycle()
-    val parent by store.currentSessionId.collectAsStateWithLifecycle()
-    val connection by store.connectionState.collectAsStateWithLifecycle()
-    val summary = subagentSummary(agents, limit)
-    val capacity = summary.limit?.let { "${summary.working} dari $it worker aktif" }
-        ?: "${summary.working} worker aktif · batas belum diketahui"
-    val workerName = agents.firstOrNull { subagentId(it) == id }?.let { subagentEntryName(it) }
-    val targetName = (if (lead) "Sesi utama" else workerName ?: "Worker") + " · " + id.takeLast(10)
-    var tab by remember { mutableStateOf(DiagnosticTab.Overview) }
-    var group by remember { mutableStateOf(DiagnosticGroup.All) }
-    var expanded by remember { mutableStateOf(false) }
-    var failure by remember { mutableStateOf<String?>(null) }
-    var consent by remember { mutableStateOf(false) }
-    var page by remember { mutableStateOf<JsonObject?>(null) }
-    var detail by remember { mutableStateOf<JsonObject?>(null) }
-    var baseline by remember { mutableStateOf<JsonObject?>(null) }
-    var query by remember { mutableStateOf(Query("list")) }
-    var pending by remember { mutableStateOf(true) }
-    var offline by remember { mutableStateOf(false) }
-    var sync by remember { mutableStateOf("") }
-    var cursor by remember { mutableStateOf("") }
-    var acknowledge by remember { mutableStateOf(false) }
-    var confirmClear by remember { mutableStateOf(false) }
-    var draft by remember { mutableStateOf<DiagnosticsDraft?>(null) }
-    var moved by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val state by controller.state.collectAsState()
+    DisposableEffect(controller) {
+        controller.start(scope)
+        onDispose { controller.stop() }
+    }
+
     val overviewScroll = rememberLazyListState()
     val historyScroll = rememberLazyListState()
-    val scroll = if (tab == DiagnosticTab.Overview) overviewScroll else historyScroll
-    LaunchedEffect(cursor, group) { historyScroll.scrollToItem(0) }
-    val mode = page?.field("mode")
-    val allowed = page?.field("allowInspect") == "true"
-    val list = remember(page, id) { page?.eventsFor(id).orEmpty() }
-    val latestIssue = list.filter { it.attention() }.maxByOrNull { it.field("seq")?.toLongOrNull() ?: 0L }
+    val scroll = if (state.tab == DiagnosticTab.Overview) overviewScroll else historyScroll
+    LaunchedEffect(state.cursor, state.group) { historyScroll.scrollToItem(0) }
+
+    val mode = state.mode
+    val allowed = state.allowInspect
+    val list = state.rows
+    val latestIssue = remember(list) {
+        list.filter { it.attention() }.maxByOrNull { it.field("seq")?.toLongOrNull() ?: 0L }
+    }
     val color = DsTheme.colors.labelPrimary
-    fun request(op: String, arg: String = "") {
-        if (pending) return
-        pending = true
-        consent = false
-        failure = null
-        detail = null
-        acknowledge = false
-        confirmClear = false
-        draft = null
-        moved = false
-        if (op != "detail") cursor = arg
-        if (op !in listOf("list", "detail")) baseline = null
-        query = Query(op, arg, query.revision + 1)
-    }
-    val showEvents = tab == DiagnosticTab.Overview || tab == DiagnosticTab.History
-    fun navigate(next: DiagnosticTab) {
-        if (next == tab || pending) return
-        consent = false
-        confirmClear = false
-        tab = next
-        if (next == DiagnosticTab.Overview && cursor.isNotEmpty()) request("list")
-        if (next == DiagnosticTab.Agents || next == DiagnosticTab.Server) {
-            baseline = null
-            query = Query("list", cursor, query.revision + 1)
-        }
-    }
-    val requested = query
-    LaunchedEffect(requested, showEvents) {
-        if (!showEvents) return@LaunchedEffect
-        var op = requested.operation
-        while (true) {
-            if (query != requested) return@LaunchedEffect
-            val started = android.os.SystemClock.elapsedRealtime()
-            val reply = repository.query(id, op, requested.argument)
-            val response = reply.data
-            ensureActive()
-            if (query != requested) return@LaunchedEffect
-            pending = false
-            failure = if (response == null && op == "clear")
-                "Penghapusan belum terkonfirmasi. Muat ulang sebelum mencoba lagi." else reply.error
-            offline = response == null
-            if (response == null) {
-                detail = null
-                page = null
-                baseline = null
-                break
-            }
-            sync = java.text.DateFormat.getTimeInstance().format(java.util.Date())
-            if (op == "detail") {
-                val elapsed = android.os.SystemClock.elapsedRealtime() - started
-                val ttl = response.remainingDetailMs(mode == "inspect", elapsed)
-                detail = response.matchingEntry(id, requested.argument)?.takeIf { ttl > 0 }
-                if (detail == null) {
-                    baseline = null
-                    page = null
-                } else {
-                    delay(ttl)
-                    draft = null
-                    acknowledge = false
-                    baseline = null
-                    detail = null
-                    page = null
-                }
-                break
-            }
-            if (mode != response.field("mode") || response.field("mode") !in listOf("metadata", "inspect")) {
-                baseline = null
-                confirmClear = false
-                consent = false
-            }
-            page = response
-            if (response.field("mode") !in listOf("metadata", "inspect") || cursor.isNotEmpty()) break
-            delay(3000)
-            op = "list"
-        }
-    }
+
     val content: @Composable () -> Unit = {
         Column(Modifier.fillMaxWidth()) {
-            if (detail == null) {
+            if (state.detail == null) {
                 Row(Modifier.horizontalScroll(rememberScrollState())) {
                     DiagnosticTab.entries.forEach { next ->
-                        FilterChip(selected = tab == next, enabled = !pending, onClick = { navigate(next) },
-                            label = { Text(next.label) }, modifier = Modifier.heightIn(min = 48.dp))
+                        FilterChip(
+                            selected = state.tab == next,
+                            enabled = !state.pending,
+                            onClick = { controller.navigate(scope, next) },
+                            label = { Text(next.label) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        )
                         Spacer(Modifier.width(6.dp))
                     }
                 }
             }
-            val selected = detail
-            if (tab == DiagnosticTab.Agents) {
+            val selected = state.detail
+            if (state.tab == DiagnosticTab.Agents) {
                 LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     item {
                         Text(capacity, color = color, style = MaterialTheme.typography.titleMedium)
                         Text("Pilih target untuk memeriksa bukti. Worker tetap berjalan.", color = color)
-                        parent?.let { root ->
-                            OutlinedButton(onClick = { if (root == id) navigate(DiagnosticTab.Overview) else onTarget(root) },
-                                modifier = Modifier.fillMaxWidth()) { Text("Sesi saat ini · " + root.takeLast(10)) }
+                        parentSessionId?.let { root ->
+                            OutlinedButton(
+                                onClick = { if (root == id) controller.navigate(scope, DiagnosticTab.Overview) else onTarget(root) },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { Text("Sesi saat ini · " + root.takeLast(10)) }
                         }
                     }
                     items(agents) { entry ->
                         val worker = subagentId(entry)
-                        OutlinedButton(enabled = !worker.isNullOrBlank(), modifier = Modifier.fillMaxWidth(),
-                            onClick = { worker?.let { if (it == id) navigate(DiagnosticTab.Overview) else onTarget(it) } }) {
+                        OutlinedButton(
+                            enabled = !worker.isNullOrBlank(),
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = {
+                                worker?.let {
+                                    if (it == id) controller.navigate(scope, DiagnosticTab.Overview) else onTarget(it)
+                                }
+                            },
+                        ) {
                             Column(Modifier.fillMaxWidth()) {
                                 Text(subagentEntryName(entry) ?: "Worker", color = color)
-                                Text(listOfNotNull(worker?.takeLast(10), if (subagentRunning(entry)) "Berjalan" else "Tidak aktif",
-                                    if (worker == id) "Dipilih" else null).joinToString(" · "), color = color)
+                                Text(
+                                    listOfNotNull(
+                                        worker?.takeLast(10),
+                                        if (subagentRunning(entry)) "Berjalan" else "Tidak aktif",
+                                        if (worker == id) "Dipilih" else null,
+                                    ).joinToString(" · "),
+                                    color = color,
+                                )
                             }
                         }
                     }
                     if (agents.isEmpty()) item { Text("Belum ada worker dalam daftar sesi.", color = color) }
                 }
-            } else if (tab == DiagnosticTab.Server) {
-                DiagnosticsServer(repository, id, connection.host?.name, connection.phase.name, mode, sync)
+            } else if (state.tab == DiagnosticTab.Server) {
+                DiagnosticsServer(repository, id, hostName, connectionPhase, mode, state.syncLabel)
             } else if (selected == null) {
                 LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false), state = scroll, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     item {
-                        Text(when {
-                            offline -> failure ?: "Tidak tersambung atau RPC belum tersedia."
-                            mode == "disabled" -> "Fitur belum diaktifkan oleh operator host."
-                            mode == "unavailable" -> "Sesi tidak tersedia atau akses terbatas."
-                            mode == "capacity" -> "Batas sesi diagnostik tercapai."
-                            mode == "off" -> "Nonaktif. Aktifkan sebelum menjalankan tugas. Data hanya tersimpan di RAM host."
-                            mode == "inspect" -> "Inspeksi terbatas · maksimal 15 menit. Hanya fragmen tersamarkan."
-                            mode == "metadata" -> "Metadata · maksimal 24 jam di RAM host."
-                            pending -> "Memuat…"
-                            else -> "Bukti sudah tidak tersedia."
-                        }, color = color)
-                        if (sync.isNotEmpty()) Text("Sinkronisasi terakhir · $sync", style = MaterialTheme.typography.bodySmall, color = color)
-                        if ((page?.field("dropped")?.toIntOrNull() ?: 0) > 0) Text("Riwayat tidak lengkap · ada event terlepas", color = color)
+                        val failure = state.failure
+                        Text(
+                            when {
+                                state.offline -> failure?.message ?: "Tidak tersambung atau RPC belum tersedia."
+                                failure != null -> failure.message
+                                mode == "disabled" -> "Fitur belum diaktifkan oleh operator host."
+                                mode == "unavailable" -> "Sesi tidak tersedia atau akses terbatas."
+                                mode == "capacity" -> "Batas sesi diagnostik tercapai."
+                                mode == "off" -> "Nonaktif. Aktifkan sebelum menjalankan tugas. Data hanya tersimpan di RAM host."
+                                mode == "inspect" -> "Inspeksi terbatas · maksimal 15 menit. Hanya fragmen tersamarkan."
+                                mode == "metadata" -> "Metadata · maksimal 24 jam di RAM host."
+                                state.pending -> "Memuat…"
+                                else -> "Bukti sudah tidak tersedia."
+                            },
+                            color = color,
+                        )
+                        if (state.syncLabel.isNotEmpty()) {
+                            Text("Sinkronisasi terakhir · ${state.syncLabel}", style = MaterialTheme.typography.bodySmall, color = color)
+                        }
+                        if (state.droppedCount > 0) {
+                            Text("Riwayat tidak lengkap · ada event terlepas", color = color)
+                        }
                         Row(Modifier.horizontalScroll(rememberScrollState())) {
-                            TextButton(enabled = !pending, onClick = { request("list") }) { Text("Muat ulang") }
-                            if (!offline && mode in listOf("off", "metadata", "inspect")) {
-                                if (mode != "metadata") TextButton(enabled = !pending, onClick = { request("metadata") }) { Text("Metadata") }
-                                if (allowed && mode != "inspect") TextButton(enabled = !pending, onClick = { consent = true; confirmClear = false }) { Text("Inspeksi 15 menit") }
-                                if (mode != "off") TextButton(enabled = !pending, onClick = { confirmClear = true; consent = false }) { Text("Hapus & nonaktifkan") }
+                            TextButton(enabled = !state.pending, onClick = { controller.request(scope, "list", state.cursor) }) {
+                                Text("Muat ulang")
+                            }
+                            if (!state.offline && mode in listOf("off", "metadata", "inspect")) {
+                                if (mode != "metadata") {
+                                    TextButton(enabled = !state.pending, onClick = { controller.request(scope, "metadata") }) {
+                                        Text("Metadata")
+                                    }
+                                }
+                                if (allowed && mode != "inspect") {
+                                    TextButton(enabled = !state.pending, onClick = { controller.openConsent() }) {
+                                        Text("Inspeksi 15 menit")
+                                    }
+                                }
+                                if (mode != "off") {
+                                    TextButton(enabled = !state.pending, onClick = { controller.openConfirmClear() }) {
+                                        Text("Hapus & nonaktifkan")
+                                    }
+                                }
                             }
                         }
-                        if (consent && allowed) {
+                        if (state.consent && allowed && mode != "inspect") {
                             Text("Rekam fragmen tersamarkan untuk aktivitas berikutnya hingga 15 menit di $targetName?", color = color)
                             Row {
-                                TextButton(onClick = { consent = false }) { Text("Batal") }
-                                TextButton(onClick = { request("inspect") }) { Text("Aktifkan inspeksi") }
+                                TextButton(enabled = !state.pending, onClick = { controller.dismissConsent() }) { Text("Batal") }
+                                TextButton(enabled = !state.pending, onClick = { controller.request(scope, "inspect") }) {
+                                    Text("Aktifkan inspeksi")
+                                }
                             }
                         }
-                        if (confirmClear) {
+                        if (state.confirmClear && mode in ACTIVE_DIAGNOSTIC_MODES) {
                             Text("Hapus hanya bukti diagnostik $targetName?", color = color)
                             Row {
-                                TextButton(onClick = { confirmClear = false }) { Text("Batal") }
-                                TextButton(onClick = { request("clear") }) { Text("Hapus") }
+                                TextButton(enabled = !state.pending, onClick = { controller.dismissConfirmClear() }) { Text("Batal") }
+                                TextButton(enabled = !state.pending, onClick = { controller.request(scope, "clear") }) { Text("Hapus") }
                             }
                         }
-                        baseline?.let { Text("Pembanding · " + it.field("eventId") + " · pilih percobaan lain", color = color) }
+                        state.baseline?.let {
+                            Text("Pembanding · ${it.eventId} · pilih percobaan lain", color = color)
+                        }
                     }
-                    if (tab == DiagnosticTab.Overview) item {
+                    if (state.tab == DiagnosticTab.Overview) item {
                         Text(capacity, color = color, style = MaterialTheme.typography.titleMedium)
-                        Text("${list.size} event dimuat" + if (page?.field("more") == "true") " · Sebagian riwayat" else "", color = color)
+                        Text(
+                            "${list.size} event dimuat" + if (state.hasMore) " · Sebagian riwayat" else "",
+                            color = color,
+                        )
                         latestIssue?.let { issue ->
                             ElevatedCard(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                                 Column(Modifier.padding(16.dp)) {
@@ -285,128 +286,162 @@ private fun DiagnosticsContent(
                                     if (issue.differentModels()) Text("Nama model berbeda")
                                     if (!issue.facts().field("conflict").isNullOrBlank()) Text("Konflik instruksi")
                                     issue.guidance()?.let { Text(it) }
-                                    TextButton(enabled = !pending, onClick = { request("detail", issue.field("eventId").orEmpty()) }) { Text("Lihat bukti") }
+                                    TextButton(
+                                        enabled = !state.pending,
+                                        onClick = { controller.request(scope, "detail", issue.field("eventId").orEmpty()) },
+                                    ) { Text("Lihat bukti") }
                                 }
                             }
                         }
-                        TextButton(enabled = !pending, onClick = { navigate(DiagnosticTab.History) }) { Text("Semua kejadian") }
+                        TextButton(enabled = !state.pending, onClick = { controller.navigate(scope, DiagnosticTab.History) }) {
+                            Text("Semua kejadian")
+                        }
                     }
-                    if (tab == DiagnosticTab.History) item {
+                    if (state.tab == DiagnosticTab.History) item {
                         Row(Modifier.horizontalScroll(rememberScrollState())) {
                             DiagnosticGroup.entries.forEach { choice ->
-                                FilterChip(group == choice, onClick = { group = choice }, label = { Text(choice.label) },
-                                    modifier = Modifier.heightIn(min = 48.dp))
+                                FilterChip(
+                                    selected = state.group == choice,
+                                    onClick = { controller.setGroup(choice) },
+                                    label = { Text(choice.label) },
+                                    modifier = Modifier.heightIn(min = 48.dp),
+                                )
                                 Spacer(Modifier.width(6.dp))
                             }
                         }
-                        if (page?.field("more") == "true") Text("Filter berlaku di halaman ini.", color = color)
+                        if (state.hasMore) Text("Filter berlaku di halaman ini.", color = color)
                     }
-                    val visible = if (tab == DiagnosticTab.History) list.filter(group::accepts) else list.take(3)
-                    if (visible.isEmpty() && !pending && mode in listOf("metadata", "inspect")) item {
+                    val visible = if (state.tab == DiagnosticTab.History) list.filter(state.group::accepts) else list.take(3)
+                    if (visible.isEmpty() && !state.pending && mode in ACTIVE_DIAGNOSTIC_MODES) item {
                         Text(if (list.isEmpty()) "Belum ada kejadian." else "Tidak ada hasil di halaman ini.", color = color)
                     }
                     items(visible, key = { it.field("eventId").orEmpty() }) { entry ->
                         OutlinedButton(
                             modifier = Modifier.fillMaxWidth(),
-                            enabled = !pending && !offline,
-                            onClick = { request("detail", entry.field("eventId").orEmpty()) },
+                            enabled = !state.pending && !state.offline,
+                            onClick = { controller.request(scope, "detail", entry.field("eventId").orEmpty()) },
                         ) {
                             Column(Modifier.fillMaxWidth()) {
                                 Text(entry.title(), color = color)
-                                Text(listOfNotNull(entry.field("at")?.take(19), entry.facts().field("tool"),
-                                    entry.field("stepId")?.let { "Langkah $it" },
-                                    entry.facts().field("attempt")?.let { "Percobaan $it" }).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = color)
+                                Text(
+                                    listOfNotNull(
+                                        entry.field("at")?.take(19),
+                                        entry.facts().field("tool")?.let { sanitizeSingleLine(it, 40) },
+                                        entry.field("stepId")?.let { "Langkah ${it.take(32)}" },
+                                        entry.facts().field("attempt")?.let { "Percobaan ${it.take(16)}" },
+                                    ).joinToString(" · "),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = color,
+                                )
                             }
                         }
                     }
-                    if (tab == DiagnosticTab.History && page?.field("more") == "true" && !list.lastOrNull()?.field("seq").isNullOrBlank()) item {
-                        TextButton(onClick = { request("list", list.lastOrNull()?.field("seq").orEmpty()) }) { Text("30 lebih lama") }
+                    if (state.tab == DiagnosticTab.History && state.hasMore && !list.lastOrNull()?.field("seq").isNullOrBlank()) item {
+                        TextButton(
+                            enabled = !state.pending,
+                            onClick = { controller.request(scope, "list", list.lastOrNull()?.field("seq").orEmpty()) },
+                        ) { Text("30 lebih lama") }
                     }
-                    if (cursor.isNotEmpty()) item { TextButton(onClick = { request("list") }) { Text("Terbaru") } }
+                    if (state.cursor.isNotEmpty()) item {
+                        TextButton(enabled = !state.pending, onClick = { controller.request(scope, "list") }) {
+                            Text("Terbaru")
+                        }
+                    }
                 }
             } else {
-                val fields = selected.facts()
-                val proof = selected["detail"] as? JsonObject
-                val event = selected.field("eventId").orEmpty()
-                val conflict = fields.field("conflict")
-                val candidate = lead && conflict != null && selected.field("outcome") in listOf("suspected_refusal", "explicit_refusal")
-                val old = baseline
+                val fields = selected.fields
+                val proof = state.inspectFragments
+                val event = selected.eventId
+                val conflict = selected.field("conflict")
+                val candidate = controller.canClarify(selected)
+                val old = state.baseline
                 LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     item {
                         Row {
-                            TextButton(onClick = { request("list", cursor) }) { Text("Kembali") }
-                            if (selected.field("kind") == "attempt") TextButton(onClick = {
-                                tab = DiagnosticTab.History
-                                group = DiagnosticGroup.All
-                                baseline = JsonObject(selected.filterKeys { it != "detail" })
-                                request("list", cursor)
-                            }) { Text("Bandingkan") }
+                            TextButton(enabled = !state.pending, onClick = { controller.request(scope, "list", state.cursor) }) {
+                                Text("Kembali")
+                            }
+                            if (selected.kind == "attempt") {
+                                TextButton(enabled = !state.pending, onClick = { controller.startCompare(scope) }) {
+                                    Text("Bandingkan")
+                                }
+                            }
                         }
                         selected.guidance()?.let { Text(it, color = color) }
                         Text(selected.title() + " · " + event, style = MaterialTheme.typography.titleMedium, color = color)
-                        if (selected.field("kind") == "runtime") Text("Periksa kuota, inode dan batas proses di host. Ruang kosong saja tidak memastikan penyebab.", color = color)
-                        Text("Bukti · " + selected.field("at"), color = color)
-                        Text("Asal: " + (fields.field("origin")?.takeUnless { it == "unknown" } ?: "Tidak diketahui"), color = color)
+                        if (selected.kind == "runtime") {
+                            Text("Periksa kuota, inode dan batas proses di host. Ruang kosong saja tidak memastikan penyebab.", color = color)
+                        }
+                        Text("Bukti · " + (selected.at ?: "—"), color = color)
+                        Text("Asal: " + (fields["origin"]?.takeUnless { it == "unknown" } ?: "Tidak diketahui"), color = color)
                     }
-                    val providerKeys = if (selected.field("kind") == "attempt") setOf("selected", "sent", "reported") else emptySet()
-                    items(fields.keys.filter { it !in providerKeys && fields.field(it) != null }) { k ->
-                        Text(k + " · " + fields.field(k), color = color)
+                    val providerKeys = if (selected.kind == "attempt") setOf("selected", "sent", "reported") else emptySet()
+                    val displayKeys = fields.keys.filter { it !in providerKeys }
+                    items(displayKeys) { k ->
+                        Text("$k · ${fields[k]}", color = color)
                     }
-                    if (selected.field("kind") == "attempt") item {
+                    if (selected.kind == "attempt") item {
                         Text("Provider", style = MaterialTheme.typography.titleMedium, color = color)
                         for (key in listOf("selected", "sent", "reported")) {
                             val name = when (key) { "selected" -> "Pilihan"; "sent" -> "Payload"; else -> "Respons" }
                             val missing = if (key == "sent") "Belum teramati" else "Tidak dilaporkan"
-                            Text(name + " · " + (fields.field(key) ?: missing), color = color)
+                            Text(name + " · " + (fields[key] ?: missing), color = color)
                         }
                         if (selected.differentModels()) Text("Nama model berbeda", color = DsTheme.colors.accent)
                         Text("Perbedaan nama model saja belum membuktikan pergantian model.", color = color)
                         Text("Prompt dan konteks", style = MaterialTheme.typography.titleMedium, color = color)
-                        if (fields.field("capture") == "adapter_input") Text("Hanya input adapter", color = color)
-                        Text(proof?.field("instructions") ?: "Isi tidak direkam", color = color)
-                        proof?.field("adapterSystem")?.let { Text("System teramati · $it", color = color) }
-                        proof?.field("responseHints")?.let { Text("Indikasi teks · $it", color = color) }
-                        if (fields.field("contextWindowLimited") == "true") Text("Hanya sebagian konteks diperiksa.", color = color)
+                        if (fields["capture"] == "adapter_input") Text("Hanya input adapter", color = color)
+                        Text(proof?.instructions ?: "Isi tidak direkam", color = color)
+                        proof?.adapterSystem?.let { Text("System teramati · $it", color = color) }
+                        proof?.responseHints?.let { Text("Indikasi teks · $it", color = color) }
+                        if (fields["contextWindowLimited"] == "true") Text("Hanya sebagian konteks diperiksa.", color = color)
                     }
-                    if (old != null && old.field("eventId") != event && selected.field("kind") == "attempt") item {
-                        Text("Perbedaan dengan " + old.field("eventId"), style = MaterialTheme.typography.titleMedium, color = color)
-                        val before = old.facts()
-                        for (k in before.keys + fields.keys) {
-                            if (before.field(k) != fields.field(k)) Text(k + " · " + (before.field(k) ?: "—") + " → " + (fields.field(k) ?: "—"), color = color)
+                    if (old != null && old.sessionId == id && old.eventId != event && selected.kind == "attempt") item {
+                        Text("Perbedaan dengan " + old.eventId, style = MaterialTheme.typography.titleMedium, color = color)
+                        val before = old.fields
+                        for (k in ALLOWED_METADATA_FIELDS.keys) {
+                            if (before[k] != fields[k]) {
+                                Text("$k · ${before[k] ?: "—"} → ${fields[k] ?: "—"}", color = color)
+                            }
                         }
                         Text("Kesamaan metadata tidak membuktikan isi asli identik.", color = color)
-                        TextButton(onClick = { baseline = null }) { Text("Hapus pembanding") }
+                        TextButton(onClick = { controller.clearBaseline() }) { Text("Hapus pembanding") }
                     }
                     if (conflict != null) item {
                         Text("Kemungkinan konflik hanya-baca dan perubahan pada pesan $conflict.", color = color)
-                        TextButton(onClick = { acknowledge = !acknowledge; draft = null }) {
-                            Text(if (acknowledge) "Batalkan koreksi" else "Tandai salah klasifikasi")
+                        TextButton(onClick = { controller.toggleAcknowledge() }) {
+                            Text(if (state.acknowledge) "Batalkan koreksi" else "Tandai salah klasifikasi")
                         }
-                        if (candidate && acknowledge && draft == null) TextButton(onClick = { draft = DiagnosticsDraft(event) }) { Text("Perjelas permintaan") }
+                        if (candidate && state.acknowledge && state.draft == null) {
+                            TextButton(onClick = { controller.startDraft() }) { Text("Perjelas permintaan") }
+                        }
                     }
-                    val currentDraft = draft
-                    if (candidate && acknowledge && currentDraft != null && currentDraft.event == event) item {
-                        val proposal = currentDraft.proposal(event, lead, conflict, selected.field("outcome"), acknowledge)
+                    val currentDraft = state.draft
+                    if (candidate && state.acknowledge && currentDraft != null && currentDraft.event == event) item {
+                        val proposal = currentDraft.proposal(event, controller.lead, conflict, selected.outcome, state.acknowledge)
                         Text("Klarifikasi untuk $event. Masukkan lingkup dan fakta yang ingin diperjelas.", color = color)
-                        OutlinedTextField(value = currentDraft.text, onValueChange = { draft = currentDraft.edit(it) }, label = { Text("Maksud saya") })
+                        OutlinedTextField(
+                            value = currentDraft.text,
+                            onValueChange = { controller.editDraft(it) },
+                            label = { Text("Maksud saya") },
+                        )
                         Row {
-                            TextButton(onClick = { draft = null; acknowledge = false }) { Text("Batal") }
-                            TextButton(enabled = proposal != null && !moved, onClick = {
-                                if (repository.current() && !moved && proposal != null && draft == currentDraft && acknowledge && detail === selected) {
-                                    moved = true
-                                    draft = null
-                                    onDraft(proposal)
-                                }
-                            }) { Text("Ke editor") }
+                            TextButton(onClick = { controller.cancelDraft() }) { Text("Batal") }
+                            TextButton(
+                                enabled = proposal != null && !state.draftMoved,
+                                onClick = { controller.submitDraft(onDraft) },
+                            ) { Text("Ke editor") }
                         }
                     }
                 }
             }
         }
     }
-    if (expanded || detail != null) {
+
+    if (state.expanded || state.detail != null) {
         fun back() {
-            if (detail != null) request("list", cursor) else expanded = false
+            if (state.detail != null) controller.request(scope, "list", state.cursor)
+            else controller.setExpanded(false)
         }
         DsFullScreenDialog(onDismissRequest = { back() }) {
             // This is the dedicated diagnostics window, never the activity behind it.
@@ -414,7 +449,9 @@ private fun DiagnosticsContent(
             SideEffect { view.dsDialogWindow()?.addFlags(WindowManager.LayoutParams.FLAG_SECURE) }
             Column(Modifier.fillMaxSize().imePadding().padding(horizontal = 16.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    TextButton(onClick = { back() }) { Text(if (detail == null) "Perkecil" else "Kembali") }
+                    TextButton(enabled = !state.pending, onClick = { back() }) {
+                        Text(if (state.detail == null) "Perkecil" else "Kembali")
+                    }
                     TextButton(onClick = onDismiss) { Text("Tutup") }
                 }
                 Text(targetName, style = MaterialTheme.typography.titleMedium)
@@ -422,24 +459,34 @@ private fun DiagnosticsContent(
             }
         }
     } else {
-        DsBottomSheet(title = "Diagnostik", subtitle = targetName, onDismiss = onDismiss,
-            trailing = { TextButton(onClick = { expanded = true }) { Text("Perluas") } }) {
+        DsBottomSheet(
+            title = "Diagnostik",
+            subtitle = targetName,
+            onDismiss = onDismiss,
+            trailing = { TextButton(onClick = { controller.setExpanded(true) }) { Text("Perluas") } },
+        ) {
             Box(Modifier.heightIn(max = 540.dp)) { content() }
         }
     }
 }
 
 @Composable
-private fun DiagnosticsServer(
-    repository: DiagnosticsRepository, session: String, hostName: String?, phase: String, mode: String?, sync: String,
+internal fun DiagnosticsServer(
+    repository: DiagnosticsRepository,
+    session: String,
+    hostName: String?,
+    phase: String,
+    mode: String?,
+    sync: String,
 ) {
     var revision by remember { mutableStateOf(0) }
     var loading by remember { mutableStateOf(false) }
-    var snapshot by remember { mutableStateOf<Map<String, List<String>>?>(null) }
-    LaunchedEffect(revision) {
+    var snapshot by remember { mutableStateOf<TelemetrySnapshotResult?>(null) }
+    LaunchedEffect(revision, repository, session) {
         if (revision == 0) return@LaunchedEffect
-        snapshot = repository.snapshot(session)
+        val result = repository.snapshot(session)
         ensureActive()
+        snapshot = result
         loading = false
     }
     LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -449,11 +496,20 @@ private fun DiagnosticsServer(
             Text("Diagnostik · " + (mode ?: "Belum diketahui"), color = DsTheme.colors.labelPrimary)
             if (sync.isNotEmpty()) Text("Sinkronisasi sesi · $sync", color = DsTheme.colors.labelPrimary)
             Text("Pemantauan saja. Data diambil saat diminta.", color = DsTheme.colors.labelPrimary)
-            OutlinedButton(enabled = !loading && repository.current(), onClick = {
-                snapshot = null
-                loading = true
-                revision++
-            }) { Text(if (loading) "Memeriksa…" else "Periksa dukungan host") }
+            OutlinedButton(
+                enabled = !loading && repository.current(),
+                onClick = {
+                    snapshot = null
+                    loading = true
+                    revision++
+                },
+            ) { Text(if (loading) "Memeriksa…" else "Periksa dukungan host") }
+            snapshot?.capabilitiesError?.let { err ->
+                Text(err.message, color = DsTheme.colors.accent)
+            }
+            if (snapshot?.capabilitiesConfirmedEmpty == true) {
+                Text("Host mengonfirmasi belum ada endpoint telemetri opsional yang aktif.", color = DsTheme.colors.labelPrimary)
+            }
         }
         for ((endpoint, name) in listOf(
             "host/healthSnapshot" to "SHU Guardian",
@@ -465,14 +521,20 @@ private fun DiagnosticsServer(
                 OutlinedCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text(name, style = MaterialTheme.typography.titleMedium)
-                        val lines = snapshot?.get(endpoint)
+                        val currentSnapshot = snapshot
                         when {
-                            snapshot == null -> Text(if (loading) "Memeriksa…" else "Belum diperiksa")
-                            lines == null -> Text("Dukungan belum terkonfirmasi pada host ini.")
-                            lines.isEmpty() -> Text("Data belum tersedia untuk target ini.")
-                            else -> lines.forEach { Text(it) }
+                            currentSnapshot == null -> Text(if (loading) "Memeriksa…" else "Belum diperiksa")
+                            currentSnapshot.capabilitiesError != null -> Text(currentSnapshot.capabilitiesError.message)
+                            else -> when (val status = currentSnapshot.endpoints[endpoint]) {
+                                is TelemetryEndpointResult.Loaded -> status.rows.forEach { Text(it) }
+                                is TelemetryEndpointResult.Empty -> Text("Data belum tersedia untuk target ini.")
+                                is TelemetryEndpointResult.Failed -> Text(status.error.message)
+                                is TelemetryEndpointResult.Unsupported, null -> Text("Dukungan belum terkonfirmasi pada host ini.")
+                            }
                         }
-                        if (endpoint == "host/benchmarkSummary") Text("P95 berpasangan mengukur selisih antarperlakuan, bukan waktu respons chat.")
+                        if (endpoint == "host/benchmarkSummary") {
+                            Text("P95 berpasangan mengukur selisih antarperlakuan, bukan waktu respons chat.")
+                        }
                     }
                 }
             }
