@@ -28,6 +28,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import androidx.compose.ui.test.performScrollTo
 import org.junit.Rule
 import org.junit.Test
 
@@ -214,7 +215,7 @@ class ComposerDictationTest {
         compose.onNodeWithText(text(R.string.voice_language_follow_app)).assertIsDisplayed()
         compose.onNodeWithText(text(R.string.voice_language_device)).assertIsDisplayed()
         compose.onNodeWithText("Português").assertIsDisplayed()
-        compose.onNodeWithText("ไทย").performClick()
+        compose.onNodeWithText("ไทย").performScrollTo().assertIsDisplayed().performClick()
         compose.waitForIdle()
         assertEquals("th", language)
     }

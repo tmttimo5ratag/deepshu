@@ -38,6 +38,7 @@ import com.labteto.dshmobile.ui.theme.DshTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import androidx.compose.ui.test.SemanticsMatcher
 import org.junit.Rule
 import org.junit.Test
 
@@ -74,6 +75,16 @@ class SelectionDismissTest {
     }
 
     private val toolbar = RecordingToolbar()
+
+    // Compose can use the platform context menu without invoking LocalTextToolbar.
+    // Observe the selection handles themselves on that path, including their removal.
+    private val handle = SemanticsMatcher("text selection handle") { node ->
+        node.config.any { it.key.name == "SelectionHandleInfo" }
+    }
+
+    private fun selectionVisible(): Boolean =
+        toolbar.shown || compose.onAllNodes(handle, useUnmergedTree = true)
+            .fetchSemanticsNodes().isNotEmpty()
 
     private val first = "First paragraph of the reply, plain prose to select."
     private val second = "Second paragraph of the reply, also plain prose."
@@ -123,7 +134,8 @@ class SelectionDismissTest {
         compose.onNodeWithText(textStart, substring = true, useUnmergedTree = true)
 
     private fun select(textStart: String) {
-        textNode(textStart).performTouchInput { longClick() }
+        // Hit a word on the first line instead of whitespace near a line break.
+        textNode(textStart).performTouchInput { longClick(androidx.compose.ui.geometry.Offset(20f, 20f)) }
         compose.waitForIdle()
     }
 
@@ -138,29 +150,29 @@ class SelectionDismissTest {
 
         select("First paragraph")
 
-        assertTrue("Holding a word should select it and show Copy / Select all", toolbar.shown)
+        assertTrue("Holding a word should select it and show Copy / Select all", selectionVisible())
     }
 
     @Test
     fun tappingAnotherParagraphClearsTheSelection() {
         transcript(listOf(assistant(2, text(first), text(second))))
         select("First paragraph")
-        assertTrue(toolbar.shown)
+        assertTrue(selectionVisible())
 
         tap("Second paragraph")
 
-        assertFalse("The highlight, handles and toolbar should be gone", toolbar.shown)
+        assertFalse("The highlight, handles and toolbar should be gone", selectionVisible())
     }
 
     @Test
     fun tappingTheSameParagraphClearsTheSelection() {
         transcript(listOf(assistant(2, text(first), text(second))))
         select("First paragraph")
-        assertTrue(toolbar.shown)
+        assertTrue(selectionVisible())
 
         tap("First paragraph")
 
-        assertFalse(toolbar.shown)
+        assertFalse(selectionVisible())
     }
 
     @Test
@@ -171,10 +183,10 @@ class SelectionDismissTest {
         compose.onNodeWithText(thought, substring = true).assertExists()
 
         select("First paragraph")
-        assertTrue(toolbar.shown)
+        assertTrue(selectionVisible())
         tap(thought)
 
-        assertFalse("A tap inside an expanded card used to leave the selection up", toolbar.shown)
+        assertFalse("A tap inside an expanded card used to leave the selection up", selectionVisible())
     }
 
     @Test
@@ -184,23 +196,23 @@ class SelectionDismissTest {
         compose.waitForIdle()
 
         select(thought)
-        assertTrue(toolbar.shown)
+        assertTrue(selectionVisible())
         tap("First paragraph")
 
-        assertFalse(toolbar.shown)
+        assertFalse(selectionVisible())
     }
 
     @Test
     fun theTapThatClearsASelectionStillReachesWhatItLandedOn() {
         transcript(listOf(assistant(2, reasoning(thought), text(first))))
         select("First paragraph")
-        assertTrue(toolbar.shown)
+        assertTrue(selectionVisible())
 
         // The header is a button that opens the panel. It must still open on the tap that clears.
         compose.onNodeWithText(string(R.string.chat_thought_process)).performClick()
         compose.waitForIdle()
 
-        assertFalse(toolbar.shown)
+        assertFalse(selectionVisible())
         compose.onNodeWithText(thought, substring = true).assertExists()
     }
 
@@ -228,6 +240,6 @@ class SelectionDismissTest {
 
         // No selection was live, so the keyboard stays with the draft.
         compose.onNode(hasSetTextAction()).assertIsFocused()
-        assertEquals(false, toolbar.shown)
+        assertEquals(false, selectionVisible())
     }
 }
