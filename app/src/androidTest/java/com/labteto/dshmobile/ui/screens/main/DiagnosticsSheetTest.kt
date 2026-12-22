@@ -50,6 +50,40 @@ class DiagnosticsSheetTest {
     }
 
     @Test
+    fun previewHidesIdentityAndResetsCaptureOnSimulationAndReopen() {
+        val repository = DiagnosticsRepository(FakeUiGateway())
+        val controller = DiagnosticsController(repository, "PRIVATE", true, { 0L }, pollIntervalMs = 60_000L)
+        compose.setContent {
+            DshTheme {
+                DiagnosticsSheetBody(
+                    controller, repository, "PRIVATE", "PRIVATE", "PRIVATE", emptyList(),
+                    "PRIVATE", "PRIVATE", "CONNECTED", {}, {}, {},
+                )
+            }
+        }
+        fun click(label: String) {
+            compose.onNodeWithText(label).performScrollTo().performClick()
+            compose.waitForIdle()
+        }
+        compose.onNodeWithText("Perluas").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Tangkapan").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("PRIVATE", substring = true).assertDoesNotExist()
+        click("Screenshot OFF")
+        compose.onNodeWithText("Screenshot ON").assertExists()
+        click("Coba simulasi")
+        compose.onNodeWithText("SIMULASI · DATA SINTETIS").assertExists()
+        compose.onNodeWithText("Total peristiwa · 24").assertExists()
+        click("Screenshot OFF")
+        click("Kembali ke diagnostik")
+        compose.onNodeWithText("Tangkapan").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Screenshot OFF").assertExists()
+        compose.onNodeWithText("Total peristiwa · 0").assertExists()
+    }
+
+    @Test
     fun metadataDetailHidesCanaryFragmentsAndUnknownFields() {
         val canaryFragment = "CANARY_UI_FRAGMENT_A01"
         val canaryField = "CANARY_UI_UNKNOWN_A07"
