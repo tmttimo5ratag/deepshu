@@ -94,6 +94,28 @@ jobs:
           print('TOTAL tests=%d failures=%d errors=%d skipped=%d' % (grand['tests'], grand['failures'], grand['errors'], grand['skipped']))
           PY
 
+      - name: Lint (both distributions)
+        # The repo already pins MissingTranslation/ImpliedQuantity to error in app/build.gradle.kts,
+        # so lint is a real gate here, not a style report. Both flavours are linted because the
+        # github and play distributions differ in manifest and updater code.
+        run: ./gradlew :app:lintGithubDebug :app:lintPlayDebug --no-daemon
+
+      - name: Fail when lint did not actually run
+        # Same anti-false-green rule as the test gate: lint that produced no report is not a pass.
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob, sys
+          roots = {
+              'lintGithubDebug': 'app/build/reports/lint-results-githubDebug.xml',
+              'lintPlayDebug': 'app/build/reports/lint-results-playDebug.xml',
+          }
+          for name, path in roots.items():
+              if not glob.glob(path):
+                  sys.exit('%s produced no lint report at %s' % (name, path))
+              print('%-20s report ok: %s' % (name, path))
+          PY
+
       - name: Build github debug APK
         run: ./gradlew :app:assembleGithubDebug --no-daemon
 
@@ -117,6 +139,10 @@ jobs:
             app/build/outputs/apk/github/release/app-github-release-unsigned.apk
             ${{ runner.temp }}/SHA256SUMS.txt
             app/build/reports/tests/**
+            app/build/reports/lint-results-githubDebug.html
+            app/build/reports/lint-results-githubDebug.xml
+            app/build/reports/lint-results-playDebug.html
+            app/build/reports/lint-results-playDebug.xml
           if-no-files-found: warn
 
   # Conformance is NOT run on regular CI: it needs a prebuilt harness checkout
