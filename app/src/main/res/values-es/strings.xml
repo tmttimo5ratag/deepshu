@@ -460,7 +460,7 @@
     <string name="preset_new_default_unavailable">Este harness no guarda un modo predeterminado para sesiones nuevas.</string>
     <string name="quota_compact_day">d</string>
     <string name="quota_compact_hour">h</string>
-    <string name="quota_compact_minute">m</string>
+    <string name="quota_compact_minute">min</string>
     <string name="quota_compact_session">5h</string>
     <string name="quota_compact_week">sem</string>
     <string name="security_entry_title">Aviso de seguridad</string>

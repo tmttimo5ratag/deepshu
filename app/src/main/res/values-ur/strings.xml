@@ -460,7 +460,7 @@
     <string name="preset_new_default_unavailable">یہ ہارنیس نئے سیشن کے لیے طے شدہ موڈ محفوظ نہیں رکھتا۔</string>
     <string name="quota_compact_day">دن</string>
     <string name="quota_compact_hour">گھ</string>
-    <string name="quota_compact_minute">من</string>
+    <string name="quota_compact_minute">منٹ</string>
     <string name="quota_compact_session">5گھ</string>
     <string name="quota_compact_week">ہفتہ</string>
     <string name="security_entry_title">حفاظتی اطلاع</string>

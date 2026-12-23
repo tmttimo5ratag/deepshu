@@ -461,8 +461,8 @@
     <string name="quota_compact_day">ي</string>
     <string name="quota_compact_hour">س</string>
     <string name="quota_compact_minute">د</string>
-    <string name="quota_compact_session">5س</string>
-    <string name="quota_compact_week">أسبوع</string>
+    <string name="quota_compact_session">٥س</string>
+    <string name="quota_compact_week">أسب</string>
     <string name="security_entry_title">تنبيه أمني</string>
     <string name="security_entry_body">تتطلب هذه الإعدادات المسبقة قراءة تنبيهها الأمني وقبوله قبل استخدامها.</string>
     <string name="security_entry_confirm">أفهم وأوافق</string>
