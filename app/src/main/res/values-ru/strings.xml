@@ -445,4 +445,27 @@
     <string name="support_tip_pending">Спасибо! Чаевые поступят, как только платёж пройдёт.</string>
     <string name="support_tip_unavailable">Сейчас чаевые недоступны.</string>
     <string name="support_sponsor_row">Поддержать на GitHub</string>
+    <string name="subagents_count">В работе: %1$d из %2$d</string>
+    <string name="subagents_count_no_limit">В работе: %1$d</string>
+    <string name="subagents_started">Запущен %1$s</string>
+    <string name="settings_update_no_release">Релиз ещё не опубликован.</string>
+    <string name="preset_mode_active">Активный режим</string>
+    <string name="preset_mode_locked">Harness фиксирует режим после запуска сессии. Запустите новую сессию, чтобы выбрать другой.</string>
+    <string name="preset_new_default_title">Режим для новых сессий</string>
+    <string name="preset_new_default_hint">Какой режим использует сессия, запущенная без выбора.</string>
+    <string name="preset_new_default_always">Всегда режим по умолчанию</string>
+    <string name="preset_new_default_last">Режим последней сессии</string>
+    <string name="preset_new_default_last_workspace">Последний режим в том же проекте</string>
+    <string name="preset_new_default_failed">Harness не принял этот выбор.</string>
+    <string name="preset_new_default_unavailable">Этот harness не сохраняет режим по умолчанию для новых сессий.</string>
+    <string name="quota_compact_day">д</string>
+    <string name="quota_compact_hour">ч</string>
+    <string name="quota_compact_minute">м</string>
+    <string name="quota_compact_session">5ч</string>
+    <string name="quota_compact_week">нед</string>
+    <string name="security_entry_title">Уведомление безопасности</string>
+    <string name="security_entry_body">Этот пресет требует прочитать и принять уведомление безопасности перед использованием.</string>
+    <string name="security_entry_confirm">Я понимаю и согласен</string>
+    <string name="security_entry_cancel">Отмена</string>
+    <string name="security_entry_waiting">Ожидание периода чтения…</string>
 </resources>

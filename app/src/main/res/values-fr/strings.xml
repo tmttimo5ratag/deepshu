@@ -445,4 +445,27 @@
     <string name="support_tip_pending">Merci ! Votre pourboire sera envoyé dès que le paiement sera validé.</string>
     <string name="support_tip_unavailable">Les pourboires ne sont pas disponibles pour le moment.</string>
     <string name="support_sponsor_row">Soutenir sur GitHub</string>
+    <string name="subagents_count">En cours : %1$d sur %2$d</string>
+    <string name="subagents_count_no_limit">En cours : %1$d</string>
+    <string name="subagents_started">Démarré %1$s</string>
+    <string name="settings_update_no_release">Aucune version n\'a encore été publiée.</string>
+    <string name="preset_mode_active">Mode actif</string>
+    <string name="preset_mode_locked">Le harness verrouille un mode dès qu\'une session a démarré. Démarrez une nouvelle session pour en choisir un autre.</string>
+    <string name="preset_new_default_title">Mode des nouvelles sessions</string>
+    <string name="preset_new_default_hint">Le mode suivi par une session démarrée sans en choisir un.</string>
+    <string name="preset_new_default_always">Toujours le mode par défaut</string>
+    <string name="preset_new_default_last">Le mode de la dernière session</string>
+    <string name="preset_new_default_last_workspace">Le dernier mode dans le même projet</string>
+    <string name="preset_new_default_failed">Le harness n\'a pas accepté ce choix.</string>
+    <string name="preset_new_default_unavailable">Ce harness ne conserve pas de mode par défaut pour les nouvelles sessions.</string>
+    <string name="quota_compact_day">j</string>
+    <string name="quota_compact_hour">h</string>
+    <string name="quota_compact_minute">min</string>
+    <string name="quota_compact_session">5h</string>
+    <string name="quota_compact_week">sem</string>
+    <string name="security_entry_title">Avis de sécurité</string>
+    <string name="security_entry_body">Ce preset exige que vous lisiez et acceptiez son avis de sécurité avant de pouvoir l\'utiliser.</string>
+    <string name="security_entry_confirm">Je comprends et j\'accepte</string>
+    <string name="security_entry_cancel">Annuler</string>
+    <string name="security_entry_waiting">En attente du temps de lecture…</string>
 </resources>

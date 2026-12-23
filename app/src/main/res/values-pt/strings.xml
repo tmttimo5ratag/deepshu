@@ -445,4 +445,27 @@
     <string name="support_tip_pending">Obrigado! Sua gorjeta será enviada assim que o pagamento for confirmado.</string>
     <string name="support_tip_unavailable">As gorjetas não estão disponíveis agora.</string>
     <string name="support_sponsor_row">Apoiar no GitHub</string>
+    <string name="subagents_count">Trabalhando: %1$d de %2$d</string>
+    <string name="subagents_count_no_limit">Trabalhando: %1$d</string>
+    <string name="subagents_started">Iniciado %1$s</string>
+    <string name="settings_update_no_release">Nenhuma versão foi publicada ainda.</string>
+    <string name="preset_mode_active">Modo ativo</string>
+    <string name="preset_mode_locked">O harness fixa um modo assim que uma sessão começa. Inicie uma nova sessão para escolher outro.</string>
+    <string name="preset_new_default_title">Modo para novas sessões</string>
+    <string name="preset_new_default_hint">Qual modo uma sessão iniciada sem escolha segue.</string>
+    <string name="preset_new_default_always">Sempre o modo padrão</string>
+    <string name="preset_new_default_last">O modo da última sessão</string>
+    <string name="preset_new_default_last_workspace">O último modo no mesmo projeto</string>
+    <string name="preset_new_default_failed">O harness não aceitou essa escolha.</string>
+    <string name="preset_new_default_unavailable">Este harness não mantém um modo padrão para novas sessões.</string>
+    <string name="quota_compact_day">d</string>
+    <string name="quota_compact_hour">h</string>
+    <string name="quota_compact_minute">m</string>
+    <string name="quota_compact_session">5h</string>
+    <string name="quota_compact_week">sem</string>
+    <string name="security_entry_title">Aviso de segurança</string>
+    <string name="security_entry_body">Este preset exige que você leia e aceite o aviso de segurança antes de usá-lo.</string>
+    <string name="security_entry_confirm">Entendo e concordo</string>
+    <string name="security_entry_cancel">Cancelar</string>
+    <string name="security_entry_waiting">Aguardando o período de leitura…</string>
 </resources>
