@@ -1,0 +1,248 @@
+name: Instrumentation (androidTest)
+
+# G7: fork-build.yml compiles the androidTest sources but never executes them, so an instrumentation
+# test could fail — or rot — without anyone noticing. This workflow is separate on purpose: the APK
+# build and unit-test gate must not depend on an emulator job, and an emulator failure must not mask
+# a build failure.
+#
+# Runs on GitHub-hosted ubuntu-latest with KVM. Nothing is built on a developer PC.
+# A green run here is NOT a phone acceptance pass: behaviour that depends on real hardware, the real
+# clipboard, real screen capture and real rotation stays DEVICE_REQUIRED.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'ci/android-regression-r5-*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: instrumentation-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Priority classes first: the R5 surfaces plus the window/dialog/clipboard behaviour R5 touches.
+  # Keep this as one comma-separated line: Gradle takes it as a runner argument, not a shell word.
+  PRIORITY_CLASSES: >-
+    com.labteto.dshmobile.ui.screens.main.SheetScreenshotTest,com.labteto.dshmobile.ui.screens.main.HoldGestureTest,com.labteto.dshmobile.ui.components.DsFullScreenRotationTest,com.labteto.dshmobile.ui.components.DsFullScreenDialogInsetsTest,com.labteto.dshmobile.ui.components.DsDialogDismissTest,com.labteto.dshmobile.ui.components.DsBottomSheetCloseTest,com.labteto.dshmobile.ui.components.DsCardPressTest,com.labteto.dshmobile.ui.screens.main.SelectionDismissTest
+  APP_ID: com.deepshu.mobile.debug
+
+jobs:
+  instrumented:
+    name: Instrumented tests (emu API 35 x86_64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12 # v4.7.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        # android-actions/setup-android v3.2.2
+        # The action's default "tools" package no longer exists in current cmdline-tools
+        # repositories, so the packages are listed explicitly, same as fork-build.yml. `emulator`
+        # and a system image are added here because this job runs an AVD.
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0 emulator'
+          accept-android-sdk-licenses: true
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@18f1c6724d5bcb313b5c5ef536430a31e5c5b455 # v4.1.0
+
+      - name: Validate Gradle wrapper
+        run: ./gradlew --version
+
+      - name: Enable KVM acceleration
+        # /dev/kvm exists on ubuntu-latest but is root-owned; the emulator needs the runner user to
+        # open it. Without this the x86_64 image falls back to software emulation and either times
+        # out on boot or drags the tests into ANR territory.
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
+      - name: AVD cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-api35-x86_64-pixel6-v1
+
+      - name: Create AVD snapshot for caching
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          emulator-boot-timeout: 900
+          script: echo "AVD snapshot created."
+
+      - name: Run instrumented tests and collect evidence
+        # One emulator boot for the whole job. Everything that needs a live device must happen inside
+        # this script: the emulator is torn down when the script returns, so a later adb call would
+        # find no device and silently write an empty logcat.
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          emulator-boot-timeout: 900
+          script: |
+            set -o pipefail
+            mkdir -p _evidence/sheets
+            adb wait-for-device
+            adb shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
+            adb shell input keyevent 82 || true
+
+            echo "=== emulator ==="
+            adb shell getprop ro.build.version.sdk
+            adb shell getprop ro.product.cpu.abi
+            adb shell wm size
+            adb shell wm density
+
+            echo "=== priority classes ==="
+            ./gradlew :app:connectedGithubDebugAndroidTest --no-daemon "-Pandroid.testInstrumentationRunnerArguments.class=$PRIORITY_CLASSES"
+            echo "PRIORITY_EXIT=0" >> _evidence/priority-exit.txt
+            # Keep this run's XML separate: the full-suite run below overwrites the same output dir.
+            cp -r app/build/outputs/androidTest-results/connected _evidence/priority-results
+
+            # Screenshots written by SheetScreenshotTest into the app's own storage.
+            for f in $(adb shell run-as "$APP_ID" ls files/sheets 2>/dev/null | tr -d '\r'); do
+              adb exec-out run-as "$APP_ID" cat "files/sheets/$f" > "_evidence/sheets/$f" || true
+            done
+
+            echo "=== full suite ==="
+            ./gradlew :app:connectedGithubDebugAndroidTest --no-daemon
+            echo "FULL_EXIT=0" >> _evidence/full-exit.txt
+
+            echo "=== device state ==="
+            adb devices -l > _evidence/devices.txt || true
+            adb shell getprop > _evidence/getprop.txt || true
+            adb shell wm size > _evidence/wm-size.txt || true
+            adb shell wm density > _evidence/wm-density.txt || true
+            adb shell dumpsys window > _evidence/window.txt || true
+            adb logcat -d -v threadtime > _evidence/logcat.txt || true
+            adb logcat -d -v threadtime '*:E' > _evidence/logcat-errors.txt || true
+            ls -l _evidence _evidence/sheets
+
+      - name: Verify tests actually executed and passed
+        # The whole point of this gate: a green Gradle run that executed nothing is a failure.
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob, sys, xml.etree.ElementTree as ET
+
+          files = sorted(glob.glob(
+              'app/build/outputs/androidTest-results/connected/**/*.xml', recursive=True))
+          files += sorted(glob.glob('_evidence/priority-results/**/*.xml', recursive=True))
+          if not files:
+              print('NO instrumentation XML produced -> FAIL'); sys.exit(1)
+
+          total = fail = skip = 0
+          failed_ids, skipped_ids, classes = [], [], set()
+          seen = set()
+          for f in files:
+              root = ET.parse(f).getroot()
+              for suite in ([root] if root.tag == 'testsuite' else root.iter('testsuite')):
+                  if suite.get('name'):
+                      classes.add(suite.get('name'))
+              for tc in root.iter('testcase'):
+                  cls = tc.get('classname') or ''
+                  name = tc.get('name') or ''
+                  # The priority run is copied to _evidence/ and the full suite reuses the same
+                  # classes, so count each test id once instead of inflating the total.
+                  tid = f'{cls}#{name}'
+                  if tid in seen:
+                      continue
+                  seen.add(tid)
+                  total += 1
+                  if cls:
+                      classes.add(cls)
+                  if tc.find('failure') is not None or tc.find('error') is not None:
+                      fail += 1
+                      failed_ids.append(f'{cls}#{name}')
+                  if tc.find('skipped') is not None:
+                      skip += 1
+                      skipped_ids.append(f'{cls}#{name}')
+
+          print(f'xml_files={len(files)} tests={total} failures={fail} skipped={skip} classes={len(classes)}')
+          for c in sorted(classes):
+              print(f'  class {c}')
+          for i in failed_ids:
+              print(f'  FAILED {i}')
+          for i in skipped_ids:
+              print(f'  SKIPPED {i}')
+
+          if total == 0:
+              print('ZERO TESTS EXECUTED -> FAIL'); sys.exit(1)
+          if fail:
+              print('FAILURES PRESENT -> FAIL'); sys.exit(1)
+
+          required = {
+              'com.labteto.dshmobile.ui.screens.main.SheetScreenshotTest',
+              'com.labteto.dshmobile.ui.screens.main.HoldGestureTest',
+          }
+          missing = required - classes
+          if missing:
+              print(f'REQUIRED CLASSES NOT EXECUTED -> FAIL {sorted(missing)}'); sys.exit(1)
+          print('PASS: tests executed, required classes present, zero failures')
+          PY
+
+      - name: Capture APK SHA256
+        if: always()
+        run: |
+          mkdir -p _evidence
+          find app/build/outputs/apk/androidTest -name '*.apk' -exec sha256sum {} \; > _evidence/apk-sha256.txt 2>/dev/null || true
+          find app/build/outputs/apk/github -name '*.apk' -exec sha256sum {} \; >> _evidence/apk-sha256.txt 2>/dev/null || true
+          cat _evidence/apk-sha256.txt
+
+      - name: Write run metadata
+        if: always()
+        run: |
+          mkdir -p _evidence
+          {
+            echo "run_id=${{ github.run_id }}"
+            echo "run_number=${{ github.run_number }}"
+            echo "run_attempt=${{ github.run_attempt }}"
+            echo "commit_sha=${{ github.sha }}"
+            echo "ref=${{ github.ref }}"
+            echo "workflow=${{ github.workflow }}"
+            echo "runner=${{ runner.os }}"
+            echo "api_level=35"
+            echo "abi=x86_64"
+            echo "profile=pixel_6"
+          } > _evidence/run-metadata.txt
+          cat _evidence/run-metadata.txt
+
+      - name: Upload instrumentation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: android-instrumentation-evidence
+          path: |
+            _evidence/
+            app/build/outputs/androidTest-results/
+            app/build/reports/androidTests/
+          if-no-files-found: warn
+          retention-days: 30
