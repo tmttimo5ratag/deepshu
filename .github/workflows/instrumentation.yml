@@ -30,7 +30,9 @@ env:
   # PROBE BRANCH OVERRIDE: the three diagnostic probes only. The acceptance branch keeps its own
   # PRIORITY_CLASSES list untouched; this branch exists to measure the platform.
   PRIORITY_CLASSES: >-
-    com.labteto.dshmobile.ui.screens.main.SelectionMechanismProbeTest
+    com.labteto.dshmobile.ui.screens.main.SelectionMechanismProbeTest,
+    com.labteto.dshmobile.ui.screens.main.SelectionToolbarControlProbeTest,
+    com.labteto.dshmobile.ui.screens.main.HoldSummaryTextProbeTest
   APP_ID: com.deepshu.mobile.debug
 
 jobs:
