@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.ClipboardManager
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -90,8 +91,19 @@ class HoldGestureTest {
         compose.waitForIdle()
     }
 
+    /**
+     * Hold the row whose text carries [text].
+     *
+     * A tool row's summary is technical text and the transcript wraps it in bidi isolates
+     * (`technicalDisplay` -> `\u2066…\u2069`, see ChatNodeItem's summary branch), so an exact-match
+     * query cannot find it even though the text is on screen. The contract these tests care about is
+     * that the row *shows* the description, so the lookup tolerates the isolation marks — and still
+     * insists on exactly one matching row, so a duplicated or missing row fails the same way it did.
+     */
     private fun holdOn(text: String) {
-        compose.onNodeWithText(text).performTouchInput { longClick() }
+        val rows = compose.onAllNodes(hasText(text, substring = true))
+        assertEquals("expected exactly one row showing '$text'", 1, rows.fetchSemanticsNodes().size)
+        rows[0].performTouchInput { longClick() }
         compose.waitForIdle()
     }
 
