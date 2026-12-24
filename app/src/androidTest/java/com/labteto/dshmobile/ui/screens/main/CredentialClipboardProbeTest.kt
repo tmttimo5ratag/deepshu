@@ -20,8 +20,6 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.keyDown
-import androidx.compose.ui.input.key.keyUp
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -76,11 +74,11 @@ class CredentialClipboardProbeTest {
         compose.onNodeWithText(secret).requestFocus()
         compose.waitForIdle()
         compose.onNodeWithText(secret).performKeyInput {
-            keyDown(Key.CtrlLeft); keyDown(Key.A); keyUp(Key.A); keyUp(Key.CtrlLeft)
+            withKeyDown(Key.CtrlLeft) { pressKey(Key.A) }
         }
         compose.waitForIdle()
         compose.onNodeWithText(secret).performKeyInput {
-            keyDown(Key.CtrlLeft); keyDown(Key.C); keyUp(Key.C); keyUp(Key.CtrlLeft)
+            withKeyDown(Key.CtrlLeft) { pressKey(Key.C) }
         }
         compose.waitForIdle()
         report(label, "clipboard" to clipboardText())

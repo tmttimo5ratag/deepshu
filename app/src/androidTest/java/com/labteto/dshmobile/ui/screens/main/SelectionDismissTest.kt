@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.contextmenu.provider.LocalTextContextMenuToolbarProvider
+import androidx.compose.foundation.text.contextmenu.provider.TextContextMenuDataProvider
+import androidx.compose.foundation.text.contextmenu.provider.TextContextMenuProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -15,10 +18,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.platform.LocalTextToolbar
-import androidx.compose.ui.platform.TextToolbar
-import androidx.compose.ui.platform.TextToolbarStatus
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
@@ -35,6 +34,7 @@ import com.labteto.dshmobile.core.session.ChatBlock
 import com.labteto.dshmobile.core.session.ChatNode
 import com.labteto.dshmobile.core.session.ConversationSnapshot
 import com.labteto.dshmobile.ui.theme.DshTheme
+import kotlinx.coroutines.suspendCancellableCoroutine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -50,9 +50,22 @@ import org.junit.Test
  * change with it: the tap still reaches what it landed on, a draft keeps its focus when nothing is
  * selected, and the long press that starts a selection does not end it.
  *
- * The toolbar is a recording fake: it is what the platform shows (Copy / Select all) while a
- * selection is live, and it is told to hide when the selection is released, so it is the one
- * observable of a selection that does not depend on how the container is built.
+ * ## Why the observable is a context menu provider, not a TextToolbar
+ *
+ * These tests used to watch `LocalTextToolbar`: a `RecordingToolbar : TextToolbar` recorded that
+ * `showMenu` was called. On Compose foundation 1.11.2 that is no longer the path a selection takes.
+ * A diagnostic run (51610531480) selected text in a bare `SelectionContainer` and its logcat shows
+ * the menu appearing through
+ * `AndroidTextContextMenuToolbarProvider.startActionMode` -> `TextToolbarHelperApi23.startActionMode`
+ * -> `FloatingActionMode` -> `LocalFloatingToolbarPopup.show` (a `PopupDecorView` 461x168 px), while
+ * `showMenu` was never called at all — all six "selection is live" assertions failed on a
+ * mechanism that had stopped being the mechanism, not on a broken product.
+ *
+ * The replacement watches what the platform now actually invokes: `TextContextMenuProvider`.
+ * `showTextContextMenu` is a suspending call that stays suspended while the menu is on screen, so
+ * "entry = shown" and "cancellation = released" is the same lifecycle the old `shown`/`hide` pair
+ * modelled, measured on the real path. Every assertion below is unchanged, so a real regression in
+ * clearing a selection still fails these tests.
  */
 class SelectionDismissTest {
     @get:Rule val compose = createComposeRule()
@@ -60,20 +73,28 @@ class SelectionDismissTest {
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
     private fun string(id: Int) = context.getString(id)
 
-    private class RecordingToolbar : TextToolbar {
-        var shown = false
-        override val status: TextToolbarStatus get() = if (shown) TextToolbarStatus.Shown else TextToolbarStatus.Hidden
-        override fun hide() { shown = false }
-        override fun showMenu(
-            rect: Rect,
-            onCopyRequested: (() -> Unit)?,
-            onPasteRequested: (() -> Unit)?,
-            onCutRequested: (() -> Unit)?,
-            onSelectAllRequested: (() -> Unit)?,
-        ) { shown = true }
+    /**
+     * Stands in for the platform's context menu and records its lifetime.
+     *
+     * `shown` becomes true when the platform asks for the menu to be displayed, and false when the
+     * session is cancelled — which is what the selection machinery does the moment the selection is
+     * cleared. A container that fails to clear leaves this suspended, and the assertion fails.
+     */
+    private class RecordingContextMenuProvider : TextContextMenuProvider {
+        @Volatile var shown = false
+
+        override suspend fun showTextContextMenu(textContextMenuDataProvider: TextContextMenuDataProvider) {
+            shown = true
+            try {
+                suspendCancellableCoroutine<Unit> { }
+            } finally {
+                shown = false
+            }
+        }
     }
 
-    private val toolbar = RecordingToolbar()
+    private val provider = RecordingContextMenuProvider()
+
 
     private val first = "First paragraph of the reply, plain prose to select."
     private val second = "Second paragraph of the reply, also plain prose."
@@ -111,7 +132,7 @@ class SelectionDismissTest {
 
     private fun transcript(nodes: List<ChatNode>) {
         compose.setContent {
-            CompositionLocalProvider(LocalTextToolbar provides toolbar) { Transcript(nodes) }
+            CompositionLocalProvider(LocalTextContextMenuToolbarProvider provides provider) { Transcript(nodes) }
         }
         compose.waitForIdle()
     }
@@ -138,29 +159,29 @@ class SelectionDismissTest {
 
         select("First paragraph")
 
-        assertTrue("Holding a word should select it and show Copy / Select all", toolbar.shown)
+        assertTrue("Holding a word should select it and show Copy / Select all", provider.shown)
     }
 
     @Test
     fun tappingAnotherParagraphClearsTheSelection() {
         transcript(listOf(assistant(2, text(first), text(second))))
         select("First paragraph")
-        assertTrue(toolbar.shown)
+        assertTrue(provider.shown)
 
         tap("Second paragraph")
 
-        assertFalse("The highlight, handles and toolbar should be gone", toolbar.shown)
+        assertFalse("The highlight, handles and toolbar should be gone", provider.shown)
     }
 
     @Test
     fun tappingTheSameParagraphClearsTheSelection() {
         transcript(listOf(assistant(2, text(first), text(second))))
         select("First paragraph")
-        assertTrue(toolbar.shown)
+        assertTrue(provider.shown)
 
         tap("First paragraph")
 
-        assertFalse(toolbar.shown)
+        assertFalse(provider.shown)
     }
 
     @Test
@@ -171,10 +192,10 @@ class SelectionDismissTest {
         compose.onNodeWithText(thought, substring = true).assertExists()
 
         select("First paragraph")
-        assertTrue(toolbar.shown)
+        assertTrue(provider.shown)
         tap(thought)
 
-        assertFalse("A tap inside an expanded card used to leave the selection up", toolbar.shown)
+        assertFalse("A tap inside an expanded card used to leave the selection up", provider.shown)
     }
 
     @Test
@@ -184,23 +205,23 @@ class SelectionDismissTest {
         compose.waitForIdle()
 
         select(thought)
-        assertTrue(toolbar.shown)
+        assertTrue(provider.shown)
         tap("First paragraph")
 
-        assertFalse(toolbar.shown)
+        assertFalse(provider.shown)
     }
 
     @Test
     fun theTapThatClearsASelectionStillReachesWhatItLandedOn() {
         transcript(listOf(assistant(2, reasoning(thought), text(first))))
         select("First paragraph")
-        assertTrue(toolbar.shown)
+        assertTrue(provider.shown)
 
         // The header is a button that opens the panel. It must still open on the tap that clears.
         compose.onNodeWithText(string(R.string.chat_thought_process)).performClick()
         compose.waitForIdle()
 
-        assertFalse(toolbar.shown)
+        assertFalse(provider.shown)
         compose.onNodeWithText(thought, substring = true).assertExists()
     }
 
@@ -208,7 +229,7 @@ class SelectionDismissTest {
     fun aTapOnTheTranscriptLeavesADraftsFocusAloneWhenNothingIsSelected() {
         val draftFocus = FocusRequester()
         compose.setContent {
-            CompositionLocalProvider(LocalTextToolbar provides toolbar) {
+            CompositionLocalProvider(LocalTextContextMenuToolbarProvider provides provider) {
                 Column(Modifier.fillMaxWidth()) {
                     var draft by remember { mutableStateOf("") }
                     BasicTextField(
@@ -228,6 +249,6 @@ class SelectionDismissTest {
 
         // No selection was live, so the keyboard stays with the draft.
         compose.onNode(hasSetTextAction()).assertIsFocused()
-        assertEquals(false, toolbar.shown)
+        assertEquals(false, provider.shown)
     }
 }
