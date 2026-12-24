@@ -1,0 +1,182 @@
+{
+  "schema": "g7-ci-run-manifest/1.0",
+  "generated_at_note": "Generated from gh run list + downloaded XML in this session. Values not read from an artifact are marked null.",
+  "repo": "tmttimo5ratag/deepshu",
+  "workflow": ".github/workflows/instrumentation.yml",
+  "suite_superset_note": "Each run artifact contains three XML copies: connected-run, priority-results, full-results. Suite size is read from full-results only; the three must never be summed.",
+  "runs": [
+    {
+      "id": 51618975281,
+      "head_sha": "1be3b1c8",
+      "branch": "ci/g7-probe-*",
+      "kind": "probe",
+      "conclusion": "failure",
+      "tests": 277,
+      "failures": 9,
+      "skipped": 0,
+      "artifact_dir": "g7-r25/",
+      "log": "r25.log"
+    },
+    {
+      "id": 51623052753,
+      "head_sha": "78f6c2d4",
+      "branch": "ci/g7-probe-*",
+      "kind": "probe",
+      "conclusion": "failure",
+      "tests": 279,
+      "failures": 8,
+      "skipped": 0,
+      "artifact_dir": "g7-r26b/",
+      "log": "r26.log",
+      "note": "HoldSummaryTextProbeTest proved HoldGesture summary text is visible by substring, not by exact match"
+    },
+    {
+      "id": 51627068470,
+      "head_sha": "62c62e83",
+      "branch": "ci/g7-probe-*",
+      "kind": "probe",
+      "conclusion": "failure",
+      "tests": 285,
+      "failures": 8,
+      "skipped": 0,
+      "artifact_dir": "g7-r27/",
+      "log": "r27.log",
+      "note": "The 'eight failures' referenced by the ADDENDUM. Decomposition: HOLD-01, QST-01, QWF-01 + 5 diagnostic probes. CredentialClipboardAcceptanceTest 6/6 PASS in this run's full-results.",
+      "failure_ids": [
+        "HOLD-01",
+        "QST-01",
+        "QWF-01",
+        "PRB-01",
+        "PRB-02",
+        "PRB-03",
+        "PRB-04",
+        "PRB-05"
+      ]
+    },
+    {
+      "id": 51630649907,
+      "head_sha": "5ab462c2",
+      "branch": "ci/g7-probe-*",
+      "kind": "probe",
+      "conclusion": "failure",
+      "tests": 0,
+      "failures": null,
+      "skipped": null,
+      "note": "Compile failure - Unresolved reference 'onNode' at QuestionWindowFocusProbeTest.kt:17:33 in ui-test 1.11.2 (onNode/onAllNodes are member rules, not extensions). Identical on all 3 retry attempts; r28.log:1724",
+      "fixed_by": "30199181"
+    },
+    {
+      "id": 51632111516,
+      "head_sha": "30199181",
+      "branch": "ci/g7-probe-selection",
+      "kind": "probe",
+      "conclusion": "failure",
+      "tests": 286,
+      "failures": 7,
+      "skipped": 0,
+      "artifact_dir": "g7r29a/",
+      "priority_exit": 1,
+      "full_exit": 1,
+      "note": "HOLD-01 and QST-01 fixes land: failures drop 8->7, and both disappear from the failure list. Priority manifest: 12 tests, 2 failures (1 QWF probe + 1 QWF-01).",
+      "failure_ids": [
+        "QWF-01",
+        "PRB-01",
+        "PRB-02",
+        "PRB-03",
+        "PRB-04",
+        "PRB-05",
+        "QWF-PROBE-ARM"
+      ],
+      "priority_manifest": {
+        "tests": 12,
+        "failures": 2,
+        "passes": [
+          "QuestionCardStarvationTest#aLongQuestionLeavesRoomForTheAnswerControls",
+          "QuestionWindowFocusTest#inlineFocusReleasesWhenItsWindowLosesFocusAndReturnsOnForeground",
+          "HoldGestureTest#aTapOnABubbleStillDoesNothing",
+          "HoldGestureTest#rewindTargetsTheMessageThatWasHeld",
+          "HoldGestureTest#aScrollStartingOnABubbleOpensNothing",
+          "HoldGestureTest#theHoldIsAnAccessibilityAction",
+          "HoldGestureTest#holdingASentMessageCopiesItWhole",
+          "HoldGestureTest#rewindIsNotOfferedWithoutThePlugin",
+          "HoldGestureTest#editingASentMessageHandsItsTextToTheComposer",
+          "HoldGestureTest#holdingAToolCallCopiesTheCommandItRan"
+        ],
+        "fails": [
+          "QuestionWindowFocusProbeTest#measureWhatHappensAfterTheSheetCloseIsClicked",
+          "QuestionWindowFocusTest#expandedAnswerUsesDialogWindowInsteadOfUnfocusedParentWindow"
+        ]
+      }
+    },
+    {
+      "id": 51638198501,
+      "head_sha": "52968d78",
+      "branch": "ci/g7-probe-selection",
+      "kind": "probe",
+      "conclusion": null,
+      "tests": null,
+      "failures": null,
+      "skipped": null,
+      "note": "QWF-01 discriminator: three arms (waitForIdle+read / waitUntil-captured / exact sequence + onFocusChange report counter). In flight at manifest generation.",
+      "purpose": "Decide QWF-01 by measurement, not by raising a timeout."
+    },
+    {
+      "id": 51638608488,
+      "head_sha": "42ee8f87",
+      "branch": "ci/android-regression-r5-2933061d",
+      "kind": "acceptance",
+      "conclusion": null,
+      "tests": 274,
+      "failures": null,
+      "skipped": null,
+      "note": "Acceptance branch: validated patches only, zero probe classes, 274 @Test across 44 files. In flight at manifest generation.",
+      "content_verified": {
+        "probe_classes_present": false,
+        "test_count": 274,
+        "batch_batch_b_byte_identical_to_52968d78": true,
+        "batch_c_byte_identical_to_52968d78": true
+      }
+    }
+  ],
+  "classification": {
+    "SEC-01..07": "PRODUCT_SECURITY_REGRESSION - fixed, CredentialClipboardAcceptanceTest 6/6 PASS on 51627068470",
+    "HOLD-01": "HARNESS_DEFECT - proven, fix PASS on 51632111516",
+    "QST-01": "HARNESS_DEFECT - proven, fix PASS on 51632111516",
+    "QWF-01": "UNCLASSIFIED - one discriminator in flight",
+    "PRB-01..05": "PROBE_ONLY - never part of acceptance"
+  },
+  "gate_contract": {
+    "gradle_exit_not_recorded": "GRADLE EXIT CODE NOT RECORDED -> FAIL",
+    "gradle_exit_nonzero": "GRADLE EXIT NON-ZERO -> FAIL",
+    "zero_tests": "ZERO TESTS EXECUTED -> FAIL",
+    "failures_present": "FAILURES PRESENT -> FAIL",
+    "no_xml": "NO instrumentation XML produced -> FAIL",
+    "requires_credential_test": true,
+    "forbidden": [
+      "continue-on-error",
+      "exit-code manipulation",
+      "@Ignore",
+      "assumeTrue",
+      "assertion weakening",
+      "timeout raise without measurement"
+    ]
+  },
+  "environment": {
+    "runner": "ubuntu-latest (GitHub-hosted, KVM)",
+    "emulator": "37.3.10.0",
+    "emulator_args": "-port 5554 -avd test -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim",
+    "system_image": "system-images;android-35;default;x86_64",
+    "app_id": "com.deepshu.mobile.debug",
+    "concurrency": "group instrumentation-${github.ref}, cancel-in-progress false"
+  },
+  "dependencies": {
+    "compose_ui_android": "1.11.2",
+    "compose_foundation": "1.11.2",
+    "cmp_foundation": "1.11.1",
+    "material3": "1.4.0",
+    "bom": "2026.05.01",
+    "kotlin": "2.3.21",
+    "ui_android_aar_sha1": "b93fcd343586749358cd4ffea3fc334bfd40b37e"
+  },
+  "status": "NOT PASS"
+}
