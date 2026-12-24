@@ -81,6 +81,18 @@ class QuestionWindowFocusTest {
         compose.onNode(hasSetTextAction()).performScrollTo().requestFocus()
         compose.waitUntil { paused }
         compose.onNodeWithContentDescription(context.getString(R.string.common_close)).performClick()
-        compose.waitUntil { !paused }
+        // A bare waitUntil here is blind to this transition, and the reason is in the framework:
+        // AndroidComposeUiTestImpl.waitUntil only calls MainTestClock.advanceTimeByFrame() and
+        // Thread.sleep(10) per poll — it never calls waitForNextChoreographerFrame(). Closing the
+        // sheet tears down a Dialog window, and that teardown is delivered on a real Choreographer
+        // frame, so the poll kept reading paused=true for the whole budget (run 51638198501 arm 2:
+        // threw at 1075 ms with pausedAfter=true) while waitForIdle observed paused=false in the
+        // same gesture sequence (arm 1) and Compose reached idle (arm 3). waitForIdle inside the
+        // poll makes the read observe that frame; the 1000 ms budget and the assertion are the
+        // ones this test always had.
+        compose.waitUntil(timeoutMillis = 1_000) {
+            compose.waitForIdle()
+            !paused
+        }
     }
 }

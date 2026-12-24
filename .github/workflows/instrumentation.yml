@@ -210,6 +210,39 @@ jobs:
           if bad_exit:
               print(f'GRADLE EXIT NON-ZERO -> FAIL {bad_exit}'); sys.exit(1)
 
+          # QWF-01 repeat gate: the class that failed on a wait-mechanism mismatch is run five
+          # times in isolated instrumentation processes. A missing iteration, a non-zero rc or a
+          # failure in any of them is a failed gate, not a detail of the log.
+          repeat_exits = {}
+          try:
+              for line in open('_evidence/repeat-exit.txt'):
+                  k, _, v = line.strip().partition('=')
+                  if k.startswith('REPEAT_'):
+                      repeat_exits[k] = int(v)
+          except (OSError, ValueError):
+              repeat_exits = {}
+          repeat_runs = {}
+          for f in sorted(glob.glob('_evidence/repeat-results/**/*.xml', recursive=True)):
+              run = f.split('repeat-results/')[1].split('/')[0]
+              d = repeat_runs.setdefault(run, {'tests': 0, 'fail': 0, 'classes': set()})
+              for tc in ET.parse(f).getroot().iter('testcase'):
+                  d['tests'] += 1
+                  d['classes'].add((tc.get('classname') or '').split('.')[-1])
+                  if tc.find('failure') is not None or tc.find('error') is not None:
+                      d['fail'] += 1
+          print('repeat_exits=' + repr(repeat_exits))
+          for run in sorted(repeat_runs):
+              d = repeat_runs[run]
+              print(f'  repeat {run} tests={d["tests"]} failures={d["fail"]} classes={sorted(d["classes"])}')
+          if len(repeat_exits) < 5:
+              print(f'QWF REPEAT NOT EXECUTED 5 TIMES -> FAIL {sorted(repeat_exits)}'); sys.exit(1)
+          if any(v != 0 for v in repeat_exits.values()):
+              print(f'QWF REPEAT EXIT NON-ZERO -> FAIL {repeat_exits}'); sys.exit(1)
+          bad_runs = {k: v for k, v in repeat_runs.items() if v['tests'] == 0 or v['fail']}
+          if len(repeat_runs) < 5 or bad_runs:
+              print(f'QWF REPEAT RUNS INCOMPLETE -> FAIL {sorted(bad_runs)}'); sys.exit(1)
+          print('PASS: QWF-01 repeated 5x with zero failures')
+
           # A required class is a contract, not decoration: if it did not execute, the job fails.
           # CredentialClipboardAcceptanceTest is the P0 security acceptance for this branch — a
           # green run that silently skipped it would be exactly the false PASS EDBV forbids.

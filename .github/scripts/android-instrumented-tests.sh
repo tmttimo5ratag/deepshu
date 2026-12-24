@@ -48,6 +48,32 @@ adb shell settings put global window_animation_scale 0 2>/dev/null || true
 adb shell settings put global transition_animation_scale 0 2>/dev/null || true
 adb shell settings put global animator_duration_scale 0 2>/dev/null || true
 
+echo "=== targeted repeat: QWF-01 ==="
+# QWF-01 is the one acceptance test that failed on a wait-mechanism mismatch (run 51638198501).
+# A single green run cannot tell a fixed wait from a lucky one, so the class is repeated in
+# separate instrumentation processes: every iteration reinstalls the APK and starts a fresh
+# runner, which is the isolated state the repeat is meant to prove.
+QWF_REPEAT_CLASS=${QWF_REPEAT_CLASS:-com.labteto.dshmobile.ui.components.QuestionWindowFocusTest}
+QWF_REPEAT_COUNT=${QWF_REPEAT_COUNT:-5}
+QWF_REPEAT_RC=0
+rm -f "$EVIDENCE/repeat-exit.txt"
+rm -rf "$EVIDENCE/repeat-results"
+if [ "$QWF_REPEAT_COUNT" -gt 0 ]; then
+    for i in $(seq 1 "$QWF_REPEAT_COUNT"); do
+        RRC=0
+        ./gradlew :app:connectedGithubDebugAndroidTest --no-daemon \
+            "-Pandroid.testInstrumentationRunnerArguments.class=$QWF_REPEAT_CLASS" || RRC=$?
+        echo "REPEAT_${i}_EXIT=$RRC" >> "$EVIDENCE/repeat-exit.txt"
+        echo "repeat $i exit=$RRC"
+        mkdir -p "$EVIDENCE/repeat-results/$i"
+        cp -r app/build/outputs/androidTest-results/connected/. \
+            "$EVIDENCE/repeat-results/$i/" 2>/dev/null || true
+        if [ "$RRC" -ne 0 ]; then QWF_REPEAT_RC=$RRC; fi
+    done
+fi
+echo "QWF_REPEAT_EXIT=$QWF_REPEAT_RC" >> "$EVIDENCE/repeat-exit.txt"
+echo "targeted repeat exit=$QWF_REPEAT_RC"
+
 echo "=== priority classes ==="
 PRIORITY_RC=0
 ./gradlew :app:connectedGithubDebugAndroidTest --no-daemon \
@@ -92,9 +118,9 @@ ls -l "$EVIDENCE"
 
 # Hand the real rc back to the workflow: the verify step turns either one into a failed
 # job (unless the XML is clean AND both rcs are 0), so nothing is hidden by this script.
-if [ "$PRIORITY_RC" -ne 0 ] || [ "$FULL_RC" -ne 0 ]; then
-    echo "INSTRUMENTATION_EXIT=$(( PRIORITY_RC != 0 ? PRIORITY_RC : FULL_RC ))"
-    exit "$(( PRIORITY_RC != 0 ? PRIORITY_RC : FULL_RC ))"
+if [ "$QWF_REPEAT_RC" -ne 0 ] || [ "$PRIORITY_RC" -ne 0 ] || [ "$FULL_RC" -ne 0 ]; then
+    echo "INSTRUMENTATION_EXIT=$(( QWF_REPEAT_RC != 0 ? QWF_REPEAT_RC : ( PRIORITY_RC != 0 ? PRIORITY_RC : FULL_RC ) ))"
+    exit "$(( QWF_REPEAT_RC != 0 ? QWF_REPEAT_RC : ( PRIORITY_RC != 0 ? PRIORITY_RC : FULL_RC ) ))"
 fi
 echo "INSTRUMENTATION_EXIT=0"
 exit 0
