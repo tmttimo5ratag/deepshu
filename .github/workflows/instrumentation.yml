@@ -22,18 +22,22 @@ permissions:
 
 concurrency:
   group: instrumentation-${{ github.ref }}
-  cancel-in-progress: true
+  # NOT cancel-in-progress: the 274-test full suite takes longer than a diagnostic commit takes to
+  # push, and run 51614031880 was killed by `##[error]The operation was canceled.` at 15:30:37 in the
+  # middle of that suite — which is why full-exit.txt was never written and looked like a script bug.
+  # Runs of a given ref are serialised instead, so every push still produces complete evidence.
+  cancel-in-progress: false
 
 env:
   # Priority classes first: the R5 surfaces plus the window/dialog/clipboard behaviour R5 touches.
   # Keep this as one comma-separated line: Gradle takes it as a runner argument, not a shell word.
   # PROBE BRANCH OVERRIDE: the three diagnostic probes only. The acceptance branch keeps its own
   # PRIORITY_CLASSES list untouched; this branch exists to measure the platform.
-  PRIORITY_CLASSES: >-
-    com.labteto.dshmobile.ui.screens.main.SelectionMechanismProbeTest,
-    com.labteto.dshmobile.ui.screens.main.SelectionToolbarControlProbeTest,
-    com.labteto.dshmobile.ui.screens.main.HoldSummaryTextProbeTest,
-    com.labteto.dshmobile.ui.screens.main.CredentialClipboardProbeTest
+  # ONE line on purpose. A folded block scalar (`>-`) joins continuation lines with a space, so a
+  # trailing comma became "A, B" and the runner was handed the class name " B" — the run
+  # 51614031880 log shows `Failed loading specified test class ' com.labteto...'` (leading space)
+  # for exactly those classes. Comma-separated on one line keeps the list byte-exact.
+  PRIORITY_CLASSES: "com.labteto.dshmobile.ui.screens.main.SelectionMechanismProbeTest,com.labteto.dshmobile.ui.screens.main.SelectionToolbarControlProbeTest,com.labteto.dshmobile.ui.screens.main.HoldSummaryTextProbeTest,com.labteto.dshmobile.ui.screens.main.CredentialClipboardProbeTest"
   APP_ID: com.deepshu.mobile.debug
 
 jobs:
