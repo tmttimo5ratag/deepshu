@@ -43,7 +43,11 @@ if [[ -n "$EXPECT_HEAD" && "$ACC_HEAD" != "$EXPECT_HEAD" ]]; then
 fi
 
 say "== gate: acceptance XML (all classes, deduped by test id)"
-ACC_DIR="$STAGE/acceptance"
+# gh run download nests the artifact under its artifact name (android-instrumentation-evidence/).
+ACC_DIR="$(find "$STAGE/acceptance" -maxdepth 2 -type d -name 'android-instrumentation-evidence' | head -1)"
+[[ -n "$ACC_DIR" ]] || ACC_DIR="$STAGE/acceptance"
+PROBE_DIR="$(find "$STAGE/probe" -maxdepth 2 -type d -name 'android-instrumentation-evidence' | head -1)"
+[[ -n "$PROBE_DIR" ]] || PROBE_DIR="$STAGE/probe"
 [[ -d "$ACC_DIR" ]] || die "no acceptance artifact directory"
 read -r T F E S SKIP_IDS FAIL_IDS CLASSES GATE <<<"$(python3 - "$ACC_DIR" <<'PY'
 import glob, sys, xml.etree.ElementTree as ET
@@ -105,6 +109,25 @@ say "   FULL_EXIT=$ACC_EXIT PRIORITY_EXIT=$PRI_EXIT"
 [[ "$ACC_EXIT" == "0" ]] || die "FULL_EXIT=$ACC_EXIT -> FAIL"
 [[ "$PRI_EXIT" == "0" ]] || die "PRIORITY_EXIT=$PRI_EXIT -> FAIL"
 
+say "== gate: priority suite (37/37)"
+read -r PT PF <<<"$(python3 - "$ACC_DIR" <<'PY'
+import glob, sys, xml.etree.ElementTree as ET
+root_dir = sys.argv[1]
+seen = set(); t = f = 0
+for p in glob.glob(root_dir + '/**/priority-results/**/TEST-*.xml', recursive=True):
+    for tc in ET.parse(p).getroot().iter('testcase'):
+        tid = (tc.get('classname') or '') + '#' + (tc.get('name') or '')
+        if tid in seen:
+            continue
+        seen.add(tid); t += 1
+        if tc.find('failure') is not None or tc.find('error') is not None:
+            f += 1
+print(t, f)
+PY
+)"
+say "   priority: tests=$PT failures=$PF"
+[[ "$PT" -ge 37 && "$PF" == "0" ]] || die "priority suite gate failed: tests=$PT failures=$PF"
+
 say "== gate: QWF-01 repeat (five isolated runs)"
 REPEAT_EXITS=$(sed -n 's/^REPEAT_\([0-9]*\)_EXIT=//p' "$ACC_DIR"/_evidence/repeat-exit.txt 2>/dev/null | tr '\n' ' ')
 say "   repeat exits: ${REPEAT_EXITS:-none}"
@@ -117,7 +140,7 @@ read -r REPEAT_OK REPEAT_SUMMARY <<<"$(python3 - "$ACC_DIR" <<'PY'
 import glob, sys, xml.etree.ElementTree as ET
 root_dir = sys.argv[1]
 runs = {}
-for f in sorted(glob.glob(root_dir + '/**/repeat-results/*/TEST-*.xml', recursive=True)):
+for f in sorted(glob.glob(root_dir + '/**/repeat-results/**/TEST-*.xml', recursive=True)):
     run = f.split('repeat-results/')[1].split('/')[0]
     d = runs.setdefault(run, {'tests': 0, 'fail': 0, 'cls': set()})
     for tc in ET.parse(f).getroot().iter('testcase'):
