@@ -27,8 +27,10 @@ concurrency:
 env:
   # Priority classes first: the R5 surfaces plus the window/dialog/clipboard behaviour R5 touches.
   # Keep this as one comma-separated line: Gradle takes it as a runner argument, not a shell word.
+  # PROBE BRANCH OVERRIDE: the three diagnostic probes only. The acceptance branch keeps its own
+  # PRIORITY_CLASSES list untouched; this branch exists to measure the platform.
   PRIORITY_CLASSES: >-
-    com.labteto.dshmobile.ui.screens.main.SheetScreenshotTest,com.labteto.dshmobile.ui.screens.main.HoldGestureTest,com.labteto.dshmobile.ui.components.DsFullScreenRotationTest,com.labteto.dshmobile.ui.components.DsFullScreenDialogInsetsTest,com.labteto.dshmobile.ui.components.DsDialogDismissTest,com.labteto.dshmobile.ui.components.DsBottomSheetCloseTest,com.labteto.dshmobile.ui.components.DsCardPressTest,com.labteto.dshmobile.ui.screens.main.SelectionDismissTest
+    com.labteto.dshmobile.ui.screens.main.SelectionMechanismProbeTest
   APP_ID: com.deepshu.mobile.debug
 
 jobs:
