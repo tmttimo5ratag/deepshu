@@ -37,7 +37,7 @@ env:
   # trailing comma became "A, B" and the runner was handed the class name " B" — the run
   # 51614031880 log shows `Failed loading specified test class ' com.labteto...'` (leading space)
   # for exactly those classes. Comma-separated on one line keeps the list byte-exact.
-  PRIORITY_CLASSES: "com.labteto.dshmobile.ui.screens.main.SelectionMechanismProbeTest,com.labteto.dshmobile.ui.screens.main.SelectionToolbarControlProbeTest,com.labteto.dshmobile.ui.screens.main.HoldSummaryTextProbeTest,com.labteto.dshmobile.ui.screens.main.CredentialClipboardProbeTest"
+  PRIORITY_CLASSES: com.labteto.dshmobile.ui.screens.main.CredentialClipboardAcceptanceTest,com.labteto.dshmobile.ui.screens.main.SelectionMechanismProbeTest,com.labteto.dshmobile.ui.screens.main.SelectionToolbarControlProbeTest,com.labteto.dshmobile.ui.screens.main.HoldSummaryTextProbeTest,com.labteto.dshmobile.ui.screens.main.CredentialClipboardProbeTest
   APP_ID: com.deepshu.mobile.debug
 
 jobs:
