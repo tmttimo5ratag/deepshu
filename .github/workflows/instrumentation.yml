@@ -133,54 +133,13 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 900
           script: |
-            set -o pipefail
-            mkdir -p _evidence/sheets
-            adb wait-for-device
-            adb shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
-            adb shell input keyevent 82 || true
-
-            echo "=== emulator ==="
-            adb shell getprop ro.build.version.sdk
-            adb shell getprop ro.product.cpu.abi
-            adb shell wm size
-            adb shell wm density
-
-            echo "=== priority classes ==="
-            # `set +e` around the call was NOT enough: run 51607370418 aborted the script right after
-            # this Gradle invocation even though the guard was in place — the emulator action runs the
-            # script under its own errexit, so an explicit `set +e`/`set -e` pair did not survive it.
-            # The `|| RC=$?` idiom is errexit-proof: the failing command is part of a list, so the
-            # shell never exits, and the code is captured as evidence. Nothing is swallowed: the verify
-            # step below fails the job on a non-zero rc or on any failure in the XML.
-            PRIORITY_EXIT=0
-            ./gradlew :app:connectedGithubDebugAndroidTest --no-daemon "-Pandroid.testInstrumentationRunnerArguments.class=$PRIORITY_CLASSES" || PRIORITY_EXIT=$?
-            echo "PRIORITY_EXIT=$PRIORITY_EXIT" >> _evidence/priority-exit.txt
-            echo "priority run exit=$PRIORITY_EXIT"
-            # Keep this run's XML separate: the full-suite run below overwrites the same output dir.
-            cp -r app/build/outputs/androidTest-results/connected _evidence/priority-results || true
-
-            # Screenshots written by SheetScreenshotTest into the app's own storage.
-            for f in $(adb shell run-as "$APP_ID" ls files/sheets 2>/dev/null | tr -d '\r'); do
-              adb exec-out run-as "$APP_ID" cat "files/sheets/$f" > "_evidence/sheets/$f" || true
-            done
-
-            echo "=== full suite ==="
-            # Same errexit-proof treatment: the full suite runs whatever the priority run did, and its
-            # rc is recorded as evidence rather than swallowed.
-            FULL_EXIT=0
-            ./gradlew :app:connectedGithubDebugAndroidTest --no-daemon || FULL_EXIT=$?
-            echo "FULL_EXIT=$FULL_EXIT" >> _evidence/full-exit.txt
-            echo "full suite exit=$FULL_EXIT"
-
-            echo "=== device state ==="
-            adb devices -l > _evidence/devices.txt || true
-            adb shell getprop > _evidence/getprop.txt || true
-            adb shell wm size > _evidence/wm-size.txt || true
-            adb shell wm density > _evidence/wm-density.txt || true
-            adb shell dumpsys window > _evidence/window.txt || true
-            adb logcat -d -v threadtime > _evidence/logcat.txt || true
-            adb logcat -d -v threadtime '*:E' > _evidence/logcat-errors.txt || true
-            ls -l _evidence _evidence/sheets
+            # ONE process, not one per line. The emulator action executes every line of `script:` as
+            # its own `/usr/bin/sh -c` process — proven by the job log of run 51610154352, which
+            # printed `priority run exit=` (empty) from `sh -c echo "priority run exit=$PRIORITY_EXIT"`.
+            # So shell variables never carried over, `set +e` on its own line changed nothing, and a
+            # failing line ended the script under the runner's errexit: the full suite never ran and
+            # neither exit file was written. The driver below is a real script in one shell.
+            bash .github/scripts/android-instrumented-tests.sh
 
       - name: Verify tests actually executed and passed
         # The whole point of this gate: a green Gradle run that executed nothing is a failure.
