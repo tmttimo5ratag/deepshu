@@ -32,7 +32,8 @@ env:
   PRIORITY_CLASSES: >-
     com.labteto.dshmobile.ui.screens.main.SelectionMechanismProbeTest,
     com.labteto.dshmobile.ui.screens.main.SelectionToolbarControlProbeTest,
-    com.labteto.dshmobile.ui.screens.main.HoldSummaryTextProbeTest
+    com.labteto.dshmobile.ui.screens.main.HoldSummaryTextProbeTest,
+    com.labteto.dshmobile.ui.screens.main.CredentialClipboardProbeTest
   APP_ID: com.deepshu.mobile.debug
 
 jobs:
