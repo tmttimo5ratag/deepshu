@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.res.stringResource
@@ -55,6 +56,7 @@ import com.labteto.dshmobile.ui.components.DsButton
 import com.labteto.dshmobile.ui.components.DsButtonVariant
 import com.labteto.dshmobile.ui.components.DsDialog
 import com.labteto.dshmobile.ui.components.DsIconButton
+import com.labteto.dshmobile.ui.components.NoCopyClipboard
 import com.labteto.dshmobile.ui.components.NoCopyTextToolbar
 import com.labteto.dshmobile.ui.components.SecureContent
 import com.labteto.dshmobile.ui.components.ToggleRow
@@ -259,7 +261,12 @@ private fun CloneDialog(operations: ProjectOperations, open: Boolean, onDismiss:
             if (private) {
                 val toolbar = LocalTextToolbar.current
                 val safeToolbar = remember(toolbar) { NoCopyTextToolbar(toolbar) }
-                CompositionLocalProvider(LocalTextToolbar provides safeToolbar) {
+                val localClipboard = LocalClipboard.current
+            val safeClipboard = remember(localClipboard) { NoCopyClipboard(localClipboard) }
+            CompositionLocalProvider(
+                LocalTextToolbar provides safeToolbar,
+                LocalClipboard provides safeClipboard,
+            ) {
                     TextField(
                         value = token,
                         onValueChange = { token = it },

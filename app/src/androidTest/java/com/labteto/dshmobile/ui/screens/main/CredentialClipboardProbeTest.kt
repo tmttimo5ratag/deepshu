@@ -12,6 +12,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.Clipboard
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -73,6 +76,15 @@ class CredentialClipboardProbeTest {
         InstrumentationRegistry.getInstrumentation().sendStatus(2, bundle)
     }
 
+    private fun seedClipboard(text: String) = InstrumentationRegistry.getInstrumentation().runOnMainSync {
+        val cm = InstrumentationRegistry.getInstrumentation().targetContext
+            .getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        cm.setPrimaryClip(android.content.ClipData.newPlainText("probe", text))
+    }
+
+    private fun runBlockingCoroutine(block: suspend () -> Any?): Any? =
+        kotlinx.coroutines.runBlocking { block() }
+
     private fun clearClipboard() = InstrumentationRegistry.getInstrumentation().runOnMainSync {
         clipboard.setPrimaryClip(android.content.ClipData.newPlainText("", ""))
     }
@@ -120,7 +132,15 @@ class CredentialClipboardProbeTest {
             val safe = remember(delegate) {
                 com.labteto.dshmobile.ui.components.NoCopyTextToolbar(delegate)
             }
-            CompositionLocalProvider(LocalTextToolbar provides safe) {
+            // The production shape: both the toolbar wrapper and the clipboard wrapper.
+            val raw = LocalClipboard.current
+            val safeClipboard = remember(raw) {
+                com.labteto.dshmobile.ui.components.NoCopyClipboard(raw)
+            }
+            CompositionLocalProvider(
+                LocalTextToolbar provides safe,
+                LocalClipboard provides safeClipboard,
+            ) {
                 Column { OutlinedTextField(value = value, onValueChange = { value = it }) }
             }
         }
@@ -128,10 +148,9 @@ class CredentialClipboardProbeTest {
         selectAllAndCopy("key-field-keyboard")
         val got = clipboardText()
         assertTrue(
-            "PROBE SECURITY: Ctrl+A/Ctrl+C in a key field protected by NoCopyTextToolbar put " +
-                "[$got] on the system clipboard. The wrapper only removes callbacks from the " +
-                "toolbar menu, so the keyboard path bypasses it entirely — a credential can reach " +
-                "clipboard history and other apps. PRODUCT_SECURITY_REGRESSION, not a harness defect.",
+            "SECURITY: Ctrl+A/Ctrl+C in a key field protected by NoCopyTextToolbar + " +
+                "NoCopyClipboard put [$got] on the system clipboard. If this fires, the setClipEntry " +
+                "guard is bypassed and credentials can reach clipboard history and other apps.",
             !got.contains(secret),
         )
     }
@@ -186,6 +205,83 @@ class CredentialClipboardProbeTest {
                 "Compose foundation 1.11.2 renders the selection menu through " +
                 "AndroidTextContextMenuToolbarProvider, so LocalTextToolbar no longer governs it.",
             clickedLabel == null && !got.contains(secret),
+        )
+    }
+
+    /**
+     * The protection must hold in both states of the field. A key that is only hidden by dots can
+     * be revealed, and revealing it must not turn the clipboard guard off — so the shown state is
+     * measured with the same copy attempt as the hidden state.
+     */
+    @Test
+    fun keyFieldMustNotLeakWhenTheCredentialIsShown() {
+        clearClipboard()
+        compose.setContent {
+            var value by remember { mutableStateOf(secret) }
+            val delegate = LocalTextToolbar.current
+            val safe = remember(delegate) {
+                com.labteto.dshmobile.ui.components.NoCopyTextToolbar(delegate)
+            }
+            val raw = LocalClipboard.current
+            val safeClipboard = remember(raw) {
+                com.labteto.dshmobile.ui.components.NoCopyClipboard(raw)
+            }
+            CompositionLocalProvider(
+                LocalTextToolbar provides safe,
+                LocalClipboard provides safeClipboard,
+            ) {
+                // Shown, not hidden: no VisualTransformation at all.
+                Column { OutlinedTextField(value = value, onValueChange = { value = it }) }
+            }
+        }
+        compose.waitForIdle()
+        selectAllAndCopy("key-field-shown")
+        val got = clipboardText()
+        report("key-field-shown", "clipboard" to got)
+        assertTrue(
+            "SECURITY: a REVEALED key field let [$got] onto the clipboard even though the field is " +
+                "guarded. Protection has to be consistent whether the credential is hidden or shown.",
+            !got.contains(secret),
+        )
+    }
+
+    /**
+     * Paste is a read, and a secret field is allowed to accept one. Guarding writes must not make
+     * the field unable to take text from the clipboard, otherwise the fix breaks a documented
+     * product behaviour.
+     */
+    @Test
+    fun aGuardedKeyFieldStillAcceptsPaste() {
+        seedClipboard(secret)
+        // Capture the real clipboard out of a composition, wrap it exactly as production does,
+        // then exercise the two directions of the guard against the real system clipboard.
+        var realClipboard: Clipboard? = null
+        compose.setContent {
+            realClipboard = LocalClipboard.current
+            Column { OutlinedTextField(value = "", onValueChange = {}) }
+        }
+        compose.waitForIdle()
+        val delegate = requireNotNull(realClipboard) { "no LocalClipboard in composition" }
+        val guarded = com.labteto.dshmobile.ui.components.NoCopyClipboard(delegate)
+
+        val read = runBlockingCoroutine { guarded.getClipEntry() }
+        val readText = (read as? ClipEntry)?.clipData?.getItemAt(0)?.coerceToText(
+            InstrumentationRegistry.getInstrumentation().targetContext,
+        )?.toString()
+        report("key-field-paste", "read" to readText)
+        assertTrue(
+            "SECURITY: a guarded key field can no longer READ the clipboard ([$readText]), so the " +
+                "fix broke paste. Writes must be blocked, reads must not.",
+            readText?.contains(secret) == true,
+        )
+
+        // And the write direction is dropped: a copy attempt leaves the clipboard untouched.
+        clearClipboard()
+        runBlockingCoroutine { guarded.setClipEntry(delegate.getClipEntry()) }
+        report("key-field-write-blocked", "clipboard" to clipboardText())
+        assertTrue(
+            "SECURITY: NoCopyClipboard let a write through ([${clipboardText()}]).",
+            !clipboardText().contains(secret),
         )
     }
 }

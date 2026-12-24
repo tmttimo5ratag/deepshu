@@ -50,6 +50,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalTextToolbar
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -88,6 +89,7 @@ import com.labteto.dshmobile.ui.components.DsIconButton
 import com.labteto.dshmobile.ui.components.DsIcons
 import com.labteto.dshmobile.ui.components.DsSearchField
 import com.labteto.dshmobile.ui.components.DsToastHost
+import com.labteto.dshmobile.ui.components.NoCopyClipboard
 import com.labteto.dshmobile.ui.components.NoCopyTextToolbar
 import com.labteto.dshmobile.ui.components.SecureContent
 import com.labteto.dshmobile.ui.components.SectionHeader
@@ -392,7 +394,12 @@ private fun ProviderEditor(row: ProviderRow, state: ModelsState, controller: Mod
             val toolbar = LocalTextToolbar.current
             val safeToolbar = remember(toolbar) { NoCopyTextToolbar(toolbar) }
             val clipboard = LocalClipboardManager.current
-            CompositionLocalProvider(LocalTextToolbar provides safeToolbar) {
+            val localClipboard = LocalClipboard.current
+            val safeClipboard = remember(localClipboard) { NoCopyClipboard(localClipboard) }
+            CompositionLocalProvider(
+                LocalTextToolbar provides safeToolbar,
+                LocalClipboard provides safeClipboard,
+            ) {
                 OutlinedTextField(
                     value = key,
                     onValueChange = {
