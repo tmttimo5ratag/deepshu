@@ -45,7 +45,14 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.1
+        # android-actions/setup-android v3.2.2
+        # The action's default "tools" package no longer exists in current cmdline-tools
+        # repositories, so the packages are listed explicitly, same as fork-build.yml. `emulator`
+        # and a system image are added here because this job runs an AVD.
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0 emulator'
+          accept-android-sdk-licenses: true
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@18f1c6724d5bcb313b5c5ef536430a31e5c5b455 # v4.1.0
