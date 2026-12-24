@@ -1,7 +1,10 @@
 # FAILURE_MATRIX — G7 Android instrumentation
 
-Evidence base: run `51623052753` (head `78f6c2d4`, 279 tests, 8 failures) and
-run `51618975281` (head `1be3b1c8`, 277 tests, 9 failures).
+Evidence base: run `51632111516` (head `30199181`, 286 tests, 7 failures) for the fix verdicts;
+run `51627068470` (head `62c62e83`, 285 tests, 8 failures) for the eight-failure reconciliation;
+run `51623052753` (head `78f6c2d4`, 279 tests, 8 failures) and run `51618975281` (head `1be3b1c8`,
+277 tests, 9 failures) for the root-cause experiments. Full reconciliation: `REGRESSION_RESULTS.md`,
+mechanisms: `ROOT_CAUSE_MATRIX.md`.
 Columns are evidence, not narration. `Root cause` stays UNPROVEN until an experiment proves it.
 
 ## Security batch (A)
@@ -47,14 +50,14 @@ SEC-05 exists precisely to measure that. Do not assert the fix is safe for Cut w
 
 | ID | Test | Symptom | Class | Root cause | Status |
 |----|------|---------|-------|-----------|--------|
-| HOLD-01 | `HoldGestureTest#holdingAToolCallCopiesTheCommandItRan` | `Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'List the sources' (ignoreCase: false))` | **HARNESS_DEFECT** (root cause PROVEN) | PROVEN by device experiment: `HoldSummaryTextProbeTest#theCommandSummaryIsWrappedInBidiIsolates` **PASSES** on `51623052753` (substring>0) while the exact-match query finds 0 nodes in the same tree → the text is rendered but wrapped in bidi isolates by `technicalDisplay` (`TechnicalText.kt:16`, applied at `ChatNodeItem.kt:630` for non-`Other` variants; `bash` → `ToolRowVariant.Bash`). The product is correct; the query was wrong | fix in `5ab462c2`: `holdOn` now substring-matches and still requires exactly one row |
+| HOLD-01 | `HoldGestureTest#holdingAToolCallCopiesTheCommandItRan` | `Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'List the sources' (ignoreCase: false))` | **HARNESS_DEFECT** (root cause PROVEN, **fix PASS**) | PROVEN by device experiment: `HoldSummaryTextProbeTest#theCommandSummaryIsWrappedInBidiIsolates` **PASSES** on `51623052753` (substring>0) while the exact-match query finds 0 nodes in the same tree → the text is rendered but wrapped in bidi isolates by `technicalDisplay` (`TechnicalText.kt:16`, applied at `ChatNodeItem.kt:630` for non-`Other` variants; `bash` → `ToolRowVariant.Bash`). The product is correct; the query was wrong | fix in `5ab462c2`: `holdOn` now substring-matches and still requires exactly one row. **PASS on `51632111516`** (priority manifest) — the clipboard-behaviour assertion is unchanged |
 
 ## Question UI batch (C)
 
 | ID | Test | Symptom | Class | Root cause | Status |
 |----|------|---------|-------|-----------|--------|
-| QST-01 | `QuestionCardStarvationTest#aLongQuestionLeavesRoomForTheAnswerControls` | fails at `:116` precondition (`ROOMY_HEIGHT=700dp`), *not* at the defect assertion (`:124`, `:131`): `the field should start in view. Actual: Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)` | **HARNESS_DEFECT** (root cause PROVEN) | PROVEN by self-contradiction in the file: `bodyHeight()`'s docstring (`:91-93`) states a field below the fold of a *working* scroll reports `Rect.Zero` exactly as a starved one does, and `QuestionCardLayoutTest` (`:119-131`) proves the same card at 700dp keeps a real body and a whole action row — `Submit` passed at `:115` in the same run. The un-scrolled `fieldBounds()` measured the fold, not starvation | fix in `5ab462c2`: `reachableFieldBounds()` scrolls to the field first; the defect assertions are unchanged |
-| QWF-01 | `QuestionWindowFocusTest#expandedAnswerUsesDialogWindowInsteadOfUnfocusedParentWindow` | `ComposeTimeoutException: Condition still not satisfied after 1000 ms` at `:84` (`waitUntil { !paused }` after the sheet close click) | **UNCLASSIFIED** | UNPROVEN. The failure text is compatible with three causes (sheet never closed / card never disposed / release slower than 1000 ms). Timeout **not** raised. `QuestionWindowFocusProbeTest` measures which one, and reports by failing with counts of sheet, close affordance, fields, `paused` and `onDismiss` at each step plus release latency | probe (`5ab462c2`) |
+| QST-01 | `QuestionCardStarvationTest#aLongQuestionLeavesRoomForTheAnswerControls` | fails at `:116` precondition (`ROOMY_HEIGHT=700dp`), *not* at the defect assertion (`:124`, `:131`): `the field should start in view. Actual: Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)` | **HARNESS_DEFECT** (root cause PROVEN, **fix PASS**) | PROVEN by self-contradiction in the file: `bodyHeight()`'s docstring (`:91-93`) states a field below the fold of a *working* scroll reports `Rect.Zero` exactly as a starved one does, and `QuestionCardLayoutTest` (`:119-131`) proves the same card at 700dp keeps a real body and a whole action row — `Submit` passed at `:115` in the same run. The un-scrolled `fieldBounds()` measured the fold, not starvation | fix in `5ab462c2`: `reachableFieldBounds()` scrolls to the field first; the defect assertions are unchanged. **PASS on `51632111516`** (priority manifest) |
+| QWF-01 | `QuestionWindowFocusTest#expandedAnswerUsesDialogWindowInsteadOfUnfocusedParentWindow` | `ComposeTimeoutException: Condition still not satisfied after 1000 ms` at `:84` (`waitUntil { !paused }` after the sheet close click) | **UNCLASSIFIED** | UNPROVEN. Round-1 probe (`51632111516`) eliminated three of four hypotheses by measurement: the sheet **does** close (`viewQuestions` 0→1, `closeButtons` 1→0), `onDismiss` is **never** called (`dismissed=0`), and `paused` is already `false` after `waitForIdle()` (`releasedAfterMs=16`, an upper bound **after** idle — not a release latency). Only remaining variable: the wait mechanism (`waitUntil` vs `waitForIdle`+read). Timeout **not** raised | probe `52968d78`, run `51638198501` (three arms: waitForIdle+read / waitUntil-captured / exact sequence + `onFocusChange` counter) |
 
 ## Probe classes (not acceptance)
 
@@ -66,5 +69,7 @@ SEC-05 exists precisely to measure that. Do not assert the fix is safe for Cut w
 ## Reconciliation of test counts (E8)
 
 `f158ef09` = 268 `@Test` / 43 files · `74caaf91` = 274 · `1be3b1c8` = 277 · `78f6c2d4` = 279 ·
-`62c62e83` = 279 + 7 (new acceptance class) = 286 expected.
+`62c62e83` = 279 + 7 (new acceptance class) = 286 expected · `30199181` = 286 measured.
+Acceptance branch `42ee8f87` = **274** `@Test` / 44 files, **0 probe classes** — verified by
+`grep -rn "@Test"` and `grep -l ProbeTest`, not inferred from the code delta.
 The figure **305** used in an earlier report is wrong and is retired.
