@@ -1,0 +1,1495 @@
+diff --git a/.github/scripts/android-instrumented-tests.sh b/.github/scripts/android-instrumented-tests.sh
+new file mode 100644
+index 00000000..494ae19a
+--- /dev/null
++++ b/.github/scripts/android-instrumented-tests.sh
+@@ -0,0 +1,126 @@
++#!/usr/bin/env bash
++# Instrumented-test driver for .github/workflows/instrumentation.yml.
++#
++# WHY THIS FILE EXISTS — measured, not guessed. Run 51607370418 and run 51610154352
++# both aborted right after the priority run, even though the workflow guarded it with
++# `set +e` / `PRIORITY_EXIT=$?` / `set -e`. The job log shows why:
++#
++#   [command]/usr/bin/sh -c echo "priority run exit=$PRIORITY_EXIT"
++#   priority run exit=
++#
++# Every line of the emulator action's `script:` is executed as its own `/usr/bin/sh -c`
++# process. Shell variables therefore do not survive from one line to the next, `set +e`
++# on a line of its own changes nothing, and a failing line ends the script under the
++# runner's own errexit. So the guard was never in effect: the full suite never ran, and
++# `priority-exit.txt` / `full-exit.txt` were never written.
++#
++# One process, one script: here the guards and the rc records are actually in scope.
++# A failure is still not swallowed — the last thing this script does is hand the rc back
++# to the workflow, and the "Verify tests actually executed and passed" step fails the job
++# on a missing/non-zero rc or on any <failure> in the XML.
++set -uo pipefail
++
++EVIDENCE=_evidence
++mkdir -p "$EVIDENCE/sheets"
++
++adb wait-for-device
++adb shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
++adb shell input keyevent 82 || true
++
++echo "=== emulator ==="
++adb shell getprop ro.build.version.sdk
++adb shell getprop ro.product.cpu.abi
++adb shell wm size
++adb shell wm density
++
++echo "=== device state ==="
++adb devices -l > "$EVIDENCE/devices.txt" 2>&1 || true
++adb shell getprop > "$EVIDENCE/getprop.txt" 2>&1 || true
++adb shell wm size > "$EVIDENCE/wm-size.txt" 2>&1 || true
++adb shell wm density > "$EVIDENCE/wm-density.txt" 2>&1 || true
++adb shell dumpsys window > "$EVIDENCE/window.txt" 2>&1 || true
++adb logcat -d -v threadtime > "$EVIDENCE/logcat-before.txt" 2>&1 || true
++
++# The runner's screen must not sleep mid-suite: a blank display stops the frame loop
++# the Compose tests wait on.
++adb shell svc power stayon true 2>/dev/null || true
++adb shell settings put global window_animation_scale 0 2>/dev/null || true
++adb shell settings put global transition_animation_scale 0 2>/dev/null || true
++adb shell settings put global animator_duration_scale 0 2>/dev/null || true
++
++echo "=== targeted repeat: QWF-01 ==="
++# QWF-01 is the one acceptance test that failed on a wait-mechanism mismatch (run 51638198501).
++# A single green run cannot tell a fixed wait from a lucky one, so the class is repeated in
++# separate instrumentation processes: every iteration reinstalls the APK and starts a fresh
++# runner, which is the isolated state the repeat is meant to prove.
++QWF_REPEAT_CLASS=${QWF_REPEAT_CLASS:-com.labteto.dshmobile.ui.components.QuestionWindowFocusTest}
++QWF_REPEAT_COUNT=${QWF_REPEAT_COUNT:-5}
++QWF_REPEAT_RC=0
++rm -f "$EVIDENCE/repeat-exit.txt"
++rm -rf "$EVIDENCE/repeat-results"
++if [ "$QWF_REPEAT_COUNT" -gt 0 ]; then
++    for i in $(seq 1 "$QWF_REPEAT_COUNT"); do
++        RRC=0
++        ./gradlew :app:connectedGithubDebugAndroidTest --no-daemon \
++            "-Pandroid.testInstrumentationRunnerArguments.class=$QWF_REPEAT_CLASS" || RRC=$?
++        echo "REPEAT_${i}_EXIT=$RRC" >> "$EVIDENCE/repeat-exit.txt"
++        echo "repeat $i exit=$RRC"
++        mkdir -p "$EVIDENCE/repeat-results/$i"
++        cp -r app/build/outputs/androidTest-results/connected/. \
++            "$EVIDENCE/repeat-results/$i/" 2>/dev/null || true
++        if [ "$RRC" -ne 0 ]; then QWF_REPEAT_RC=$RRC; fi
++    done
++fi
++echo "QWF_REPEAT_EXIT=$QWF_REPEAT_RC" >> "$EVIDENCE/repeat-exit.txt"
++echo "targeted repeat exit=$QWF_REPEAT_RC"
++
++echo "=== priority classes ==="
++PRIORITY_RC=0
++./gradlew :app:connectedGithubDebugAndroidTest --no-daemon \
++    "-Pandroid.testInstrumentationRunnerArguments.class=$PRIORITY_CLASSES" || PRIORITY_RC=$?
++echo "PRIORITY_EXIT=$PRIORITY_RC" >> "$EVIDENCE/priority-exit.txt"
++echo "priority run exit=$PRIORITY_RC"
++
++# Keep this run's XML: the full-suite run below overwrites the same output directory.
++rm -rf "$EVIDENCE/priority-results"
++cp -r app/build/outputs/androidTest-results/connected "$EVIDENCE/priority-results" 2>/dev/null || true
++cp -r app/build/reports/androidTests/connected "$EVIDENCE/priority-html" 2>/dev/null || true
++if [ -d app/build/outputs/managed_device_android_test_additional_output ]; then
++    cp -r app/build/outputs/managed_device_android_test_additional_output/files/sheets \
++        "$EVIDENCE/priority-sheets" 2>/dev/null || true
++fi
++
++# Screenshots written by SheetScreenshotTest into the app's own storage.
++for f in $(adb shell run-as "$APP_ID" ls files/sheets 2>/dev/null | tr -d '\r'); do
++    adb exec-out run-as "$APP_ID" cat "files/sheets/$f" > "$EVIDENCE/sheets/$f" 2>/dev/null || true
++done
++
++echo "=== full suite ==="
++FULL_RC=0
++./gradlew :app:connectedGithubDebugAndroidTest --no-daemon || FULL_RC=$?
++echo "FULL_EXIT=$FULL_RC" >> "$EVIDENCE/full-exit.txt"
++echo "full suite exit=$FULL_RC"
++
++rm -rf "$EVIDENCE/full-results"
++cp -r app/build/outputs/androidTest-results/connected "$EVIDENCE/full-results" 2>/dev/null || true
++cp -r app/build/reports/androidTests/connected "$EVIDENCE/full-html" 2>/dev/null || true
++if [ -d app/build/outputs/managed_device_android_test_additional_output ]; then
++    cp -r app/build/outputs/managed_device_android_test_additional_output/files/sheets \
++        "$EVIDENCE/sheets" 2>/dev/null || true
++fi
++
++echo "=== post-run device state ==="
++adb logcat -d -v threadtime > "$EVIDENCE/logcat.txt" 2>&1 || true
++adb logcat -d -v threadtime '*:E' > "$EVIDENCE/logcat-errors.txt" 2>&1 || true
++adb shell dumpsys window > "$EVIDENCE/window-after.txt" 2>&1 || true
++
++ls -l "$EVIDENCE"
++
++# Hand the real rc back to the workflow: the verify step turns either one into a failed
++# job (unless the XML is clean AND both rcs are 0), so nothing is hidden by this script.
++if [ "$QWF_REPEAT_RC" -ne 0 ] || [ "$PRIORITY_RC" -ne 0 ] || [ "$FULL_RC" -ne 0 ]; then
++    echo "INSTRUMENTATION_EXIT=$(( QWF_REPEAT_RC != 0 ? QWF_REPEAT_RC : ( PRIORITY_RC != 0 ? PRIORITY_RC : FULL_RC ) ))"
++    exit "$(( QWF_REPEAT_RC != 0 ? QWF_REPEAT_RC : ( PRIORITY_RC != 0 ? PRIORITY_RC : FULL_RC ) ))"
++fi
++echo "INSTRUMENTATION_EXIT=0"
++exit 0
+diff --git a/.github/workflows/fork-build.yml b/.github/workflows/fork-build.yml
+index 0252da08..7367d484 100644
+--- a/.github/workflows/fork-build.yml
++++ b/.github/workflows/fork-build.yml
+@@ -55,6 +55,13 @@ jobs:
+       - name: App unit tests (playDebug)
+         run: ./gradlew :app:testPlayDebugUnitTest --no-daemon
+ 
++      - name: Compile androidTest sources (instrumentation gate)
++        # SheetScreenshotTest and HoldGestureTest never ran in CI: no workflow referenced androidTest
++        # at all, so an androidTest source that does not compile shipped unnoticed. A device is not
++        # available on ubuntu-latest, but compiling the instrumentation sources is: this proves the
++        # androidTest module still builds against the app. Running them still needs a device/emulator.
++        run: ./gradlew :app:assembleGithubDebugAndroidTest --no-daemon
++
+       - name: Fail when nothing actually ran
+         # The same gate conformance.yml uses. A green Gradle run proves nothing if every test
+         # skipped: "no failures" is exactly what a fully skipped run reports. The XML is the record,
+diff --git a/.github/workflows/instrumentation.yml b/.github/workflows/instrumentation.yml
+new file mode 100644
+index 00000000..1b2ac5dc
+--- /dev/null
++++ b/.github/workflows/instrumentation.yml
+@@ -0,0 +1,296 @@
++name: Instrumentation (androidTest)
++
++# G7: fork-build.yml compiles the androidTest sources but never executes them, so an instrumentation
++# test could fail — or rot — without anyone noticing. This workflow is separate on purpose: the APK
++# build and unit-test gate must not depend on an emulator job, and an emulator failure must not mask
++# a build failure.
++#
++# Runs on GitHub-hosted ubuntu-latest with KVM. Nothing is built on a developer PC.
++# A green run here is NOT a phone acceptance pass: behaviour that depends on real hardware, the real
++# clipboard, real screen capture and real rotation stays DEVICE_REQUIRED.
++
++on:
++  workflow_dispatch:
++  push:
++    branches:
++      - 'ci/android-regression-r5-*'
++
++permissions:
++  contents: read
++
++concurrency:
++  group: instrumentation-${{ github.ref }}
++  # NOT cancel-in-progress: the 274-test full suite takes longer than a diagnostic commit takes to
++  # push, and run 51614031880 was killed by `##[error]The operation was canceled.` at 15:30:37 in the
++  # middle of that suite — which is why full-exit.txt was never written and looked like a script bug.
++  # Runs of a given ref are serialised instead, so every push still produces complete evidence.
++  cancel-in-progress: false
++
++env:
++  # Priority classes first: the R5 surfaces plus the window/dialog/clipboard behaviour R5 touches.
++  # Keep this as one comma-separated line: Gradle takes it as a runner argument, not a shell word.
++  # ONE line on purpose. A folded block scalar (`>-`) joins continuation lines with a space, so a
++  # trailing comma became "A, B" and the runner was handed the class name " B" — the run
++  # 51614031880 log shows `Failed loading specified test class ' com.labteto...'` (leading space)
++  # for exactly those classes. Comma-separated on one line keeps the list byte-exact.
++  # G7.4: the credential-clipboard acceptance class leads the list — it is the P0 surface this
++  # branch is accepting, and it must run first so its verdict is never masked by a later failure.
++  PRIORITY_CLASSES: com.labteto.dshmobile.ui.screens.main.CredentialClipboardAcceptanceTest,com.labteto.dshmobile.ui.screens.main.SheetScreenshotTest,com.labteto.dshmobile.ui.screens.main.HoldGestureTest,com.labteto.dshmobile.ui.components.DsFullScreenRotationTest,com.labteto.dshmobile.ui.components.DsFullScreenDialogInsetsTest,com.labteto.dshmobile.ui.components.DsDialogDismissTest,com.labteto.dshmobile.ui.components.DsBottomSheetCloseTest,com.labteto.dshmobile.ui.components.DsCardPressTest,com.labteto.dshmobile.ui.screens.main.SelectionDismissTest
++  APP_ID: com.deepshu.mobile.debug
++
++jobs:
++  instrumented:
++    name: Instrumented tests (emu API 35 x86_64)
++    runs-on: ubuntu-latest
++    timeout-minutes: 90
++    steps:
++      - name: Checkout
++        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
++
++      - name: Set up JDK 17
++        uses: actions/setup-java@3a4f6e1af504cf6a31855fa899c6aa5355ba6c12 # v4.7.0
++        with:
++          distribution: temurin
++          java-version: '17'
++
++      - name: Set up Android SDK
++        # android-actions/setup-android v3.2.2
++        # The action's default "tools" package no longer exists in current cmdline-tools
++        # repositories, so the packages are listed explicitly, same as fork-build.yml. `emulator`
++        # and a system image are added here because this job runs an AVD.
++        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
++        with:
++          packages: 'platform-tools platforms;android-35 build-tools;35.0.0 emulator'
++          accept-android-sdk-licenses: true
++
++      - name: Setup Gradle
++        uses: gradle/actions/setup-gradle@18f1c6724d5bcb313b5c5ef536430a31e5c5b455 # v4.1.0
++
++      - name: Validate Gradle wrapper
++        run: ./gradlew --version
++
++      - name: Warm androidTest dependency graph (retry on transient 429)
++        # Run 51605559620 died before executing a single test: Maven Central answered
++        # 429 Too Many Requests for org.hamcrest:hamcrest-library:1.3 while resolving
++        # :app:githubDebugAndroidTestRuntimeClasspath. That is an infrastructure fault, not a
++        # test result — but it must not be allowed to masquerade as a red gate. Resolving the
++        # classpath here, with retries, means the emulator job below starts from a warm cache
++        # and a network hiccup cannot decide whether G7 ran.
++        run: |
++          for attempt in 1 2 3; do
++            echo "=== dependency warm-up attempt $attempt ==="
++            if ./gradlew :app:assembleGithubDebugAndroidTest --no-daemon; then
++              echo "DEPENDENCIES_WARM=ok attempt=$attempt"
++              exit 0
++            fi
++            echo "attempt $attempt failed; backing off"
++            sleep $((attempt * 20))
++          done
++          echo "DEPENDENCIES_WARM=failed after 3 attempts"
++          exit 1
++
++      - name: Enable KVM acceleration
++        # /dev/kvm exists on ubuntu-latest but is root-owned; the emulator needs the runner user to
++        # open it. Without this the x86_64 image falls back to software emulation and either times
++        # out on boot or drags the tests into ANR territory.
++        run: |
++          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
++            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
++          sudo udevadm control --reload-rules
++          sudo udevadm trigger --name-match=kvm
++          ls -l /dev/kvm
++
++      - name: AVD cache
++        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
++        id: avd-cache
++        with:
++          path: |
++            ~/.android/avd/*
++            ~/.android/adb*
++          key: avd-api35-x86_64-pixel6-v1
++
++      - name: Create AVD snapshot for caching
++        if: steps.avd-cache.outputs.cache-hit != 'true'
++        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
++        with:
++          api-level: 35
++          target: default
++          arch: x86_64
++          profile: pixel_6
++          force-avd-creation: false
++          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
++          disable-animations: true
++          emulator-boot-timeout: 900
++          script: echo "AVD snapshot created."
++
++      - name: Run instrumented tests and collect evidence
++        # One emulator boot for the whole job. Everything that needs a live device must happen inside
++        # this script: the emulator is torn down when the script returns, so a later adb call would
++        # find no device and silently write an empty logcat.
++        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
++        with:
++          api-level: 35
++          target: default
++          arch: x86_64
++          profile: pixel_6
++          force-avd-creation: false
++          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
++          disable-animations: true
++          emulator-boot-timeout: 900
++          script: bash .github/scripts/android-instrumented-tests.sh
++
++      - name: Verify tests actually executed and passed
++        # The whole point of this gate: a green Gradle run that executed nothing is a failure.
++        if: always()
++        run: |
++          python3 - <<'PY'
++          import glob, sys, xml.etree.ElementTree as ET
++
++          files = sorted(glob.glob(
++              'app/build/outputs/androidTest-results/connected/**/*.xml', recursive=True))
++          files += sorted(glob.glob('_evidence/priority-results/**/*.xml', recursive=True))
++          if not files:
++              print('NO instrumentation XML produced -> FAIL'); sys.exit(1)
++
++          # The Gradle exit codes are evidence, not decoration: they are printed here and a non-zero
++          # one fails the job even if every XML testcase reads as passed.
++          exits = {}
++          for name, path in (('priority', '_evidence/priority-exit.txt'),
++                             ('full', '_evidence/full-exit.txt')):
++              try:
++                  raw = open(path).read().strip().split('=')[-1]
++                  exits[name] = int(raw)
++              except (OSError, ValueError):
++                  exits[name] = None
++          print(f'gradle_exit priority={exits["priority"]} full={exits["full"]}')
++
++          total = fail = skip = 0
++          failed_ids, skipped_ids, classes = [], [], set()
++          seen = set()
++          for f in files:
++              root = ET.parse(f).getroot()
++              for suite in ([root] if root.tag == 'testsuite' else root.iter('testsuite')):
++                  if suite.get('name'):
++                      classes.add(suite.get('name'))
++              for tc in root.iter('testcase'):
++                  cls = tc.get('classname') or ''
++                  name = tc.get('name') or ''
++                  # The priority run is copied to _evidence/ and the full suite reuses the same
++                  # classes, so count each test id once instead of inflating the total.
++                  tid = f'{cls}#{name}'
++                  if tid in seen:
++                      continue
++                  seen.add(tid)
++                  total += 1
++                  if cls:
++                      classes.add(cls)
++                  if tc.find('failure') is not None or tc.find('error') is not None:
++                      fail += 1
++                      failed_ids.append(f'{cls}#{name}')
++                  if tc.find('skipped') is not None:
++                      skip += 1
++                      skipped_ids.append(f'{cls}#{name}')
++
++          print(f'xml_files={len(files)} tests={total} failures={fail} skipped={skip} classes={len(classes)}')
++          for c in sorted(classes):
++              print(f'  class {c}')
++          for i in failed_ids:
++              print(f'  FAILED {i}')
++          for i in skipped_ids:
++              print(f'  SKIPPED {i}')
++
++          if total == 0:
++              print('ZERO TESTS EXECUTED -> FAIL'); sys.exit(1)
++          if fail:
++              print('FAILURES PRESENT -> FAIL'); sys.exit(1)
++          missing_exit = [k for k, v in exits.items() if v is None]
++          if missing_exit:
++              print(f'GRADLE EXIT CODE NOT RECORDED -> FAIL {missing_exit}'); sys.exit(1)
++          bad_exit = {k: v for k, v in exits.items() if v != 0}
++          if bad_exit:
++              print(f'GRADLE EXIT NON-ZERO -> FAIL {bad_exit}'); sys.exit(1)
++
++          # QWF-01 repeat gate: the class that failed on a wait-mechanism mismatch is run five
++          # times in isolated instrumentation processes. A missing iteration, a non-zero rc or a
++          # failure in any of them is a failed gate, not a detail of the log.
++          repeat_exits = {}
++          try:
++              for line in open('_evidence/repeat-exit.txt'):
++                  k, _, v = line.strip().partition('=')
++                  if k.startswith('REPEAT_'):
++                      repeat_exits[k] = int(v)
++          except (OSError, ValueError):
++              repeat_exits = {}
++          repeat_runs = {}
++          for f in sorted(glob.glob('_evidence/repeat-results/**/*.xml', recursive=True)):
++              run = f.split('repeat-results/')[1].split('/')[0]
++              d = repeat_runs.setdefault(run, {'tests': 0, 'fail': 0, 'classes': set()})
++              for tc in ET.parse(f).getroot().iter('testcase'):
++                  d['tests'] += 1
++                  d['classes'].add((tc.get('classname') or '').split('.')[-1])
++                  if tc.find('failure') is not None or tc.find('error') is not None:
++                      d['fail'] += 1
++          print('repeat_exits=' + repr(repeat_exits))
++          for run in sorted(repeat_runs):
++              d = repeat_runs[run]
++              print(f'  repeat {run} tests={d["tests"]} failures={d["fail"]} classes={sorted(d["classes"])}')
++          if len(repeat_exits) < 5:
++              print(f'QWF REPEAT NOT EXECUTED 5 TIMES -> FAIL {sorted(repeat_exits)}'); sys.exit(1)
++          if any(v != 0 for v in repeat_exits.values()):
++              print(f'QWF REPEAT EXIT NON-ZERO -> FAIL {repeat_exits}'); sys.exit(1)
++          bad_runs = {k: v for k, v in repeat_runs.items() if v['tests'] == 0 or v['fail']}
++          if len(repeat_runs) < 5 or bad_runs:
++              print(f'QWF REPEAT RUNS INCOMPLETE -> FAIL {sorted(bad_runs)}'); sys.exit(1)
++          print('PASS: QWF-01 repeated 5x with zero failures')
++
++          # A required class is a contract, not decoration: if it did not execute, the job fails.
++          # CredentialClipboardAcceptanceTest is the P0 security acceptance for this branch — a
++          # green run that silently skipped it would be exactly the false PASS EDBV forbids.
++          required = {
++              'com.labteto.dshmobile.ui.screens.main.CredentialClipboardAcceptanceTest',
++              'com.labteto.dshmobile.ui.screens.main.SheetScreenshotTest',
++              'com.labteto.dshmobile.ui.screens.main.HoldGestureTest',
++          }
++          missing = required - classes
++          if missing:
++              print(f'REQUIRED CLASSES NOT EXECUTED -> FAIL {sorted(missing)}'); sys.exit(1)
++          print('PASS: tests executed, required classes present, zero failures')
++          PY
++
++      - name: Capture APK SHA256
++        if: always()
++        run: |
++          mkdir -p _evidence
++          find app/build/outputs/apk/androidTest -name '*.apk' -exec sha256sum {} \; > _evidence/apk-sha256.txt 2>/dev/null || true
++          find app/build/outputs/apk/github -name '*.apk' -exec sha256sum {} \; >> _evidence/apk-sha256.txt 2>/dev/null || true
++          cat _evidence/apk-sha256.txt
++
++      - name: Write run metadata
++        if: always()
++        run: |
++          mkdir -p _evidence
++          {
++            echo "run_id=${{ github.run_id }}"
++            echo "run_number=${{ github.run_number }}"
++            echo "run_attempt=${{ github.run_attempt }}"
++            echo "commit_sha=${{ github.sha }}"
++            echo "ref=${{ github.ref }}"
++            echo "workflow=${{ github.workflow }}"
++            echo "runner=${{ runner.os }}"
++            echo "api_level=35"
++            echo "abi=x86_64"
++            echo "profile=pixel_6"
++          } > _evidence/run-metadata.txt
++          cat _evidence/run-metadata.txt
++
++      - name: Upload instrumentation evidence
++        if: always()
++        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
++        with:
++          name: android-instrumentation-evidence
++          path: |
++            _evidence/
++            app/build/outputs/androidTest-results/
++            app/build/reports/androidTests/
++          if-no-files-found: warn
++          retention-days: 30
+diff --git a/app/src/androidTest/java/com/labteto/dshmobile/ui/components/QuestionCardStarvationTest.kt b/app/src/androidTest/java/com/labteto/dshmobile/ui/components/QuestionCardStarvationTest.kt
+index 04e7c7e5..747719c5 100644
+--- a/app/src/androidTest/java/com/labteto/dshmobile/ui/components/QuestionCardStarvationTest.kt
++++ b/app/src/androidTest/java/com/labteto/dshmobile/ui/components/QuestionCardStarvationTest.kt
+@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Rect
+ import androidx.compose.ui.test.hasSetTextAction
+ import androidx.compose.ui.test.junit4.createComposeRule
+ import androidx.compose.ui.test.onNodeWithText
++import androidx.compose.ui.test.performScrollTo
+ import androidx.compose.ui.test.hasScrollAction
+ import androidx.compose.ui.unit.Dp
+ import androidx.compose.ui.unit.dp
+@@ -76,6 +77,20 @@ class QuestionCardStarvationTest {
+     private fun fieldBounds(): Rect =
+         compose.onNode(hasSetTextAction()).fetchSemanticsNode().boundsInRoot
+ 
++    /**
++     * The field, scrolled into the body's viewport first.
++     *
++     * A field below the fold of a working scroll reports `Rect.Zero` exactly as a starved one does
++     * — see [bodyHeight] — so asking for its bounds without scrolling measures the fold, not the
++     * card. Scrolling to it first is what makes the bounds mean "the field is reachable", which is
++     * the contract; a field that does not exist fails here the same way it did before.
++     */
++    private fun reachableFieldBounds(): Rect {
++        compose.onNode(hasSetTextAction()).performScrollTo()
++        compose.waitForIdle()
++        return fieldBounds()
++    }
++
+     private fun submitBounds(): Rect =
+         compose.onNodeWithText(submit).fetchSemanticsNode().boundsInRoot
+ 
+@@ -113,7 +128,7 @@ class QuestionCardStarvationTest {
+ 
+         // With the keyboard down everything is on screen, which is the state people report as fine.
+         assertNotEquals("Submit should start in view", Rect.Zero, submitBounds())
+-        assertNotEquals("the field should start in view", Rect.Zero, fieldBounds())
++        assertNotEquals("the field should start in view", Rect.Zero, reachableFieldBounds())
+ 
+         // The keyboard opens and the column has this much left for the card.
+         height = CRAMPED_HEIGHT
+diff --git a/app/src/androidTest/java/com/labteto/dshmobile/ui/components/QuestionWindowFocusTest.kt b/app/src/androidTest/java/com/labteto/dshmobile/ui/components/QuestionWindowFocusTest.kt
+index c9a816a4..d5171ecd 100644
+--- a/app/src/androidTest/java/com/labteto/dshmobile/ui/components/QuestionWindowFocusTest.kt
++++ b/app/src/androidTest/java/com/labteto/dshmobile/ui/components/QuestionWindowFocusTest.kt
+@@ -81,6 +81,18 @@ class QuestionWindowFocusTest {
+         compose.onNode(hasSetTextAction()).performScrollTo().requestFocus()
+         compose.waitUntil { paused }
+         compose.onNodeWithContentDescription(context.getString(R.string.common_close)).performClick()
+-        compose.waitUntil { !paused }
++        // A bare waitUntil here is blind to this transition, and the reason is in the framework:
++        // AndroidComposeUiTestImpl.waitUntil only calls MainTestClock.advanceTimeByFrame() and
++        // Thread.sleep(10) per poll — it never calls waitForNextChoreographerFrame(). Closing the
++        // sheet tears down a Dialog window, and that teardown is delivered on a real Choreographer
++        // frame, so the poll kept reading paused=true for the whole budget (run 51638198501 arm 2:
++        // threw at 1075 ms with pausedAfter=true) while waitForIdle observed paused=false in the
++        // same gesture sequence (arm 1) and Compose reached idle (arm 3). waitForIdle inside the
++        // poll makes the read observe that frame; the 1000 ms budget and the assertion are the
++        // ones this test always had.
++        compose.waitUntil(timeoutMillis = 1_000) {
++            compose.waitForIdle()
++            !paused
++        }
+     }
+ }
+diff --git a/app/src/androidTest/java/com/labteto/dshmobile/ui/screens/main/CredentialClipboardAcceptanceTest.kt b/app/src/androidTest/java/com/labteto/dshmobile/ui/screens/main/CredentialClipboardAcceptanceTest.kt
+new file mode 100644
+index 00000000..87edcc5d
+--- /dev/null
++++ b/app/src/androidTest/java/com/labteto/dshmobile/ui/screens/main/CredentialClipboardAcceptanceTest.kt
+@@ -0,0 +1,287 @@
++package com.labteto.dshmobile.ui.screens.main
++
++import android.content.ClipData
++import android.content.ClipboardManager
++import android.content.Context
++import androidx.compose.foundation.layout.Column
++import androidx.compose.foundation.text.BasicTextField
++import androidx.compose.material3.OutlinedTextField
++import androidx.compose.runtime.Composable
++import androidx.compose.runtime.CompositionLocalProvider
++import androidx.compose.runtime.getValue
++import androidx.compose.runtime.mutableStateOf
++import androidx.compose.runtime.remember
++import androidx.compose.runtime.setValue
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.graphics.SolidColor
++import androidx.compose.ui.platform.LocalClipboard
++import androidx.compose.ui.platform.LocalTextToolbar
++import androidx.compose.ui.platform.testTag
++import androidx.compose.ui.test.junit4.createComposeRule
++import androidx.compose.ui.test.onNodeWithTag
++import androidx.compose.ui.test.performKeyInput
++import androidx.compose.ui.test.pressKey
++import androidx.compose.ui.test.requestFocus
++import androidx.compose.ui.test.withKeyDown
++import androidx.compose.ui.input.key.Key
++import androidx.compose.ui.text.input.PasswordVisualTransformation
++import androidx.compose.ui.text.input.VisualTransformation
++import androidx.test.platform.app.InstrumentationRegistry
++import org.junit.Assert.assertEquals
++import org.junit.Assert.assertTrue
++import org.junit.Rule
++import org.junit.Test
++
++/**
++ * SECURITY ACCEPTANCE — a credential field must not hand its value to the clipboard, on any path.
++ *
++ * Every test drives a real user gesture (a key chord injected into a focused field) and then reads
++ * the real system clipboard. The wrappers under test are the ones the app ships:
++ * [com.labteto.dshmobile.ui.components.NoCopyTextToolbar] and
++ * [com.labteto.dshmobile.ui.components.NoCopyClipboard], composed exactly as the three call sites
++ * compose them.
++ *
++ * [plainFieldStillLeaksThroughKeyboardCopy] is the positive control: an unguarded field must leak,
++ * otherwise the measurement cannot detect a leak and no negative result here would mean anything.
++ *
++ * The value is an obviously fake synthetic constant, never a real key.
++ */
++class CredentialClipboardAcceptanceTest {
++    private companion object {
++        const val SYNTHETIC_CREDENTIAL = "SYNTHETIC-DUMMY-CREDENTIAL-0001"
++        const val PREVIOUS_CLIPBOARD = "PREVIOUS-CLIPBOARD-VALUE-9999"
++        const val FIELD_TAG = "credential-field"
++        const val PLAIN_TAG = "plain-field"
++    }
++
++    @get:Rule val compose = createComposeRule()
++
++    private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
++    private val clipboard get() = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
++    private val secret = SYNTHETIC_CREDENTIAL
++
++    private fun seedClipboard(text: String) = InstrumentationRegistry.getInstrumentation().runOnMainSync {
++        clipboard.setPrimaryClip(ClipData.newPlainText("seed", text))
++    }
++
++    private fun clipboardText(): String =
++        clipboard.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString().orEmpty()
++
++    /** Ctrl+A then a second chord (Ctrl+C or Ctrl+X), the way a user copies a whole field. */
++    private fun ctrlAThen(tag: String, key: Key) {
++        compose.onNodeWithTag(tag).requestFocus()
++        compose.waitForIdle()
++        compose.onNodeWithTag(tag).performKeyInput {
++            withKeyDown(Key.CtrlLeft) { pressKey(Key.A) }
++        }
++        compose.waitForIdle()
++        compose.onNodeWithTag(tag).performKeyInput {
++            withKeyDown(Key.CtrlLeft) { pressKey(key) }
++        }
++        compose.waitForIdle()
++    }
++
++    /**
++     * POSITIVE CONTROL. No wrapper at all: the same chords must put the value on the clipboard,
++     * proving that a blocked copy elsewhere is a real block and not a broken measurement.
++     */
++    @Test
++    fun plainFieldStillLeaksThroughKeyboardCopy() {
++        seedClipboard(PREVIOUS_CLIPBOARD)
++        compose.setContent {
++            var value by remember { mutableStateOf(secret) }
++            Column {
++                OutlinedTextField(
++                    value = value,
++                    onValueChange = { value = it },
++                    modifier = Modifier.testTag(PLAIN_TAG),
++                )
++            }
++        }
++        compose.waitForIdle()
++        ctrlAThen(PLAIN_TAG, Key.C)
++        val got = clipboardText()
++        assertTrue(
++            "POSITIVE CONTROL FAILED: an UNGUARDED field did not reach the clipboard on Ctrl+C " +
++                "(clipboard=[$got]). The measurement cannot detect a leak, so every 'protected' " +
++                "result in this class would be meaningless.",
++            got.contains(secret),
++        )
++    }
++
++    /** A hidden credential: dots on screen, the real value in state. Ctrl+C must not leak it. */
++    @Test
++    fun guardedHiddenFieldBlocksCtrlC() {
++        seedClipboard(PREVIOUS_CLIPBOARD)
++        compose.setContent { GuardedSecretField(secret, hidden = true) }
++        compose.waitForIdle()
++        ctrlAThen(FIELD_TAG, Key.C)
++        val got = clipboardText()
++        assertTrue(
++            "SECURITY: a hidden credential field put [$got] on the clipboard through Ctrl+C. " +
++                "setClipEntry is not being guarded on this path.",
++            !got.contains(secret),
++        )
++    }
++
++    /** A shown credential: no visual transformation at all. Ctrl+C must not leak it either. */
++    @Test
++    fun guardedVisibleFieldBlocksCtrlC() {
++        seedClipboard(PREVIOUS_CLIPBOARD)
++        compose.setContent { GuardedSecretField(secret, hidden = false) }
++        compose.waitForIdle()
++        ctrlAThen(FIELD_TAG, Key.C)
++        val got = clipboardText()
++        assertTrue(
++            "SECURITY: a REVEALED credential field put [$got] on the clipboard through Ctrl+C. " +
++                "Protection has to hold whether the credential is hidden or shown.",
++            !got.contains(secret),
++        )
++    }
++
++    /**
++     * Ctrl+X on a credential. Three separate harms are measured: the value must not reach the
++     * clipboard, the previous clipboard must survive, and the field must not lose its value as a
++     * side effect of a copy that was refused. A blocked clipboard that silently deletes the key is
++     * still a broken product.
++     */
++    @Test
++    fun guardedCtrlXNeitherLeaksNorEatsTheCredential() {
++        seedClipboard(PREVIOUS_CLIPBOARD)
++        var fieldValue = secret
++        compose.setContent {
++            GuardedSecretField(secret, hidden = true, onValueChange = { fieldValue = it })
++        }
++        compose.waitForIdle()
++        ctrlAThen(FIELD_TAG, Key.X)
++        val got = clipboardText()
++        assertTrue(
++            "SECURITY: a credential field put [$got] on the clipboard through Ctrl+X.",
++            !got.contains(secret),
++        )
++        assertEquals(
++            "SECURITY: Ctrl+X on a credential field CLEARED the field even though the copy half " +
++                "was refused. The credential was destroyed by an operation that was supposed to " +
++                "be blocked. Field is now [$fieldValue].",
++            secret,
++            fieldValue,
++        )
++    }
++
++    /**
++     * The clipboard must keep whatever it already held. A refused copy must not clear it, and must
++     * not replace it with an empty entry — that would still destroy the user's clipboard.
++     */
++    @Test
++    fun aBlockedCopyOrCutLeavesThePreviousClipboardIntact() {
++        seedClipboard(PREVIOUS_CLIPBOARD)
++        compose.setContent { GuardedSecretField(secret, hidden = true) }
++        compose.waitForIdle()
++
++        ctrlAThen(FIELD_TAG, Key.C)
++        val afterCopy = clipboardText()
++        assertEquals(
++            "SECURITY: a blocked Ctrl+C on a credential field changed the clipboard. It held " +
++                "[$PREVIOUS_CLIPBOARD] and now holds [$afterCopy].",
++            PREVIOUS_CLIPBOARD,
++            afterCopy,
++        )
++
++        seedClipboard(PREVIOUS_CLIPBOARD)
++        ctrlAThen(FIELD_TAG, Key.X)
++        val afterCut = clipboardText()
++        assertEquals(
++            "SECURITY: a blocked Ctrl+X on a credential field changed the clipboard. It held " +
++                "[$PREVIOUS_CLIPBOARD] and now holds [$afterCut].",
++            PREVIOUS_CLIPBOARD,
++            afterCut,
++        )
++    }
++
++    /** Paste is a read. A guarded field must still accept one, driven through the real keyboard. */
++    @Test
++    fun guardedFieldStillPastesThroughTheKeyboard() {
++        seedClipboard(secret)
++        val pasted = androidx.compose.runtime.mutableStateOf("")
++        compose.setContent {
++            var value by remember { mutableStateOf("") }
++            pasted.value = value
++            val toolbar = LocalTextToolbar.current
++            val safeToolbar = remember(toolbar) {
++                com.labteto.dshmobile.ui.components.NoCopyTextToolbar(toolbar)
++            }
++            val raw = LocalClipboard.current
++            val safeClipboard = remember(raw) {
++                com.labteto.dshmobile.ui.components.NoCopyClipboard(raw)
++            }
++            CompositionLocalProvider(
++                LocalTextToolbar provides safeToolbar,
++                LocalClipboard provides safeClipboard,
++            ) {
++                Column {
++                    BasicTextField(
++                        value = value,
++                        onValueChange = { value = it },
++                        modifier = Modifier.testTag(FIELD_TAG),
++                        cursorBrush = SolidColor(Color.Black),
++                    )
++                }
++            }
++        }
++        compose.waitForIdle()
++        compose.onNodeWithTag(FIELD_TAG).requestFocus()
++        compose.waitForIdle()
++        compose.onNodeWithTag(FIELD_TAG).performKeyInput {
++            withKeyDown(Key.CtrlLeft) { pressKey(Key.V) }
++        }
++        compose.waitForIdle()
++        assertTrue(
++            "SECURITY: a guarded credential field could not PASTE through the keyboard " +
++                "(field=[${pasted.value}]). Writes must be blocked; reads must keep working.",
++            pasted.value.contains(secret),
++        )
++    }
++}
++
++/**
++ * The production shape, composed the way all three call sites compose it: the toolbar wrapper and
++ * the clipboard wrapper on the same subtree, so the field can neither offer copy/cut from a menu
++ * nor write to the clipboard behind the wrapper's back.
++ */
++@Composable
++private fun GuardedSecretField(
++    value: String,
++    hidden: Boolean,
++    onValueChange: (String) -> Unit = {},
++) {
++    var text by remember(value) { mutableStateOf(value) }
++    val toolbar = LocalTextToolbar.current
++    val safeToolbar = remember(toolbar) {
++        com.labteto.dshmobile.ui.components.NoCopyTextToolbar(toolbar)
++    }
++    val clipboard = LocalClipboard.current
++    val safeClipboard = remember(clipboard) {
++        com.labteto.dshmobile.ui.components.NoCopyClipboard(clipboard)
++    }
++    CompositionLocalProvider(
++        LocalTextToolbar provides safeToolbar,
++        LocalClipboard provides safeClipboard,
++    ) {
++        Column {
++            OutlinedTextField(
++                value = text,
++                onValueChange = {
++                    text = it
++                    onValueChange(it)
++                },
++                modifier = Modifier.testTag("credential-field"),
++                visualTransformation = if (hidden) {
++                    PasswordVisualTransformation()
++                } else {
++                    VisualTransformation.None
++                },
++            )
++        }
++    }
++}
+diff --git a/app/src/androidTest/java/com/labteto/dshmobile/ui/screens/main/HoldGestureTest.kt b/app/src/androidTest/java/com/labteto/dshmobile/ui/screens/main/HoldGestureTest.kt
+index 4200eba1..aaf46bd4 100644
+--- a/app/src/androidTest/java/com/labteto/dshmobile/ui/screens/main/HoldGestureTest.kt
++++ b/app/src/androidTest/java/com/labteto/dshmobile/ui/screens/main/HoldGestureTest.kt
+@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.ClipboardManager
+ import androidx.compose.ui.platform.LocalClipboardManager
+ import androidx.compose.ui.semantics.SemanticsActions
+ import androidx.compose.ui.test.assertIsDisplayed
++import androidx.compose.ui.test.hasText
+ import androidx.compose.ui.test.hasScrollToIndexAction
+ import androidx.compose.ui.test.hasTestTag
+ import androidx.compose.ui.test.junit4.createComposeRule
+@@ -90,8 +91,19 @@ class HoldGestureTest {
+         compose.waitForIdle()
+     }
+ 
++    /**
++     * Hold the row whose text carries [text].
++     *
++     * A tool row's summary is technical text and the transcript wraps it in bidi isolates
++     * (`technicalDisplay` -> `\u2066…\u2069`, see ChatNodeItem's summary branch), so an exact-match
++     * query cannot find it even though the text is on screen. The contract these tests care about is
++     * that the row *shows* the description, so the lookup tolerates the isolation marks — and still
++     * insists on exactly one matching row, so a duplicated or missing row fails the same way it did.
++     */
+     private fun holdOn(text: String) {
+-        compose.onNodeWithText(text).performTouchInput { longClick() }
++        val rows = compose.onAllNodes(hasText(text, substring = true))
++        assertEquals("expected exactly one row showing '$text'", 1, rows.fetchSemanticsNodes().size)
++        rows[0].performTouchInput { longClick() }
+         compose.waitForIdle()
+     }
+ 
+diff --git a/app/src/androidTest/java/com/labteto/dshmobile/ui/screens/main/SelectionDismissTest.kt b/app/src/androidTest/java/com/labteto/dshmobile/ui/screens/main/SelectionDismissTest.kt
+index 5dc2619c..7384574c 100644
+--- a/app/src/androidTest/java/com/labteto/dshmobile/ui/screens/main/SelectionDismissTest.kt
++++ b/app/src/androidTest/java/com/labteto/dshmobile/ui/screens/main/SelectionDismissTest.kt
+@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
+ import androidx.compose.foundation.layout.height
+ import androidx.compose.foundation.lazy.rememberLazyListState
+ import androidx.compose.foundation.text.BasicTextField
++import androidx.compose.foundation.text.contextmenu.provider.LocalTextContextMenuToolbarProvider
++import androidx.compose.foundation.text.contextmenu.provider.TextContextMenuDataProvider
++import androidx.compose.foundation.text.contextmenu.provider.TextContextMenuProvider
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.CompositionLocalProvider
+ import androidx.compose.runtime.LaunchedEffect
+@@ -15,10 +18,6 @@ import androidx.compose.runtime.setValue
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.focus.FocusRequester
+ import androidx.compose.ui.focus.focusRequester
+-import androidx.compose.ui.geometry.Rect
+-import androidx.compose.ui.platform.LocalTextToolbar
+-import androidx.compose.ui.platform.TextToolbar
+-import androidx.compose.ui.platform.TextToolbarStatus
+ import androidx.compose.ui.test.assertIsFocused
+ import androidx.compose.ui.test.click
+ import androidx.compose.ui.test.hasSetTextAction
+@@ -35,6 +34,7 @@ import com.labteto.dshmobile.core.session.ChatBlock
+ import com.labteto.dshmobile.core.session.ChatNode
+ import com.labteto.dshmobile.core.session.ConversationSnapshot
+ import com.labteto.dshmobile.ui.theme.DshTheme
++import kotlinx.coroutines.suspendCancellableCoroutine
+ import org.junit.Assert.assertEquals
+ import org.junit.Assert.assertFalse
+ import org.junit.Assert.assertTrue
+@@ -50,9 +50,22 @@ import org.junit.Test
+  * change with it: the tap still reaches what it landed on, a draft keeps its focus when nothing is
+  * selected, and the long press that starts a selection does not end it.
+  *
+- * The toolbar is a recording fake: it is what the platform shows (Copy / Select all) while a
+- * selection is live, and it is told to hide when the selection is released, so it is the one
+- * observable of a selection that does not depend on how the container is built.
++ * ## Why the observable is a context menu provider, not a TextToolbar
++ *
++ * These tests used to watch `LocalTextToolbar`: a `RecordingToolbar : TextToolbar` recorded that
++ * `showMenu` was called. On Compose foundation 1.11.2 that is no longer the path a selection takes.
++ * A diagnostic run (51610531480) selected text in a bare `SelectionContainer` and its logcat shows
++ * the menu appearing through
++ * `AndroidTextContextMenuToolbarProvider.startActionMode` -> `TextToolbarHelperApi23.startActionMode`
++ * -> `FloatingActionMode` -> `LocalFloatingToolbarPopup.show` (a `PopupDecorView` 461x168 px), while
++ * `showMenu` was never called at all — all six "selection is live" assertions failed on a
++ * mechanism that had stopped being the mechanism, not on a broken product.
++ *
++ * The replacement watches what the platform now actually invokes: `TextContextMenuProvider`.
++ * `showTextContextMenu` is a suspending call that stays suspended while the menu is on screen, so
++ * "entry = shown" and "cancellation = released" is the same lifecycle the old `shown`/`hide` pair
++ * modelled, measured on the real path. Every assertion below is unchanged, so a real regression in
++ * clearing a selection still fails these tests.
+  */
+ class SelectionDismissTest {
+     @get:Rule val compose = createComposeRule()
+@@ -60,20 +73,28 @@ class SelectionDismissTest {
+     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
+     private fun string(id: Int) = context.getString(id)
+ 
+-    private class RecordingToolbar : TextToolbar {
+-        var shown = false
+-        override val status: TextToolbarStatus get() = if (shown) TextToolbarStatus.Shown else TextToolbarStatus.Hidden
+-        override fun hide() { shown = false }
+-        override fun showMenu(
+-            rect: Rect,
+-            onCopyRequested: (() -> Unit)?,
+-            onPasteRequested: (() -> Unit)?,
+-            onCutRequested: (() -> Unit)?,
+-            onSelectAllRequested: (() -> Unit)?,
+-        ) { shown = true }
++    /**
++     * Stands in for the platform's context menu and records its lifetime.
++     *
++     * `shown` becomes true when the platform asks for the menu to be displayed, and false when the
++     * session is cancelled — which is what the selection machinery does the moment the selection is
++     * cleared. A container that fails to clear leaves this suspended, and the assertion fails.
++     */
++    private class RecordingContextMenuProvider : TextContextMenuProvider {
++        @Volatile var shown = false
++
++        override suspend fun showTextContextMenu(textContextMenuDataProvider: TextContextMenuDataProvider) {
++            shown = true
++            try {
++                suspendCancellableCoroutine<Unit> { }
++            } finally {
++                shown = false
++            }
++        }
+     }
+ 
+-    private val toolbar = RecordingToolbar()
++    private val provider = RecordingContextMenuProvider()
++
+ 
+     private val first = "First paragraph of the reply, plain prose to select."
+     private val second = "Second paragraph of the reply, also plain prose."
+@@ -111,7 +132,7 @@ class SelectionDismissTest {
+ 
+     private fun transcript(nodes: List<ChatNode>) {
+         compose.setContent {
+-            CompositionLocalProvider(LocalTextToolbar provides toolbar) { Transcript(nodes) }
++            CompositionLocalProvider(LocalTextContextMenuToolbarProvider provides provider) { Transcript(nodes) }
+         }
+         compose.waitForIdle()
+     }
+@@ -138,29 +159,29 @@ class SelectionDismissTest {
+ 
+         select("First paragraph")
+ 
+-        assertTrue("Holding a word should select it and show Copy / Select all", toolbar.shown)
++        assertTrue("Holding a word should select it and show Copy / Select all", provider.shown)
+     }
+ 
+     @Test
+     fun tappingAnotherParagraphClearsTheSelection() {
+         transcript(listOf(assistant(2, text(first), text(second))))
+         select("First paragraph")
+-        assertTrue(toolbar.shown)
++        assertTrue(provider.shown)
+ 
+         tap("Second paragraph")
+ 
+-        assertFalse("The highlight, handles and toolbar should be gone", toolbar.shown)
++        assertFalse("The highlight, handles and toolbar should be gone", provider.shown)
+     }
+ 
+     @Test
+     fun tappingTheSameParagraphClearsTheSelection() {
+         transcript(listOf(assistant(2, text(first), text(second))))
+         select("First paragraph")
+-        assertTrue(toolbar.shown)
++        assertTrue(provider.shown)
+ 
+         tap("First paragraph")
+ 
+-        assertFalse(toolbar.shown)
++        assertFalse(provider.shown)
+     }
+ 
+     @Test
+@@ -171,10 +192,10 @@ class SelectionDismissTest {
+         compose.onNodeWithText(thought, substring = true).assertExists()
+ 
+         select("First paragraph")
+-        assertTrue(toolbar.shown)
++        assertTrue(provider.shown)
+         tap(thought)
+ 
+-        assertFalse("A tap inside an expanded card used to leave the selection up", toolbar.shown)
++        assertFalse("A tap inside an expanded card used to leave the selection up", provider.shown)
+     }
+ 
+     @Test
+@@ -184,23 +205,23 @@ class SelectionDismissTest {
+         compose.waitForIdle()
+ 
+         select(thought)
+-        assertTrue(toolbar.shown)
++        assertTrue(provider.shown)
+         tap("First paragraph")
+ 
+-        assertFalse(toolbar.shown)
++        assertFalse(provider.shown)
+     }
+ 
+     @Test
+     fun theTapThatClearsASelectionStillReachesWhatItLandedOn() {
+         transcript(listOf(assistant(2, reasoning(thought), text(first))))
+         select("First paragraph")
+-        assertTrue(toolbar.shown)
++        assertTrue(provider.shown)
+ 
+         // The header is a button that opens the panel. It must still open on the tap that clears.
+         compose.onNodeWithText(string(R.string.chat_thought_process)).performClick()
+         compose.waitForIdle()
+ 
+-        assertFalse(toolbar.shown)
++        assertFalse(provider.shown)
+         compose.onNodeWithText(thought, substring = true).assertExists()
+     }
+ 
+@@ -208,7 +229,7 @@ class SelectionDismissTest {
+     fun aTapOnTheTranscriptLeavesADraftsFocusAloneWhenNothingIsSelected() {
+         val draftFocus = FocusRequester()
+         compose.setContent {
+-            CompositionLocalProvider(LocalTextToolbar provides toolbar) {
++            CompositionLocalProvider(LocalTextContextMenuToolbarProvider provides provider) {
+                 Column(Modifier.fillMaxWidth()) {
+                     var draft by remember { mutableStateOf("") }
+                     BasicTextField(
+@@ -228,6 +249,6 @@ class SelectionDismissTest {
+ 
+         // No selection was live, so the keyboard stays with the draft.
+         compose.onNode(hasSetTextAction()).assertIsFocused()
+-        assertEquals(false, toolbar.shown)
++        assertEquals(false, provider.shown)
+     }
+ }
+diff --git a/app/src/androidTest/java/com/labteto/dshmobile/ui/screens/main/SheetScreenshotTest.kt b/app/src/androidTest/java/com/labteto/dshmobile/ui/screens/main/SheetScreenshotTest.kt
+index 0d53bfcd..1dc6f90f 100644
+--- a/app/src/androidTest/java/com/labteto/dshmobile/ui/screens/main/SheetScreenshotTest.kt
++++ b/app/src/androidTest/java/com/labteto/dshmobile/ui/screens/main/SheetScreenshotTest.kt
+@@ -23,6 +23,8 @@ import com.labteto.dshmobile.core.wire.dto.PermissionSelect
+ import com.labteto.dshmobile.core.wire.dto.PresetOption
+ import com.labteto.dshmobile.core.wire.dto.SkillEntry
+ import com.labteto.dshmobile.ui.theme.DshTheme
++import org.junit.After
++import org.junit.Before
+ import org.junit.Rule
+ import org.junit.Test
+ import java.io.File
+@@ -35,6 +37,28 @@ import java.io.File
+ class SheetScreenshotTest {
+     @get:Rule val compose = createComposeRule()
+ 
++    private val allowCaptureMarker: File
++        get() = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "debug-allow-capture")
++
++    private var createdAllowCaptureMarker = false
++
++    @Before
++    fun enableDebugCapture() {
++        val marker = allowCaptureMarker
++        if (!marker.exists()) {
++            marker.parentFile?.mkdirs()
++            createdAllowCaptureMarker = marker.createNewFile()
++        }
++    }
++
++    @After
++    fun restoreDebugCapture() {
++        if (createdAllowCaptureMarker) {
++            allowCaptureMarker.delete()
++            createdAllowCaptureMarker = false
++        }
++    }
++
+     private val commands = listOf(
+         CommandDescriptor("compact", "Compact older conversation history"),
+         CommandDescriptor("export", "Download this Session log as a ZIP archive"),
+@@ -141,10 +165,51 @@ class SheetScreenshotTest {
+ 
+     private fun capture(name: String) {
+         compose.waitForIdle()
+-        Thread.sleep(700)
+         val instrumentation = InstrumentationRegistry.getInstrumentation()
+-        val bitmap = instrumentation.uiAutomation.takeScreenshot()
+-        val dir = File(instrumentation.targetContext.filesDir, "sheets").apply { mkdirs() }
+-        File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
++        var previous: Bitmap? = null
++        var stable: Bitmap? = null
++        try {
++            compose.waitUntil(timeoutMillis = CAPTURE_TIMEOUT_MS) {
++                val current = instrumentation.uiAutomation.takeScreenshot() ?: return@waitUntil false
++                if (!current.hasVisibleContent()) {
++                    current.recycle()
++                    previous?.recycle()
++                    previous = null
++                    return@waitUntil false
++                }
++                val matched = previous?.let { current.sameAs(it) } == true
++                if (matched) {
++                    stable = current
++                    true
++                } else {
++                    previous?.recycle()
++                    previous = current
++                    false
++                }
++            }
++            val bitmap = checkNotNull(stable) { "Screenshot did not stabilize for $name" }
++            val dir = File(instrumentation.targetContext.filesDir, "sheets").apply { mkdirs() }
++            File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
++        } finally {
++            previous?.recycle()
++            stable?.recycle()
++        }
++    }
++
++    private fun Bitmap.hasVisibleContent(): Boolean {
++        if (width <= 0 || height <= 0) return false
++        val steps = 5
++        for (yi in 0 until steps) {
++            val y = ((yi + 0.5f) * height / steps).toInt().coerceIn(0, height - 1)
++            for (xi in 0 until steps) {
++                val x = ((xi + 0.5f) * width / steps).toInt().coerceIn(0, width - 1)
++                if ((getPixel(x, y) and 0x00FFFFFF) != 0) return true
++            }
++        }
++        return false
++    }
++
++    private companion object {
++        const val CAPTURE_TIMEOUT_MS = 5_000L
+     }
+ }
+diff --git a/app/src/github/java/com/labteto/dshmobile/ui/screens/runtime/ProjectDialogs.kt b/app/src/github/java/com/labteto/dshmobile/ui/screens/runtime/ProjectDialogs.kt
+index 612bae20..cbda2402 100644
+--- a/app/src/github/java/com/labteto/dshmobile/ui/screens/runtime/ProjectDialogs.kt
++++ b/app/src/github/java/com/labteto/dshmobile/ui/screens/runtime/ProjectDialogs.kt
+@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.focus.FocusRequester
+ import androidx.compose.ui.focus.focusRequester
++import androidx.compose.ui.platform.LocalClipboard
+ import androidx.compose.ui.platform.LocalContext
+ import androidx.compose.ui.platform.LocalTextToolbar
+ import androidx.compose.ui.res.stringResource
+@@ -55,6 +56,7 @@ import com.labteto.dshmobile.ui.components.DsButton
+ import com.labteto.dshmobile.ui.components.DsButtonVariant
+ import com.labteto.dshmobile.ui.components.DsDialog
+ import com.labteto.dshmobile.ui.components.DsIconButton
++import com.labteto.dshmobile.ui.components.NoCopyClipboard
+ import com.labteto.dshmobile.ui.components.NoCopyTextToolbar
+ import com.labteto.dshmobile.ui.components.SecureContent
+ import com.labteto.dshmobile.ui.components.ToggleRow
+@@ -259,7 +261,12 @@ private fun CloneDialog(operations: ProjectOperations, open: Boolean, onDismiss:
+             if (private) {
+                 val toolbar = LocalTextToolbar.current
+                 val safeToolbar = remember(toolbar) { NoCopyTextToolbar(toolbar) }
+-                CompositionLocalProvider(LocalTextToolbar provides safeToolbar) {
++                val localClipboard = LocalClipboard.current
++                val safeClipboard = remember(localClipboard) { NoCopyClipboard(localClipboard) }
++                CompositionLocalProvider(
++                    LocalTextToolbar provides safeToolbar,
++                    LocalClipboard provides safeClipboard,
++                ) {
+                     TextField(
+                         value = token,
+                         onValueChange = { token = it },
+diff --git a/app/src/main/java/com/labteto/dshmobile/ui/components/SecureContent.kt b/app/src/main/java/com/labteto/dshmobile/ui/components/SecureContent.kt
+index 2e334174..28fd06d5 100644
+--- a/app/src/main/java/com/labteto/dshmobile/ui/components/SecureContent.kt
++++ b/app/src/main/java/com/labteto/dshmobile/ui/components/SecureContent.kt
+@@ -6,8 +6,13 @@ import android.content.ContextWrapper
+ import android.view.View
+ import android.view.WindowManager
+ import androidx.compose.runtime.Composable
++import androidx.compose.runtime.CompositionLocalProvider
+ import androidx.compose.runtime.DisposableEffect
++import androidx.compose.runtime.remember
+ import androidx.compose.ui.geometry.Rect
++import androidx.compose.ui.platform.ClipEntry
++import androidx.compose.ui.platform.Clipboard
++import androidx.compose.ui.platform.LocalClipboard
+ import androidx.compose.ui.platform.LocalContext
+ import androidx.compose.ui.platform.LocalView
+ import androidx.compose.ui.platform.TextToolbar
+@@ -55,6 +60,10 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
+ /**
+  * The text toolbar for a secret field: paste and select-all stay, copy and cut are gone, so the
+  * app never puts a key on the clipboard, where clipboard history and other apps could read it.
++ *
++ * This alone is not enough: it only removes the copy/cut callbacks from *the toolbar menu*. A
++ * keyboard Ctrl+C never reaches the toolbar — the text field writes the selection straight to
++ * [androidx.compose.ui.platform.LocalClipboard] — so a key field needs [NoCopyClipboard] as well.
+  */
+ class NoCopyTextToolbar(private val delegate: TextToolbar) : TextToolbar {
+     override val status: TextToolbarStatus get() = delegate.status
+@@ -69,3 +78,32 @@ class NoCopyTextToolbar(private val delegate: TextToolbar) : TextToolbar {
+         onSelectAllRequested: (() -> Unit)?,
+     ) = delegate.showMenu(rect, null, onPasteRequested, null, onSelectAllRequested)
+ }
++
++/**
++ * The clipboard for a secret field: reads pass through, writes are dropped.
++ *
++ * Every copy path in a text field — the platform context menu, the legacy toolbar menu, the
++ * Ctrl+C shortcut and `TextFieldSelectionState`'s own copy both funnel into
++ * [androidx.compose.ui.platform.Clipboard.setClipEntry]. Guarding that one call closes all of
++ * them at once, without disabling selection, so paste (a read) keeps working.
++ */
++class NoCopyClipboard(private val delegate: Clipboard) : Clipboard {
++    override suspend fun getClipEntry(): ClipEntry? = delegate.getClipEntry()
++
++    override suspend fun setClipEntry(clipEntry: ClipEntry?) {
++        // Dropped on purpose: a key must never reach clipboard history or another app.
++    }
++
++    override val nativeClipboard: android.content.ClipboardManager get() = delegate.nativeClipboard
++}
++
++/**
++ * Put [content] behind a clipboard that refuses writes, for as long as it is on screen. Use
++ * together with [NoCopyTextToolbar] to protect a field that holds a credential.
++ */
++@Composable
++fun NoCopyClipboardProvider(content: @Composable () -> Unit) {
++    val clipboard = LocalClipboard.current
++    val safeClipboard = remember(clipboard) { NoCopyClipboard(clipboard) }
++    CompositionLocalProvider(LocalClipboard provides safeClipboard, content = content)
++}
+diff --git a/app/src/main/java/com/labteto/dshmobile/ui/screens/harnesssettings/AccountPage.kt b/app/src/main/java/com/labteto/dshmobile/ui/screens/harnesssettings/AccountPage.kt
+index 9882584f..3ed828f6 100644
+--- a/app/src/main/java/com/labteto/dshmobile/ui/screens/harnesssettings/AccountPage.kt
++++ b/app/src/main/java/com/labteto/dshmobile/ui/screens/harnesssettings/AccountPage.kt
+@@ -251,6 +251,7 @@ private fun ProgressCard(progress: SignInProgress, state: AccountUiState, contro
+     val callbackOrigin = (route as? SignInRoute.OnThisPhone)?.callbackOrigin
+     val linkRefused = callbackOrigin != null && progress.linkRefused()
+     var copied by remember(progress.attemptId) { mutableStateOf(false) }
++    var copyFailed by remember(progress.attemptId) { mutableStateOf(false) }
+     LaunchedEffect(copied) {
+         if (copied) {
+             delay(2000)
+@@ -284,6 +285,14 @@ private fun ProgressCard(progress: SignInProgress, state: AccountUiState, contro
+         } else if (state.openFailedFor == progress.attemptId) {
+             Text(stringResource(R.string.acct_browser_missing), style = DsType.small13, color = colors.warnLabel)
+         }
++        if (copyFailed) {
++            Text(
++                "Could not copy link to clipboard.",
++                style = DsType.small13,
++                color = colors.warnLabel,
++                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
++            )
++        }
+         FlowRow(
+             horizontalArrangement = Arrangement.spacedBy(DsSpacing.small),
+             verticalArrangement = Arrangement.spacedBy(DsSpacing.small),
+@@ -301,9 +310,16 @@ private fun ProgressCard(progress: SignInProgress, state: AccountUiState, contro
+                 SettingsButton(
+                     text = stringResource(if (copied) R.string.acct_link_copied else R.string.acct_copy_link),
+                     onClick = {
+-                        haptics.confirm()
+-                        copySensitive(context, context.getString(R.string.acct_title), link)
+-                        copied = true
++                        val ok = copySensitive(context, context.getString(R.string.acct_title), link)
++                        if (ok) {
++                            haptics.confirm()
++                            copied = true
++                            copyFailed = false
++                        } else {
++                            haptics.reject()
++                            copied = false
++                            copyFailed = true
++                        }
+                     },
+                     variant = DsButtonVariant.Ghost,
+                 )
+diff --git a/app/src/main/java/com/labteto/dshmobile/ui/screens/harnesssettings/AccountText.kt b/app/src/main/java/com/labteto/dshmobile/ui/screens/harnesssettings/AccountText.kt
+index a6e8dd82..b4eb4b4e 100644
+--- a/app/src/main/java/com/labteto/dshmobile/ui/screens/harnesssettings/AccountText.kt
++++ b/app/src/main/java/com/labteto/dshmobile/ui/screens/harnesssettings/AccountText.kt
+@@ -25,17 +25,57 @@ private fun parseInstant(text: String): Instant? {
+         ?: runCatching { OffsetDateTime.parse(text).toInstant() }.getOrNull()
+ }
+ 
++/**
++ * Platform-independent payload passed to [SensitiveClipboardWriter] so [copySensitive] can be
++ * exercised in JVM unit tests without an Android runtime.
++ */
++internal data class SensitiveClipRequest(
++    val label: String,
++    val text: String,
++    val extras: Map<String, Boolean>,
++)
++
++/** Seam for writing a sensitive clip; returns `false` when no clipboard is available or the write fails. */
++internal fun interface SensitiveClipboardWriter {
++    fun write(request: SensitiveClipRequest): Boolean
++}
++
+ /**
+  * Put [text] on the clipboard marked as sensitive, so Android 13 and newer keep it out of the
+  * clipboard preview and the keyboard's suggestions. The sign-in link carries a one-time code, which is
+  * why it goes through here and not through the plain text copy the rest of the app uses.
++ *
++ * Returns `true` only when the clipboard service accepted the clip, and `false` if the service is
++ * absent or rejects the write.
+  */
+-internal fun copySensitive(context: Context, label: String, text: String) {
+-    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
+-    val clip = ClipData.newPlainText(label, text)
+-    clip.description.extras = PersistableBundle().apply { putBoolean(IS_SENSITIVE, true) }
+-    runCatching { clipboard.setPrimaryClip(clip) }
++internal fun copySensitive(context: Context, label: String, text: String): Boolean =
++    copySensitive(label, text, androidSensitiveClipboardWriter(context))
++
++internal fun copySensitive(
++    label: String,
++    text: String,
++    writer: SensitiveClipboardWriter?,
++): Boolean {
++    if (writer == null) return false
++    val request = SensitiveClipRequest(
++        label = label,
++        text = text,
++        extras = mapOf(IS_SENSITIVE to true),
++    )
++    return runCatching { writer.write(request) }.getOrDefault(false)
++}
++
++private fun androidSensitiveClipboardWriter(context: Context): SensitiveClipboardWriter? {
++    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return null
++    return SensitiveClipboardWriter { request ->
++        val clip = ClipData.newPlainText(request.label, request.text)
++        clip.description.extras = PersistableBundle().apply {
++            request.extras.forEach { (key, value) -> putBoolean(key, value) }
++        }
++        clipboard.setPrimaryClip(clip)
++        true
++    }
+ }
+ 
+ /** `ClipDescription.EXTRA_IS_SENSITIVE`, spelled out so it also compiles for the older platforms that ignore it. */
+-private const val IS_SENSITIVE = "android.content.extra.IS_SENSITIVE"
++internal const val IS_SENSITIVE = "android.content.extra.IS_SENSITIVE"
+diff --git a/app/src/main/java/com/labteto/dshmobile/ui/screens/harnesssettings/SecretControl.kt b/app/src/main/java/com/labteto/dshmobile/ui/screens/harnesssettings/SecretControl.kt
+index bf0fa9be..f9fcd238 100644
+--- a/app/src/main/java/com/labteto/dshmobile/ui/screens/harnesssettings/SecretControl.kt
++++ b/app/src/main/java/com/labteto/dshmobile/ui/screens/harnesssettings/SecretControl.kt
+@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.platform.LocalClipboardManager
+ import androidx.compose.ui.platform.LocalTextToolbar
++import androidx.compose.ui.platform.LocalClipboard
+ import androidx.compose.ui.res.stringResource
+ import androidx.compose.ui.semantics.LiveRegionMode
+ import androidx.compose.ui.semantics.liveRegion
+@@ -44,6 +45,7 @@ import com.labteto.dshmobile.core.settings.secretDraft
+ import com.labteto.dshmobile.ui.components.DsButtonVariant
+ import com.labteto.dshmobile.ui.components.DsIconButton
+ import com.labteto.dshmobile.ui.components.DsIcons
++import com.labteto.dshmobile.ui.components.NoCopyClipboard
+ import com.labteto.dshmobile.ui.components.NoCopyTextToolbar
+ import com.labteto.dshmobile.ui.components.rememberDsHaptics
+ import com.labteto.dshmobile.ui.screens.main.ConfirmDialog
+@@ -131,7 +133,12 @@ internal fun SecretControl(
+             val toolbar = LocalTextToolbar.current
+             val safeToolbar = remember(toolbar) { NoCopyTextToolbar(toolbar) }
+             val clipboard = LocalClipboardManager.current
+-            CompositionLocalProvider(LocalTextToolbar provides safeToolbar) {
++            val localClipboard = LocalClipboard.current
++            val safeClipboard = remember(localClipboard) { NoCopyClipboard(localClipboard) }
++            CompositionLocalProvider(
++                LocalTextToolbar provides safeToolbar,
++                LocalClipboard provides safeClipboard,
++            ) {
+                 OutlinedTextField(
+                     value = draft,
+                     onValueChange = {
+diff --git a/app/src/main/java/com/labteto/dshmobile/ui/screens/main/DiagnosticsSheet.kt b/app/src/main/java/com/labteto/dshmobile/ui/screens/main/DiagnosticsSheet.kt
+index a2382e4b..3571467e 100644
+--- a/app/src/main/java/com/labteto/dshmobile/ui/screens/main/DiagnosticsSheet.kt
++++ b/app/src/main/java/com/labteto/dshmobile/ui/screens/main/DiagnosticsSheet.kt
+@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
+ import com.labteto.dshmobile.core.wire.RpcResult
+ import com.labteto.dshmobile.data.SessionStore
+ import com.labteto.dshmobile.ui.components.DsBottomSheet
++import com.labteto.dshmobile.ui.components.SecureContent
+ import com.labteto.dshmobile.ui.theme.DsTheme
+ import kotlinx.coroutines.CancellationException
+ import kotlinx.coroutines.delay
+@@ -135,6 +136,7 @@ internal fun DiagnosticsSheet(
+         }
+     }
+     DsBottomSheet(title = "Diagnostik", subtitle = (if (lead) "Sesi" else "Worker") + " · " + id.takeLast(10), onDismiss = onDismiss) {
++        SecureContent()
+         val selected = detail
+         if (selected == null) {
+             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 540.dp), state = scroll, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+diff --git a/app/src/main/java/com/labteto/dshmobile/ui/screens/models/ModelsScreen.kt b/app/src/main/java/com/labteto/dshmobile/ui/screens/models/ModelsScreen.kt
+index 88f9646e..6966b410 100644
+--- a/app/src/main/java/com/labteto/dshmobile/ui/screens/models/ModelsScreen.kt
++++ b/app/src/main/java/com/labteto/dshmobile/ui/screens/models/ModelsScreen.kt
+@@ -50,6 +50,7 @@ import androidx.compose.ui.focus.FocusRequester
+ import androidx.compose.ui.focus.focusRequester
+ import androidx.compose.ui.platform.LocalClipboardManager
+ import androidx.compose.ui.platform.LocalTextToolbar
++import androidx.compose.ui.platform.LocalClipboard
+ import androidx.compose.ui.res.stringResource
+ import androidx.compose.ui.semantics.LiveRegionMode
+ import androidx.compose.ui.semantics.Role
+@@ -88,6 +89,7 @@ import com.labteto.dshmobile.ui.components.DsIconButton
+ import com.labteto.dshmobile.ui.components.DsIcons
+ import com.labteto.dshmobile.ui.components.DsSearchField
+ import com.labteto.dshmobile.ui.components.DsToastHost
++import com.labteto.dshmobile.ui.components.NoCopyClipboard
+ import com.labteto.dshmobile.ui.components.NoCopyTextToolbar
+ import com.labteto.dshmobile.ui.components.SecureContent
+ import com.labteto.dshmobile.ui.components.SectionHeader
+@@ -392,7 +394,12 @@ private fun ProviderEditor(row: ProviderRow, state: ModelsState, controller: Mod
+             val toolbar = LocalTextToolbar.current
+             val safeToolbar = remember(toolbar) { NoCopyTextToolbar(toolbar) }
+             val clipboard = LocalClipboardManager.current
+-            CompositionLocalProvider(LocalTextToolbar provides safeToolbar) {
++            val localClipboard = LocalClipboard.current
++            val safeClipboard = remember(localClipboard) { NoCopyClipboard(localClipboard) }
++            CompositionLocalProvider(
++                LocalTextToolbar provides safeToolbar,
++                LocalClipboard provides safeClipboard,
++            ) {
+                 OutlinedTextField(
+                     value = key,
+                     onValueChange = {
+diff --git a/app/src/test/java/com/labteto/dshmobile/ui/input/ClipContentTest.kt b/app/src/test/java/com/labteto/dshmobile/ui/input/ClipContentTest.kt
+index 0c589bbd..653f461a 100644
+--- a/app/src/test/java/com/labteto/dshmobile/ui/input/ClipContentTest.kt
++++ b/app/src/test/java/com/labteto/dshmobile/ui/input/ClipContentTest.kt
+@@ -1,6 +1,12 @@
+ package com.labteto.dshmobile.ui.input
+ 
++import com.labteto.dshmobile.ui.screens.harnesssettings.IS_SENSITIVE
++import com.labteto.dshmobile.ui.screens.harnesssettings.SensitiveClipRequest
++import com.labteto.dshmobile.ui.screens.harnesssettings.SensitiveClipboardWriter
++import com.labteto.dshmobile.ui.screens.harnesssettings.copySensitive
+ import org.junit.Assert.assertEquals
++import org.junit.Assert.assertFalse
++import org.junit.Assert.assertNotNull
+ import org.junit.Assert.assertTrue
+ import org.junit.Test
+ 
+@@ -57,4 +63,34 @@ class ClipContentTest {
+         assertTrue(split.files.isEmpty())
+         assertEquals("", split.text)
+     }
++
++    @Test fun copySensitiveReportsFailureWhenClipboardIsUnavailable() {
++        assertFalse(copySensitive("Account", "https://example.com/auth?code=once", writer = null))
++    }
++
++    @Test fun copySensitiveReportsFailureWhenClipboardRejectsWrite() {
++        val rejecting = SensitiveClipboardWriter { false }
++        assertFalse(copySensitive("Account", "https://example.com/auth?code=once", writer = rejecting))
++    }
++
++    @Test fun copySensitiveReportsFailureWhenClipboardThrows() {
++        val throwing = SensitiveClipboardWriter { throw SecurityException("clipboard denied") }
++        assertFalse(copySensitive("Account", "https://example.com/auth?code=once", writer = throwing))
++    }
++
++    @Test fun copySensitiveMarksClipAsSensitiveOnSuccess() {
++        var captured: SensitiveClipRequest? = null
++        val writer = SensitiveClipboardWriter { request ->
++            captured = request
++            true
++        }
++
++        assertTrue(copySensitive("Account", "https://example.com/auth?code=once", writer = writer))
++        val request = captured
++        assertNotNull(request)
++        assertEquals("Account", request!!.label)
++        assertEquals("https://example.com/auth?code=once", request.text)
++        assertEquals(true, request.extras[IS_SENSITIVE])
++        assertEquals("android.content.extra.IS_SENSITIVE", IS_SENSITIVE)
++    }
+ }

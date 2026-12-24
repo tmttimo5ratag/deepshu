@@ -113,11 +113,11 @@
       "head_sha": "52968d78",
       "branch": "ci/g7-probe-selection",
       "kind": "probe",
-      "conclusion": null,
-      "tests": null,
-      "failures": null,
-      "skipped": null,
-      "note": "QWF-01 discriminator: three arms (waitForIdle+read / waitUntil-captured / exact sequence + onFocusChange report counter). In flight at manifest generation.",
+      "conclusion": "failure",
+      "tests": 286,
+      "failures": 7,
+      "skipped": 0,
+      "note": "QWF-01 three-arm discriminator: ARM1 waitForIdle+read -> paused=false reports=8; ARM2 waitUntil -> threw=true afterMs=1075 pausedAfter=true then paused=false; ARM3 -> reportsDuring500ms=0. All three arms report; the probe test itself fails by design (it records measurements).",
       "purpose": "Decide QWF-01 by measurement, not by raising a timeout."
     },
     {
@@ -125,24 +125,113 @@
       "head_sha": "42ee8f87",
       "branch": "ci/android-regression-r5-2933061d",
       "kind": "acceptance",
-      "conclusion": null,
+      "conclusion": "failure",
       "tests": 274,
-      "failures": null,
-      "skipped": null,
-      "note": "Acceptance branch: validated patches only, zero probe classes, 274 @Test across 44 files. In flight at manifest generation.",
+      "failures": 1,
+      "skipped": 0,
+      "note": "Acceptance baseline before the QWF-01 patch: 274 tests, single failure QWF-01, priority 37/37 PASS.",
       "content_verified": {
         "probe_classes_present": false,
         "test_count": 274,
         "batch_batch_b_byte_identical_to_52968d78": true,
         "batch_c_byte_identical_to_52968d78": true
-      }
+      },
+      "priority_tests": 37,
+      "priority_failures": 0
+    },
+    {
+      "id": 51644246080,
+      "head_sha": "3d48c0e181d593e21b5d79b50bb4ac000f926e0c",
+      "branch": "ci/g7-probe-selection",
+      "kind": "probe",
+      "conclusion": "failure",
+      "tests": 286,
+      "failures": 7,
+      "skipped": 0,
+      "note": "Negative control for the QWF-01 wait: negative arm (no close click) times out with paused still true; positive arm passes. Both PASS. Probe branch keeps the unpatched QuestionWindowFocusTest, so QWF-01 fails there by construction."
+    },
+    {
+      "id": 51644287887,
+      "head_sha": "4c6a07529cfa53e3893b99a068b8f39608316a63",
+      "branch": "ci/android-regression-r5-2933061d",
+      "kind": "acceptance",
+      "conclusion": "success",
+      "tests": 274,
+      "failures": 0,
+      "skipped": 0,
+      "priority_tests": 37,
+      "priority_failures": 0,
+      "priority_exit": 0,
+      "full_exit": 0,
+      "repeat": {
+        "runs": 5,
+        "tests_per_run": 2,
+        "failures": 0,
+        "exits": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "probe_classes_in_artifact": 0,
+      "apk_debug_sha256": "d689b41bb7c67842e2ac6e5603e4262cfaa44f47d5ef74f50cad021e186d6514",
+      "note": "First green acceptance run. QWF-01 fixed by waitForIdle inside the waitUntil poll; repeat gate 5/5. Head 4c6a0752 also carried two stray scratch files (verify-block.py + pycache), removed in cdbbb63a."
+    },
+    {
+      "id": 51648763669,
+      "head_sha": "4c6a07529cfa53e3893b99a068b8f39608316a63",
+      "branch": "ci/android-regression-r5-2933061d",
+      "kind": "build",
+      "workflow": "fork-build.yml",
+      "conclusion": "success",
+      "note": "APK build on 4c6a0752 (superseded by 51649258466)."
+    },
+    {
+      "id": 51649204447,
+      "head_sha": "cdbbb63a1efb3522a1854b06e104e43bcb955677",
+      "branch": "ci/android-regression-r5-2933061d",
+      "kind": "acceptance",
+      "conclusion": "success",
+      "tests": 274,
+      "failures": 0,
+      "skipped": 0,
+      "note": "FINAL acceptance head cdbbb63a: 274/274, priority 37/37, QWF-01 repeat 5/5, all exits 0, zero probe classes. Cleanup commit removed only the two stray scratch files from 4c6a0752.",
+      "priority_tests": 37,
+      "priority_failures": 0,
+      "priority_exit": 0,
+      "full_exit": 0,
+      "repeat": {
+        "runs": 5,
+        "tests_per_run": 2,
+        "failures": 0,
+        "exits": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "probe_classes_in_artifact": 0,
+      "apk_sha256_in_evidence": "c3aa792aafeb29b09c42fc08d1ca59477641fe465f48e071b0de16fe5a6d9e19"
+    },
+    {
+      "id": 51649258466,
+      "head_sha": "cdbbb63a1efb3522a1854b06e104e43bcb955677",
+      "branch": "ci/android-regression-r5-2933061d",
+      "kind": "build",
+      "workflow": "fork-build.yml",
+      "conclusion": "success",
+      "note": "APK build on final head cdbbb63a: app-github-debug.apk sha256 641b78d3a2be2d072821e23079824854289f7f1cb9d182565e42b60841e5b1da, com.deepshu.mobile.debug 0.25.0/2500, v2-signed."
     }
   ],
   "classification": {
-    "SEC-01..07": "PRODUCT_SECURITY_REGRESSION - fixed, CredentialClipboardAcceptanceTest 6/6 PASS on 51627068470",
+    "SEC-01..07": "PRODUCT_SECURITY_REGRESSION - fixed; CredentialClipboardAcceptanceTest 6/6 PASS on 51627068470 and PASS on 51644287887",
     "HOLD-01": "HARNESS_DEFECT - proven, fix PASS on 51632111516",
     "QST-01": "HARNESS_DEFECT - proven, fix PASS on 51632111516",
-    "QWF-01": "UNCLASSIFIED - one discriminator in flight",
+    "QWF-01": "HARNESS_DEFECT - proven by bytecode + three-arm probe; fix PASS on 51644287887 (274/274, repeat 5/5)",
     "PRB-01..05": "PROBE_ONLY - never part of acceptance"
   },
   "gate_contract": {
@@ -178,5 +267,5 @@
     "kotlin": "2.3.21",
     "ui_android_aar_sha1": "b93fcd343586749358cd4ffea3fc334bfd40b37e"
   },
-  "status": "NOT PASS"
+  "status": "PASS - final acceptance 51649204447 on cdbbb63a (274/274, 37/37, repeat 5/5); APK build 51649258466 on cdbbb63a; pre-release g7-acceptance-cdbbb63a"
 }
