@@ -23,6 +23,8 @@ import com.labteto.dshmobile.core.wire.dto.PermissionSelect
 import com.labteto.dshmobile.core.wire.dto.PresetOption
 import com.labteto.dshmobile.core.wire.dto.SkillEntry
 import com.labteto.dshmobile.ui.theme.DshTheme
+import org.junit.After
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
@@ -34,6 +36,28 @@ import java.io.File
  */
 class SheetScreenshotTest {
     @get:Rule val compose = createComposeRule()
+
+    private val allowCaptureMarker: File
+        get() = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "debug-allow-capture")
+
+    private var createdAllowCaptureMarker = false
+
+    @Before
+    fun enableDebugCapture() {
+        val marker = allowCaptureMarker
+        if (!marker.exists()) {
+            marker.parentFile?.mkdirs()
+            createdAllowCaptureMarker = marker.createNewFile()
+        }
+    }
+
+    @After
+    fun restoreDebugCapture() {
+        if (createdAllowCaptureMarker) {
+            allowCaptureMarker.delete()
+            createdAllowCaptureMarker = false
+        }
+    }
 
     private val commands = listOf(
         CommandDescriptor("compact", "Compact older conversation history"),
@@ -141,10 +165,51 @@ class SheetScreenshotTest {
 
     private fun capture(name: String) {
         compose.waitForIdle()
-        Thread.sleep(700)
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val bitmap = instrumentation.uiAutomation.takeScreenshot()
-        val dir = File(instrumentation.targetContext.filesDir, "sheets").apply { mkdirs() }
-        File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        var previous: Bitmap? = null
+        var stable: Bitmap? = null
+        try {
+            compose.waitUntil(timeoutMillis = CAPTURE_TIMEOUT_MS) {
+                val current = instrumentation.uiAutomation.takeScreenshot() ?: return@waitUntil false
+                if (!current.hasVisibleContent()) {
+                    current.recycle()
+                    previous?.recycle()
+                    previous = null
+                    return@waitUntil false
+                }
+                val matched = previous?.let { current.sameAs(it) } == true
+                if (matched) {
+                    stable = current
+                    true
+                } else {
+                    previous?.recycle()
+                    previous = current
+                    false
+                }
+            }
+            val bitmap = checkNotNull(stable) { "Screenshot did not stabilize for $name" }
+            val dir = File(instrumentation.targetContext.filesDir, "sheets").apply { mkdirs() }
+            File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        } finally {
+            previous?.recycle()
+            stable?.recycle()
+        }
+    }
+
+    private fun Bitmap.hasVisibleContent(): Boolean {
+        if (width <= 0 || height <= 0) return false
+        val steps = 5
+        for (yi in 0 until steps) {
+            val y = ((yi + 0.5f) * height / steps).toInt().coerceIn(0, height - 1)
+            for (xi in 0 until steps) {
+                val x = ((xi + 0.5f) * width / steps).toInt().coerceIn(0, width - 1)
+                if ((getPixel(x, y) and 0x00FFFFFF) != 0) return true
+            }
+        }
+        return false
+    }
+
+    private companion object {
+        const val CAPTURE_TIMEOUT_MS = 5_000L
     }
 }

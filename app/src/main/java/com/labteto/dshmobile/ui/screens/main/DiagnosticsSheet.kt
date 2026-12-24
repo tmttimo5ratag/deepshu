@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import com.labteto.dshmobile.core.wire.RpcResult
 import com.labteto.dshmobile.data.SessionStore
 import com.labteto.dshmobile.ui.components.DsBottomSheet
+import com.labteto.dshmobile.ui.components.SecureContent
 import com.labteto.dshmobile.ui.theme.DsTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -135,6 +136,7 @@ internal fun DiagnosticsSheet(
         }
     }
     DsBottomSheet(title = "Diagnostik", subtitle = (if (lead) "Sesi" else "Worker") + " · " + id.takeLast(10), onDismiss = onDismiss) {
+        SecureContent()
         val selected = detail
         if (selected == null) {
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 540.dp), state = scroll, verticalArrangement = Arrangement.spacedBy(6.dp)) {

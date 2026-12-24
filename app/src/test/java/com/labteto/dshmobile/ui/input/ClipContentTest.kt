@@ -1,6 +1,12 @@
 package com.labteto.dshmobile.ui.input
 
+import com.labteto.dshmobile.ui.screens.harnesssettings.IS_SENSITIVE
+import com.labteto.dshmobile.ui.screens.harnesssettings.SensitiveClipRequest
+import com.labteto.dshmobile.ui.screens.harnesssettings.SensitiveClipboardWriter
+import com.labteto.dshmobile.ui.screens.harnesssettings.copySensitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -56,5 +62,35 @@ class ClipContentTest {
         val split = splitClip(emptyList())
         assertTrue(split.files.isEmpty())
         assertEquals("", split.text)
+    }
+
+    @Test fun copySensitiveReportsFailureWhenClipboardIsUnavailable() {
+        assertFalse(copySensitive("Account", "https://example.com/auth?code=once", writer = null))
+    }
+
+    @Test fun copySensitiveReportsFailureWhenClipboardRejectsWrite() {
+        val rejecting = SensitiveClipboardWriter { false }
+        assertFalse(copySensitive("Account", "https://example.com/auth?code=once", writer = rejecting))
+    }
+
+    @Test fun copySensitiveReportsFailureWhenClipboardThrows() {
+        val throwing = SensitiveClipboardWriter { throw SecurityException("clipboard denied") }
+        assertFalse(copySensitive("Account", "https://example.com/auth?code=once", writer = throwing))
+    }
+
+    @Test fun copySensitiveMarksClipAsSensitiveOnSuccess() {
+        var captured: SensitiveClipRequest? = null
+        val writer = SensitiveClipboardWriter { request ->
+            captured = request
+            true
+        }
+
+        assertTrue(copySensitive("Account", "https://example.com/auth?code=once", writer = writer))
+        val request = captured
+        assertNotNull(request)
+        assertEquals("Account", request!!.label)
+        assertEquals("https://example.com/auth?code=once", request.text)
+        assertEquals(true, request.extras[IS_SENSITIVE])
+        assertEquals("android.content.extra.IS_SENSITIVE", IS_SENSITIVE)
     }
 }

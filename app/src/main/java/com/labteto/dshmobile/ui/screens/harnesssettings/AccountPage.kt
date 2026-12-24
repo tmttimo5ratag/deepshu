@@ -251,6 +251,7 @@ private fun ProgressCard(progress: SignInProgress, state: AccountUiState, contro
     val callbackOrigin = (route as? SignInRoute.OnThisPhone)?.callbackOrigin
     val linkRefused = callbackOrigin != null && progress.linkRefused()
     var copied by remember(progress.attemptId) { mutableStateOf(false) }
+    var copyFailed by remember(progress.attemptId) { mutableStateOf(false) }
     LaunchedEffect(copied) {
         if (copied) {
             delay(2000)
@@ -284,6 +285,14 @@ private fun ProgressCard(progress: SignInProgress, state: AccountUiState, contro
         } else if (state.openFailedFor == progress.attemptId) {
             Text(stringResource(R.string.acct_browser_missing), style = DsType.small13, color = colors.warnLabel)
         }
+        if (copyFailed) {
+            Text(
+                "Could not copy link to clipboard.",
+                style = DsType.small13,
+                color = colors.warnLabel,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(DsSpacing.small),
             verticalArrangement = Arrangement.spacedBy(DsSpacing.small),
@@ -301,9 +310,16 @@ private fun ProgressCard(progress: SignInProgress, state: AccountUiState, contro
                 SettingsButton(
                     text = stringResource(if (copied) R.string.acct_link_copied else R.string.acct_copy_link),
                     onClick = {
-                        haptics.confirm()
-                        copySensitive(context, context.getString(R.string.acct_title), link)
-                        copied = true
+                        val ok = copySensitive(context, context.getString(R.string.acct_title), link)
+                        if (ok) {
+                            haptics.confirm()
+                            copied = true
+                            copyFailed = false
+                        } else {
+                            haptics.reject()
+                            copied = false
+                            copyFailed = true
+                        }
                     },
                     variant = DsButtonVariant.Ghost,
                 )

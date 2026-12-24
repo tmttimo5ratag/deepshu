@@ -55,6 +55,13 @@ jobs:
       - name: App unit tests (playDebug)
         run: ./gradlew :app:testPlayDebugUnitTest --no-daemon
 
+      - name: Compile androidTest sources (instrumentation gate)
+        # SheetScreenshotTest and HoldGestureTest never ran in CI: no workflow referenced androidTest
+        # at all, so an androidTest source that does not compile shipped unnoticed. A device is not
+        # available on ubuntu-latest, but compiling the instrumentation sources is: this proves the
+        # androidTest module still builds against the app. Running them still needs a device/emulator.
+        run: ./gradlew :app:assembleGithubDebugAndroidTest --no-daemon
+
       - name: Fail when nothing actually ran
         # The same gate conformance.yml uses. A green Gradle run proves nothing if every test
         # skipped: "no failures" is exactly what a fully skipped run reports. The XML is the record,
