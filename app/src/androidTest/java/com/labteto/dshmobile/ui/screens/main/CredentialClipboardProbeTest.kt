@@ -17,6 +17,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.input.key.Key
@@ -24,7 +26,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import java.io.File
 
 /**
  * DIAGNOSTIC PROBE — credential clipboard policy, measured against the REAL platform paths.
@@ -37,7 +38,7 @@ import java.io.File
  * wrapper may no longer be reachable at all.
  *
  * This file does not reason about that. It measures it, with one synthetic credential value that
- * is obviously fake ("sk-SYNTHETIC-NOT-A-REAL-KEY-0001"), and three separate tests:
+ * is obviously fake ("SYNTHETIC-DUMMY-CREDENTIAL-0001"), and three separate tests:
  *
  *  - [plainFieldLeaksThroughTheKeyboardCopyControl] — POSITIVE CONTROL. The same synthetic value in
  *    a field with NO wrapper must reach the clipboard on Ctrl+C, otherwise the measurement method
@@ -50,11 +51,20 @@ import java.io.File
  * the synthetic constant below, and every assertion prints what the clipboard actually held.
  */
 class CredentialClipboardProbeTest {
+    private companion object {
+        /**
+         * Obviously fake, but shaped like a key so a leak is unmistakable in clipboard evidence.
+         * Deliberately not an "sk-" prefix: that prefix is what real provider keys use, and a probe
+         * constant must never be mistakable for a live credential in a log or an evidence bundle.
+         */
+        const val SYNTHETIC_CREDENTIAL = "SYNTHETIC-DUMMY-CREDENTIAL-0001"
+    }
+
     @get:Rule val compose = createComposeRule()
 
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
     private val clipboard get() = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    private val secret = "sk-SYNTHETIC-NOT-A-REAL-KEY-0001"
+    private val secret = SYNTHETIC_CREDENTIAL
 
     private fun report(label: String, vararg pairs: Pair<String, Any?>) {
         val bundle = android.os.Bundle()
