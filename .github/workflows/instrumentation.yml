@@ -60,6 +60,26 @@ jobs:
       - name: Validate Gradle wrapper
         run: ./gradlew --version
 
+      - name: Warm androidTest dependency graph (retry on transient 429)
+        # Run 51605559620 died before executing a single test: Maven Central answered
+        # 429 Too Many Requests for org.hamcrest:hamcrest-library:1.3 while resolving
+        # :app:githubDebugAndroidTestRuntimeClasspath. That is an infrastructure fault, not a
+        # test result — but it must not be allowed to masquerade as a red gate. Resolving the
+        # classpath here, with retries, means the emulator job below starts from a warm cache
+        # and a network hiccup cannot decide whether G7 ran.
+        run: |
+          for attempt in 1 2 3; do
+            echo "=== dependency warm-up attempt $attempt ==="
+            if ./gradlew :app:assembleGithubDebugAndroidTest --no-daemon; then
+              echo "DEPENDENCIES_WARM=ok attempt=$attempt"
+              exit 0
+            fi
+            echo "attempt $attempt failed; backing off"
+            sleep $((attempt * 20))
+          done
+          echo "DEPENDENCIES_WARM=failed after 3 attempts"
+          exit 1
+
       - name: Enable KVM acceleration
         # /dev/kvm exists on ubuntu-latest but is root-owned; the emulator needs the runner user to
         # open it. Without this the x86_64 image falls back to software emulation and either times
