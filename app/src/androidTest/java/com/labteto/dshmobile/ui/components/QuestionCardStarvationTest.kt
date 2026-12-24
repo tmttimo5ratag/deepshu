@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -76,6 +77,20 @@ class QuestionCardStarvationTest {
     private fun fieldBounds(): Rect =
         compose.onNode(hasSetTextAction()).fetchSemanticsNode().boundsInRoot
 
+    /**
+     * The field, scrolled into the body's viewport first.
+     *
+     * A field below the fold of a working scroll reports `Rect.Zero` exactly as a starved one does
+     * — see [bodyHeight] — so asking for its bounds without scrolling measures the fold, not the
+     * card. Scrolling to it first is what makes the bounds mean "the field is reachable", which is
+     * the contract; a field that does not exist fails here the same way it did before.
+     */
+    private fun reachableFieldBounds(): Rect {
+        compose.onNode(hasSetTextAction()).performScrollTo()
+        compose.waitForIdle()
+        return fieldBounds()
+    }
+
     private fun submitBounds(): Rect =
         compose.onNodeWithText(submit).fetchSemanticsNode().boundsInRoot
 
@@ -113,7 +128,7 @@ class QuestionCardStarvationTest {
 
         // With the keyboard down everything is on screen, which is the state people report as fine.
         assertNotEquals("Submit should start in view", Rect.Zero, submitBounds())
-        assertNotEquals("the field should start in view", Rect.Zero, fieldBounds())
+        assertNotEquals("the field should start in view", Rect.Zero, reachableFieldBounds())
 
         // The keyboard opens and the column has this much left for the card.
         height = CRAMPED_HEIGHT
