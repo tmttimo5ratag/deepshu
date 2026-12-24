@@ -122,8 +122,16 @@ jobs:
             adb shell wm density
 
             echo "=== priority classes ==="
+            # A failing priority run must not stop the full suite: the 305-test suite is the whole
+            # point of this workflow, and stopping here means it never runs. The exit code is
+            # recorded, not swallowed — the verify step below fails the job on any non-zero rc or
+            # any failure in the XML.
+            set +e
             ./gradlew :app:connectedGithubDebugAndroidTest --no-daemon "-Pandroid.testInstrumentationRunnerArguments.class=$PRIORITY_CLASSES"
-            echo "PRIORITY_EXIT=0" >> _evidence/priority-exit.txt
+            PRIORITY_EXIT=$?
+            set -e
+            echo "PRIORITY_EXIT=$PRIORITY_EXIT" >> _evidence/priority-exit.txt
+            echo "priority run exit=$PRIORITY_EXIT"
             # Keep this run's XML separate: the full-suite run below overwrites the same output dir.
             cp -r app/build/outputs/androidTest-results/connected _evidence/priority-results
 
@@ -133,8 +141,14 @@ jobs:
             done
 
             echo "=== full suite ==="
+            # Same treatment: the full suite runs whatever the priority run did, and its rc is
+            # reported rather than swallowed.
+            set +e
             ./gradlew :app:connectedGithubDebugAndroidTest --no-daemon
-            echo "FULL_EXIT=0" >> _evidence/full-exit.txt
+            FULL_EXIT=$?
+            set -e
+            echo "FULL_EXIT=$FULL_EXIT" >> _evidence/full-exit.txt
+            echo "full suite exit=$FULL_EXIT"
 
             echo "=== device state ==="
             adb devices -l > _evidence/devices.txt || true
@@ -158,6 +172,18 @@ jobs:
           files += sorted(glob.glob('_evidence/priority-results/**/*.xml', recursive=True))
           if not files:
               print('NO instrumentation XML produced -> FAIL'); sys.exit(1)
+
+          # The Gradle exit codes are evidence, not decoration: they are printed here and a non-zero
+          # one fails the job even if every XML testcase reads as passed.
+          exits = {}
+          for name, path in (('priority', '_evidence/priority-exit.txt'),
+                             ('full', '_evidence/full-exit.txt')):
+              try:
+                  raw = open(path).read().strip().split('=')[-1]
+                  exits[name] = int(raw)
+              except (OSError, ValueError):
+                  exits[name] = None
+          print(f'gradle_exit priority={exits["priority"]} full={exits["full"]}')
 
           total = fail = skip = 0
           failed_ids, skipped_ids, classes = [], [], set()
@@ -198,6 +224,12 @@ jobs:
               print('ZERO TESTS EXECUTED -> FAIL'); sys.exit(1)
           if fail:
               print('FAILURES PRESENT -> FAIL'); sys.exit(1)
+          missing_exit = [k for k, v in exits.items() if v is None]
+          if missing_exit:
+              print(f'GRADLE EXIT CODE NOT RECORDED -> FAIL {missing_exit}'); sys.exit(1)
+          bad_exit = {k: v for k, v in exits.items() if v != 0}
+          if bad_exit:
+              print(f'GRADLE EXIT NON-ZERO -> FAIL {bad_exit}'); sys.exit(1)
 
           required = {
               'com.labteto.dshmobile.ui.screens.main.SheetScreenshotTest',
