@@ -122,10 +122,10 @@ jobs:
             adb shell wm density
 
             echo "=== priority classes ==="
-            ./gradlew :app:connectedGithubDebugAndroidTest --no-daemon \
-              "-Pandroid.testInstrumentationRunnerArguments.class=$PRIORITY_CLASSES" \
-              || echo "PRIORITY_EXIT=$?" >> _evidence/priority-exit.txt
-            echo "PRIORITY_DONE" >> _evidence/priority-exit.txt
+            ./gradlew :app:connectedGithubDebugAndroidTest --no-daemon "-Pandroid.testInstrumentationRunnerArguments.class=$PRIORITY_CLASSES"
+            echo "PRIORITY_EXIT=0" >> _evidence/priority-exit.txt
+            # Keep this run's XML separate: the full-suite run below overwrites the same output dir.
+            cp -r app/build/outputs/androidTest-results/connected _evidence/priority-results
 
             # Screenshots written by SheetScreenshotTest into the app's own storage.
             for f in $(adb shell run-as "$APP_ID" ls files/sheets 2>/dev/null | tr -d '\r'); do
@@ -133,9 +133,8 @@ jobs:
             done
 
             echo "=== full suite ==="
-            ./gradlew :app:connectedGithubDebugAndroidTest --no-daemon \
-              || echo "FULL_EXIT=$?" >> _evidence/full-exit.txt
-            echo "FULL_DONE" >> _evidence/full-exit.txt
+            ./gradlew :app:connectedGithubDebugAndroidTest --no-daemon
+            echo "FULL_EXIT=0" >> _evidence/full-exit.txt
 
             echo "=== device state ==="
             adb devices -l > _evidence/devices.txt || true
@@ -156,20 +155,28 @@ jobs:
 
           files = sorted(glob.glob(
               'app/build/outputs/androidTest-results/connected/**/*.xml', recursive=True))
+          files += sorted(glob.glob('_evidence/priority-results/**/*.xml', recursive=True))
           if not files:
               print('NO instrumentation XML produced -> FAIL'); sys.exit(1)
 
           total = fail = skip = 0
           failed_ids, skipped_ids, classes = [], [], set()
+          seen = set()
           for f in files:
               root = ET.parse(f).getroot()
               for suite in ([root] if root.tag == 'testsuite' else root.iter('testsuite')):
                   if suite.get('name'):
                       classes.add(suite.get('name'))
               for tc in root.iter('testcase'):
-                  total += 1
                   cls = tc.get('classname') or ''
                   name = tc.get('name') or ''
+                  # The priority run is copied to _evidence/ and the full suite reuses the same
+                  # classes, so count each test id once instead of inflating the total.
+                  tid = f'{cls}#{name}'
+                  if tid in seen:
+                      continue
+                  seen.add(tid)
+                  total += 1
                   if cls:
                       classes.add(cls)
                   if tc.find('failure') is not None or tc.find('error') is not None:
