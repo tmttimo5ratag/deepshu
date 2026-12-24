@@ -14,6 +14,8 @@ on:
   push:
     branches:
       - 'ci/android-regression-r5-*'
+      # Diagnostic probe branch: its own runs, never the R5 acceptance branch.
+      - 'ci/g7-probe-*'
 
 permissions:
   contents: read
