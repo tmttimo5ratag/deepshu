@@ -142,18 +142,18 @@ jobs:
             adb shell wm density
 
             echo "=== priority classes ==="
-            # A failing priority run must not stop the full suite: the 305-test suite is the whole
-            # point of this workflow, and stopping here means it never runs. The exit code is
-            # recorded, not swallowed — the verify step below fails the job on any non-zero rc or
-            # any failure in the XML.
-            set +e
-            ./gradlew :app:connectedGithubDebugAndroidTest --no-daemon "-Pandroid.testInstrumentationRunnerArguments.class=$PRIORITY_CLASSES"
-            PRIORITY_EXIT=$?
-            set -e
+            # `set +e` around the call was NOT enough: run 51607370418 aborted the script right after
+            # this Gradle invocation even though the guard was in place — the emulator action runs the
+            # script under its own errexit, so an explicit `set +e`/`set -e` pair did not survive it.
+            # The `|| RC=$?` idiom is errexit-proof: the failing command is part of a list, so the
+            # shell never exits, and the code is captured as evidence. Nothing is swallowed: the verify
+            # step below fails the job on a non-zero rc or on any failure in the XML.
+            PRIORITY_EXIT=0
+            ./gradlew :app:connectedGithubDebugAndroidTest --no-daemon "-Pandroid.testInstrumentationRunnerArguments.class=$PRIORITY_CLASSES" || PRIORITY_EXIT=$?
             echo "PRIORITY_EXIT=$PRIORITY_EXIT" >> _evidence/priority-exit.txt
             echo "priority run exit=$PRIORITY_EXIT"
             # Keep this run's XML separate: the full-suite run below overwrites the same output dir.
-            cp -r app/build/outputs/androidTest-results/connected _evidence/priority-results
+            cp -r app/build/outputs/androidTest-results/connected _evidence/priority-results || true
 
             # Screenshots written by SheetScreenshotTest into the app's own storage.
             for f in $(adb shell run-as "$APP_ID" ls files/sheets 2>/dev/null | tr -d '\r'); do
@@ -161,12 +161,10 @@ jobs:
             done
 
             echo "=== full suite ==="
-            # Same treatment: the full suite runs whatever the priority run did, and its rc is
-            # reported rather than swallowed.
-            set +e
-            ./gradlew :app:connectedGithubDebugAndroidTest --no-daemon
-            FULL_EXIT=$?
-            set -e
+            # Same errexit-proof treatment: the full suite runs whatever the priority run did, and its
+            # rc is recorded as evidence rather than swallowed.
+            FULL_EXIT=0
+            ./gradlew :app:connectedGithubDebugAndroidTest --no-daemon || FULL_EXIT=$?
             echo "FULL_EXIT=$FULL_EXIT" >> _evidence/full-exit.txt
             echo "full suite exit=$FULL_EXIT"
 
