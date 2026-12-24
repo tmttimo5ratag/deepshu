@@ -10,16 +10,24 @@ Columns are evidence, not narration. `Root cause` stays UNPROVEN until an experi
 |----|------|---------|----------|--------|-------|-----------|----------|-----|------------|
 | SEC-01 | `CredentialClipboardProbeTest#keyFieldMustNotLeakThroughTheKeyboardCopyControl` | `SYNTHETIC-DUMMY-CREDENTIAL-0001` reached the system clipboard via Ctrl+A/Ctrl+C on a field guarded only by `NoCopyTextToolbar` | credential never reaches clipboard | clipboard held the credential | **PRODUCT_SECURITY_REGRESSION** | `NoCopyTextToolbar` only strips menu callbacks; Compose writes the clipboard through `Clipboard.setClipEntry`, a different path | P0 | `NoCopyClipboard` wraps `LocalClipboard`, `setClipEntry` refused, `getClipEntry` forwarded | PASS on `51623052753` (5/5 probe security tests green) |
 
-## Security acceptance addendum (batch A2, commit `62c62e83`) — validation pending
+## Security acceptance addendum (batch A2, commit `62c62e83`) — **PASS**
+
+Evidence: run `51627068470` (head `62c62e83`), full suite `285 tests / 8 failures`.
+All six `@Test` methods of `CredentialClipboardAcceptanceTest` PASS; the 7th member of the file is
+the `seedClipboard` helper. Parsed from `full-results` XML, not from the console summary.
 
 | ID | Test | Measures | Status |
 |----|------|----------|--------|
-| SEC-02 | `plainFieldStillLeaksThroughKeyboardCopy` | positive control: unguarded field must leak | PENDING run `51627068470` |
-| SEC-03 | `guardedHiddenFieldBlocksCtrlC` | hidden credential, Ctrl+C | PENDING |
-| SEC-04 | `guardedVisibleFieldBlocksCtrlC` | revealed credential, Ctrl+C | PENDING |
-| SEC-05 | `guardedCtrlXNeitherLeaksNorEatsTheCredential` | Ctrl+X: no leak AND field not emptied | PENDING |
-| SEC-06 | `aBlockedCopyOrCutLeavesThePreviousClipboardIntact` | previous clipboard survives both chords | PENDING |
-| SEC-07 | `guardedFieldStillPastesThroughTheKeyboard` | paste (read) still works via keyboard | PENDING |
+| SEC-02 | `plainFieldStillLeaksThroughKeyboardCopy` | positive control: unguarded field must leak | **PASS** `51627068470` |
+| SEC-03 | `guardedHiddenFieldBlocksCtrlC` | hidden credential, Ctrl+C | **PASS** |
+| SEC-04 | `guardedVisibleFieldBlocksCtrlC` | revealed credential, Ctrl+C | **PASS** |
+| SEC-05 | `guardedCtrlXNeitherLeaksNorEatsTheCredential` | Ctrl+X: no leak AND field not emptied | **PASS** |
+| SEC-06 | `aBlockedCopyOrCutLeavesThePreviousClipboardIntact` | previous clipboard survives both chords | **PASS** |
+| SEC-07 | `guardedFieldStillPastesThroughTheKeyboard` | paste (read) still works via keyboard | **PASS** |
+
+**Batch A verdict: PASS.** The scoped `LocalClipboard` guard holds for Copy, Cut, keyboard and the
+platform menu, for hidden and revealed credentials, keeps the previous clipboard intact, keeps Paste
+working, and leaves the positive control leaking as it should. Ctrl+X does not eat the credential.
 
 ### Bytecode evidence for SEC-05 (FACT, not hypothesis)
 `javap -c` on foundation 1.11.2 `TextFieldSelectionState`:
@@ -39,14 +47,14 @@ SEC-05 exists precisely to measure that. Do not assert the fix is safe for Cut w
 
 | ID | Test | Symptom | Class | Root cause | Status |
 |----|------|---------|-------|-----------|--------|
-| HOLD-01 | `HoldGestureTest#holdingAToolCallCopiesTheCommandItRan` | `Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'List the sources' (ignoreCase: false))` | UNCLASSIFIED | UNPROVEN — hypothesis: `technicalDisplay` (`\u2066…\u2069`, `ToolGroups.kt:244`, `ChatNodeItem.kt:630`) alters the rendered text so the matcher cannot find it | needs experiment |
+| HOLD-01 | `HoldGestureTest#holdingAToolCallCopiesTheCommandItRan` | `Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains 'List the sources' (ignoreCase: false))` | **HARNESS_DEFECT** (root cause PROVEN) | PROVEN by device experiment: `HoldSummaryTextProbeTest#theCommandSummaryIsWrappedInBidiIsolates` **PASSES** on `51623052753` (substring>0) while the exact-match query finds 0 nodes in the same tree → the text is rendered but wrapped in bidi isolates by `technicalDisplay` (`TechnicalText.kt:16`, applied at `ChatNodeItem.kt:630` for non-`Other` variants; `bash` → `ToolRowVariant.Bash`). The product is correct; the query was wrong | fix in `5ab462c2`: `holdOn` now substring-matches and still requires exactly one row |
 
 ## Question UI batch (C)
 
 | ID | Test | Symptom | Class | Root cause | Status |
 |----|------|---------|-------|-----------|--------|
-| QST-01 | `QuestionCardStarvationTest#aLongQuestionLeavesRoomForTheAnswerControls` | answer control bounds `Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)` — not laid out | UNCLASSIFIED | UNPROVEN | needs experiment |
-| QWF-01 | `QuestionWindowFocusTest#expandedAnswerUsesDialogWindowInsteadOfUnfocusedParentWindow` | `ComposeTimeoutException: Condition still not satisfied after 1000 ms` | UNCLASSIFIED | UNPROVEN — raising the timeout is forbidden without proven root cause | needs experiment |
+| QST-01 | `QuestionCardStarvationTest#aLongQuestionLeavesRoomForTheAnswerControls` | fails at `:116` precondition (`ROOMY_HEIGHT=700dp`), *not* at the defect assertion (`:124`, `:131`): `the field should start in view. Actual: Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)` | **HARNESS_DEFECT** (root cause PROVEN) | PROVEN by self-contradiction in the file: `bodyHeight()`'s docstring (`:91-93`) states a field below the fold of a *working* scroll reports `Rect.Zero` exactly as a starved one does, and `QuestionCardLayoutTest` (`:119-131`) proves the same card at 700dp keeps a real body and a whole action row — `Submit` passed at `:115` in the same run. The un-scrolled `fieldBounds()` measured the fold, not starvation | fix in `5ab462c2`: `reachableFieldBounds()` scrolls to the field first; the defect assertions are unchanged |
+| QWF-01 | `QuestionWindowFocusTest#expandedAnswerUsesDialogWindowInsteadOfUnfocusedParentWindow` | `ComposeTimeoutException: Condition still not satisfied after 1000 ms` at `:84` (`waitUntil { !paused }` after the sheet close click) | **UNCLASSIFIED** | UNPROVEN. The failure text is compatible with three causes (sheet never closed / card never disposed / release slower than 1000 ms). Timeout **not** raised. `QuestionWindowFocusProbeTest` measures which one, and reports by failing with counts of sheet, close affordance, fields, `paused` and `onDismiss` at each step plus release latency | probe (`5ab462c2`) |
 
 ## Probe classes (not acceptance)
 

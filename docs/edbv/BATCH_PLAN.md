@@ -3,34 +3,41 @@
 Batches are grouped by root cause and file ownership. A/C/B analysis may run in parallel; commits
 are serialised so no push cancels an in-flight CI run.
 
-## Batch A — Credential security P0 (owner priority)
+## Batch A — Credential security P0 (owner priority) — **PASS**
 - **Scope**: `SecureContent.kt` (`NoCopyClipboard`), wiring in `SecretControl.kt`, `ModelsScreen.kt`,
   `ProjectDialogs.kt`; tests `CredentialClipboardProbeTest.kt`, `CredentialClipboardAcceptanceTest.kt`.
 - **Expected**: a credential field never writes its value to the clipboard on Copy or Cut, on any
   path (keyboard, platform context menu, toolbar), whether the credential is hidden or shown; the
   previous clipboard is preserved; paste still works.
-- **Evidence so far**: SEC-01 proven regression + fix for the keyboard path (`51623052753`).
-- **Acceptance (batch A2)**: SEC-02..SEC-07 all green on run `51627068470`.
+- **Evidence**: SEC-01 proven regression + fix on `51623052753`; SEC-02..SEC-07 all PASS on
+  `51627068470` (head `62c62e83`), parsed from the full-results XML.
 - **Rollback**: `78f6c2d4`.
-- **Status**: PARTIAL — production fix proven, addendum acceptance pending.
+- **Status**: **PASS** — production fix and acceptance both green.
 
-## Batch B — HoldGesture semantics
-- **Scope**: `HoldGestureTest.kt` only, plus any production file proven responsible.
-- **Hypothesis (HOLD-01, UNPROVEN)**: `technicalDisplay` markers (`\u2066`/`\u2069`) make the
-  `'List the sources'` text matcher fail.
-- **Experiment plan**: positive/negative control on the matcher. Render the same node text with and
-  without `technicalDisplay` in a minimal composable, and check what `onNodeWithText` sees via
-  `printToString` / semantics dump. If the marker is the cause, the fix is either the matcher
-  (harness) or the display wrapper (product) — decided by which is contract-correct, not by whichever
-  makes CI green.
-- **Forbidden**: changing the assertion to a weaker matcher without proving the intended contract.
+## Batch B — HoldGesture semantics — **fix pushed, validation in flight**
+- **Scope**: `HoldGestureTest.kt` only. No production change (product behaviour proven correct).
+- **Root cause (PROVEN, batch A-style device evidence)**: `technicalDisplay` wraps tool-row summaries
+  in bidi isolates (`\u2066…\u2069`, `TechnicalText.kt:16`, applied at `ChatNodeItem.kt:630`).
+  `HoldSummaryTextProbeTest#theCommandSummaryIsWrappedInBidiIsolates` passes on `51623052753`
+  (substring>0) while the exact-match query finds 0 nodes in the same tree — the harness query was
+  wrong, the rendering is intentional.
+- **Fix (`5ab462c2`)**: `holdOn` matches on substring and still requires **exactly one** row, then
+  long-presses it. The clipboard assertion the test exists for is untouched.
+- **Forbidden (kept)**: no `@Ignore`, no `assumeTrue`, no weakened assertion.
+- **Validation**: targeted run on `5ab462c2` → `30199181` (probe import fix).
 
 ## Batch C — Question UI layout/focus
-- **Scope**: `QuestionCardStarvationTest.kt`, `QuestionWindowFocusTest.kt`, and the question card /
-  dialog composables they exercise.
-- **Experiment plan**: capture the semantics tree + layout bounds at failure time
-  (`onRoot().printToString(maxDepth = Int.MAX_VALUE)`), plus `captureToImage` if available, to learn
-  whether the control is unlaid-out (QST-01, zero rect) or merely un-focused (QWF-01, timeout).
+- **QST-01 — HARNESS_DEFECT, PROVEN, fixed (`5ab462c2`)**: the failing line (`:116`) was a
+  *precondition*, and the file's own `bodyHeight()` docstring says a field below the fold of a
+  working scroll reports `Rect.Zero` exactly as a starved one does. `Submit` passed at `:115` in the
+  same run, so the card was laid out. Fix: `reachableFieldBounds()` scrolls the field into view first;
+  the starvation assertions (`:124`, `:131`) are unchanged.
+- **QWF-01 — UNCLASSIFIED, probe only (`5ab462c2`)**: the 1000 ms budget is untouched. A three-way
+  ambiguity (sheet never closed / card never disposed / release slower than 1000 ms) cannot be
+  resolved by raising the timeout. `QuestionWindowFocusProbeTest` records, at each step, the counts of
+  sheet, close affordance, fields, `paused`, `onDismiss` calls, plus post-click release latency.
+- **Scope**: `QuestionCardStarvationTest.kt`, `QuestionWindowFocusTest.kt`, plus the composables they
+  exercise; probe lives in `QuestionWindowFocusProbeTest.kt` and is excluded from acceptance.
 - **Forbidden**: increasing the 1000 ms timeout before a proven root cause.
 
 ## Batch D — Final acceptance
@@ -43,7 +50,9 @@ are serialised so no push cancels an in-flight CI run.
 - **No merge, no production cutover.**
 
 ## Sequencing rules
-1. Wait for run `51627068470` to reach a terminal state before pushing anything.
-2. One commit per batch; each commit carries its own evidence references.
-3. Preflight (E6) before every push: `git diff --check`, import/API review, YAML parse, test
-   discovery, duplicate-test scan.
+1. One commit per batch; each commit carries its own evidence references.
+2. Preflight (E6) before every push: `git diff --check`, import/API review, YAML parse, test
+   discovery, duplicate-test scan. Compile-unknown changes are marked UNVERIFIED, not PASS.
+3. A failed compile is a WORKFLOW/compile failure, not a test failure — it must not be counted as a
+   regression of the code under test.
+4. Probe classes never enter the acceptance branch; they only report measurements.
