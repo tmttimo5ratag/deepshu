@@ -498,15 +498,23 @@ def main() -> int:
     app_root = (APP_JAVA / "ui" / "AppRoot.kt").read_text(encoding="utf-8")
     dark_branch = re.search(r"if \(onDark\)\s*\{(.*?)\}\s*else\s*\{", mascot, re.S)
     dark_untinted = bool(dark_branch) and "ic_brand_mark_color" in dark_branch.group(1) and "tint(" not in dark_branch.group(1)
+    brand_mark_body = mascot.split("fun BrandMark(", 1)[1].split("\n}\n", 1)[0] if "fun BrandMark(" in mascot else ""
+    light_untinted = (
+        "ic_brand_mark_color" in brand_mark_body
+        and "tint(" not in brand_mark_body
+        and "ic_brand_mark_white" not in brand_mark_body
+    )
     ok = (
-        "ic_brand_mark_color" in mascot and "ic_brand_mark_white" in mascot
+        "ic_brand_mark_color" in mascot
         and dark_untinted
+        and light_untinted
         and "BrandMark(" in row_lead and "mascotPainter(" not in row_lead
         and "LoadingMark(" in app_root and "MascotMark(" not in app_root
     )
     gate("G9", "ui-brand-mark-untinted", "PASS" if ok else "FAIL", {
         "brand_mark_color_dark_branch": dark_untinted,
-        "brand_mark_white_light_branch": "ic_brand_mark_white" in mascot,
+        "brand_mark_color_light_branch_untinted": light_untinted,
+        "brand_mark_uses_white_silhouette": "ic_brand_mark_white" in brand_mark_body,
         "session_row_uses_brand_mark": "BrandMark(" in row_lead,
         "session_row_uses_mascot_painter": "mascotPainter(" in row_lead,
         "app_root_uses_loading_mark": "LoadingMark(" in app_root,

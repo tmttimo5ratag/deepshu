@@ -8,17 +8,19 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -28,9 +30,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.labteto.dshmobile.shared.resources.Res
 import com.labteto.dshmobile.shared.resources.ic_brand_mark_color
-import com.labteto.dshmobile.shared.resources.ic_brand_mark_white
 import com.labteto.dshmobile.shared.resources.loading_mark
 import com.labteto.dshmobile.shared.resources.mascot_mark
+import com.labteto.dshmobile.ui.theme.Ds
 import com.labteto.dshmobile.ui.theme.DsTheme
 import org.jetbrains.compose.resources.painterResource
 
@@ -170,9 +172,10 @@ fun LoadingMark(
 }
 
 /**
- * The canonical DeepSHU mark at [size], untinted: the white whale with the red padlock on a dark
- * surface, and the same whale as an ink silhouette on a light one (a white whale on paper would be
- * invisible). Both files come from the Phase 02 canonical asset set.
+ * The canonical DeepSHU mark at [size], untinted: the white whale with the red padlock. On a dark
+ * surface the mark is drawn directly; on a light one it is drawn on the brand's ink plate (#0B0C0F)
+ * so the white whale stays legible and the red padlock is never tinted away. Both files come from
+ * the Phase 02 canonical asset set.
  */
 @Composable
 fun BrandMark(
@@ -188,12 +191,19 @@ fun BrandMark(
             modifier = modifier.size(size),
         )
     } else {
-        Image(
-            painter = painterResource(Res.drawable.ic_brand_mark_white),
-            contentDescription = null,
-            colorFilter = ColorFilter.tint(colors.labelPrimary),
-            modifier = modifier.size(size),
-        )
+        Box(
+            modifier = modifier
+                .size(size)
+                .clip(RoundedCornerShape(percent = 22))
+                .background(Ds.Ink950),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(
+                painter = painterResource(Res.drawable.ic_brand_mark_color),
+                contentDescription = null,
+                modifier = Modifier.size(size * 0.82f),
+            )
+        }
     }
 }
 

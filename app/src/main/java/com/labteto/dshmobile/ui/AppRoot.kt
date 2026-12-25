@@ -47,6 +47,7 @@ import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -334,7 +335,7 @@ private val BrandMuted = Color(0xFF909091)
 @Composable
 private fun LoadingLockup(modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier) {
-        val scale = maxWidth / RefWidthPx
+        val scale = maxWidth.value / RefWidthPx
         val density = LocalDensity.current
         fun sp(emDp: Dp): TextUnit = with(density) { emDp.toSp() }
 
@@ -344,18 +345,21 @@ private fun LoadingLockup(modifier: Modifier = Modifier) {
         val uncensoredEm = UncensoredHeightPx / GeistAscenderEm * scale
         val taglineEm = TaglineHeightPx / GeistCapEm * scale
 
-        Box(Modifier.fillMaxWidth().height((LockupBottomPx - MarkInkTopPx) * scale)) {
+        Box(Modifier.fillMaxWidth().height(((LockupBottomPx - MarkInkTopPx) * scale).dp)) {
             LoadingMark(
                 modifier = Modifier
-                    .offset(x = markBitmap * -MarkBitmapInkLeftFrac, y = markBitmap * -MarkBitmapInkTopFrac),
-                size = markBitmap,
+                    .offset(
+                        x = (markBitmap * -MarkBitmapInkLeftFrac).dp,
+                        y = (markBitmap * -MarkBitmapInkTopFrac).dp,
+                    ),
+                size = markBitmap.dp,
             )
             Text(
                 text = buildAnnotatedString {
                     withStyle(SpanStyle(fontWeight = FontWeight.Normal)) { append("Deep") }
                     withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("SHU") }
                 },
-                style = lockupStyle(DsType.uiFont, sp(brandEm)),
+                style = lockupStyle(DsType.uiFont, sp(brandEm.dp)),
                 color = BrandWhite,
                 maxLines = 1,
                 softWrap = false,
@@ -366,7 +370,7 @@ private fun LoadingLockup(modifier: Modifier = Modifier) {
             )
             Text(
                 text = "deepseek",
-                style = lockupStyle(DsType.uiFont, sp(deepseekEm)),
+                style = lockupStyle(DsType.uiFont, sp(deepseekEm.dp)),
                 color = BrandWhite,
                 maxLines = 1,
                 softWrap = false,
@@ -377,7 +381,7 @@ private fun LoadingLockup(modifier: Modifier = Modifier) {
             )
             Text(
                 text = "uncensored",
-                style = lockupStyle(DsType.uiFont, sp(uncensoredEm)),
+                style = lockupStyle(DsType.uiFont, sp(uncensoredEm.dp)),
                 color = BrandRed,
                 maxLines = 1,
                 softWrap = false,
@@ -388,7 +392,7 @@ private fun LoadingLockup(modifier: Modifier = Modifier) {
             )
             Text(
                 text = stringResource(R.string.splash_tagline),
-                style = lockupStyle(DsType.uiFont, sp(taglineEm)),
+                style = lockupStyle(DsType.uiFont, sp(taglineEm.dp)),
                 color = BrandMuted,
                 maxLines = 1,
                 softWrap = false,
@@ -402,8 +406,8 @@ private fun LoadingLockup(modifier: Modifier = Modifier) {
 }
 
 /** Top of a text box whose cap/ascender top sits at [glyphTopPx] on the reference. */
-private fun lockupTop(glyphTopPx: Float, scale: Float, emDp: Dp, glyphEm: Float): Dp =
-    (glyphTopPx - MarkInkTopPx) * scale - emDp * (GeistAscentEm - glyphEm)
+private fun lockupTop(glyphTopPx: Float, scale: Float, emDp: Float, glyphEm: Float): Dp =
+    ((glyphTopPx - MarkInkTopPx) * scale - emDp * (GeistAscentEm - glyphEm)).dp
 
 private fun lockupStyle(family: FontFamily, size: TextUnit) = TextStyle(
     fontFamily = family,

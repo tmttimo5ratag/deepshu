@@ -1,0 +1,17 @@
+PASS    G1 vector-drawable-valid
+PASS    G2 canonical-asset-parity
+PASS    G3 launcher-resources
+PASS    G4 adaptive-icon-safe-zone
+PASS    G5 monochrome-and-notification-silhouette
+PASS    G6 splash-theme
+PASS    G7 no-legacy-blue-whale
+PASS    G8 brand-text-migration
+PASS    G9 ui-brand-mark-untinted
+PASS    G10 loading-lockup-geometry
+PASS    G11 resource-resolution
+PASS    G12 aapt2-compile
+PASS    G13 scope-restriction
+PASS    G14 xml-wellformed-and-locale-parity
+PENDING V1 visual-qa-contact-sheet
+VERDICT: PASS
+INTEGRATION_EXIT=0

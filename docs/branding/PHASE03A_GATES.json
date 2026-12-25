@@ -1,0 +1,639 @@
+{
+  "verifier": "scripts/branding/verify_color_fidelity_v1_1.py",
+  "phase": "03a",
+  "repo_root": "/home/timo/Project AI/dshu-branding",
+  "branch": "feature/deepshu-branding-v1.1",
+  "canonical_red_padlock": [
+    253,
+    40,
+    48
+  ],
+  "canonical_ink": "#0B0C0F",
+  "tolerance": [
+    25,
+    25,
+    25
+  ],
+  "gates": [
+    {
+      "id": "C01",
+      "name": "full-colour-asset-integrity",
+      "status": "PASS",
+      "evidence_type": "asset-level-composite",
+      "evidence": {
+        "assets": [
+          {
+            "asset": "logo/deepshu-logo-on-black.png",
+            "present": true,
+            "sha256_match": true,
+            "padlock_red_px": 18448,
+            "red_frac": 0.9991
+          },
+          {
+            "asset": "logo/deepshu-logo.png",
+            "present": true,
+            "sha256_match": true,
+            "padlock_red_px": 19749,
+            "red_frac": 0.9969
+          },
+          {
+            "asset": "ui/ic_brand_mark_color.png",
+            "present": true,
+            "sha256_match": true,
+            "padlock_red_px": 1377,
+            "red_frac": 0.9885
+          },
+          {
+            "asset": "loading/loading_mark.png",
+            "present": true,
+            "sha256_match": true,
+            "padlock_red_px": 5005,
+            "red_frac": 0.9958
+          },
+          {
+            "asset": "splash/splash_icon.png",
+            "present": true,
+            "sha256_match": true,
+            "padlock_red_px": 2040,
+            "red_frac": 0.9917
+          },
+          {
+            "asset": "launcher/adaptive/ic_launcher_foreground.png",
+            "present": true,
+            "sha256_match": true,
+            "padlock_red_px": 1298,
+            "red_frac": 0.9878
+          },
+          {
+            "asset": "launcher/legacy/mipmap-mdpi/ic_launcher.png",
+            "present": true,
+            "sha256_match": true,
+            "padlock_red_px": 29,
+            "red_frac": 0.9355
+          },
+          {
+            "asset": "launcher/legacy/mipmap-hdpi/ic_launcher.png",
+            "present": true,
+            "sha256_match": true,
+            "padlock_red_px": 63,
+            "red_frac": 0.9265
+          },
+          {
+            "asset": "launcher/legacy/mipmap-xhdpi/ic_launcher.png",
+            "present": true,
+            "sha256_match": true,
+            "padlock_red_px": 113,
+            "red_frac": 0.9826
+          },
+          {
+            "asset": "launcher/legacy/mipmap-xxhdpi/ic_launcher.png",
+            "present": true,
+            "sha256_match": true,
+            "padlock_red_px": 237,
+            "red_frac": 0.9834
+          },
+          {
+            "asset": "launcher/legacy/mipmap-xxxhdpi/ic_launcher.png",
+            "present": true,
+            "sha256_match": true,
+            "padlock_red_px": 438,
+            "red_frac": 0.9865
+          },
+          {
+            "asset": "launcher/round/mipmap-mdpi/ic_launcher_round.png",
+            "present": true,
+            "sha256_match": true,
+            "padlock_red_px": 25,
+            "red_frac": 0.9615
+          },
+          {
+            "asset": "launcher/round/mipmap-hdpi/ic_launcher_round.png",
+            "present": true,
+            "sha256_match": true,
+            "padlock_red_px": 49,
+            "red_frac": 0.9608
+          },
+          {
+            "asset": "launcher/round/mipmap-xhdpi/ic_launcher_round.png",
+            "present": true,
+            "sha256_match": true,
+            "padlock_red_px": 96,
+            "red_frac": 0.9505
+          },
+          {
+            "asset": "launcher/round/mipmap-xxhdpi/ic_launcher_round.png",
+            "present": true,
+            "sha256_match": true,
+            "padlock_red_px": 223,
+            "red_frac": 0.9738
+          },
+          {
+            "asset": "launcher/round/mipmap-xxxhdpi/ic_launcher_round.png",
+            "present": true,
+            "sha256_match": true,
+            "padlock_red_px": 399,
+            "red_frac": 0.9901
+          },
+          {
+            "asset": "loading/previews/loading_1080x2400.png",
+            "present": true,
+            "sha256_match": true,
+            "padlock_red_px": 4763,
+            "red_frac": 0.9915
+          },
+          {
+            "asset": "loading/previews/loading_reference_layout_2048.png",
+            "present": true,
+            "sha256_match": true,
+            "padlock_red_px": 17373,
+            "red_frac": 0.9988
+          }
+        ],
+        "failures": []
+      }
+    },
+    {
+      "id": "C02",
+      "name": "red-padlock-colour-fidelity",
+      "status": "PASS",
+      "evidence_type": "asset-level-composite",
+      "evidence": {
+        "canonical_red_padlock": [
+          253,
+          40,
+          48
+        ],
+        "tolerance": [
+          25,
+          25,
+          25
+        ],
+        "red_frac_min": 0.8,
+        "criterion": "red_frac>=0.8 AND red-dominant (mean R > G and R > B); per-asset mean vs canonical reported as evidence, not the pass criterion",
+        "assets": [
+          {
+            "asset": "logo/deepshu-logo-on-black.png",
+            "red_frac": 0.9991,
+            "mean": [
+              248,
+              49,
+              50
+            ],
+            "red_frac_ok": true,
+            "red_dominant": true,
+            "within_canonical_tol": true,
+            "pass": true
+          },
+          {
+            "asset": "logo/deepshu-logo.png",
+            "red_frac": 0.9969,
+            "mean": [
+              255,
+              50,
+              51
+            ],
+            "red_frac_ok": true,
+            "red_dominant": true,
+            "within_canonical_tol": true,
+            "pass": true
+          },
+          {
+            "asset": "ui/ic_brand_mark_color.png",
+            "red_frac": 0.9885,
+            "mean": [
+              255,
+              53,
+              55
+            ],
+            "red_frac_ok": true,
+            "red_dominant": true,
+            "within_canonical_tol": true,
+            "pass": true
+          },
+          {
+            "asset": "loading/loading_mark.png",
+            "red_frac": 0.9958,
+            "mean": [
+              255,
+              52,
+              53
+            ],
+            "red_frac_ok": true,
+            "red_dominant": true,
+            "within_canonical_tol": true,
+            "pass": true
+          },
+          {
+            "asset": "splash/splash_icon.png",
+            "red_frac": 0.9917,
+            "mean": [
+              255,
+              53,
+              54
+            ],
+            "red_frac_ok": true,
+            "red_dominant": true,
+            "within_canonical_tol": true,
+            "pass": true
+          },
+          {
+            "asset": "launcher/adaptive/ic_launcher_foreground.png",
+            "red_frac": 0.9878,
+            "mean": [
+              255,
+              53,
+              54
+            ],
+            "red_frac_ok": true,
+            "red_dominant": true,
+            "within_canonical_tol": true,
+            "pass": true
+          },
+          {
+            "asset": "launcher/legacy/mipmap-mdpi/ic_launcher.png",
+            "red_frac": 0.9355,
+            "mean": [
+              210,
+              44,
+              45
+            ],
+            "red_frac_ok": true,
+            "red_dominant": true,
+            "within_canonical_tol": false,
+            "pass": true
+          },
+          {
+            "asset": "launcher/legacy/mipmap-hdpi/ic_launcher.png",
+            "red_frac": 0.9265,
+            "mean": [
+              223,
+              46,
+              47
+            ],
+            "red_frac_ok": true,
+            "red_dominant": true,
+            "within_canonical_tol": false,
+            "pass": true
+          },
+          {
+            "asset": "launcher/legacy/mipmap-xhdpi/ic_launcher.png",
+            "red_frac": 0.9826,
+            "mean": [
+              228,
+              47,
+              48
+            ],
+            "red_frac_ok": true,
+            "red_dominant": true,
+            "within_canonical_tol": true,
+            "pass": true
+          },
+          {
+            "asset": "launcher/legacy/mipmap-xxhdpi/ic_launcher.png",
+            "red_frac": 0.9834,
+            "mean": [
+              241,
+              48,
+              49
+            ],
+            "red_frac_ok": true,
+            "red_dominant": true,
+            "within_canonical_tol": true,
+            "pass": true
+          },
+          {
+            "asset": "launcher/legacy/mipmap-xxxhdpi/ic_launcher.png",
+            "red_frac": 0.9865,
+            "mean": [
+              243,
+              48,
+              49
+            ],
+            "red_frac_ok": true,
+            "red_dominant": true,
+            "within_canonical_tol": true,
+            "pass": true
+          },
+          {
+            "asset": "launcher/round/mipmap-mdpi/ic_launcher_round.png",
+            "red_frac": 0.9615,
+            "mean": [
+              212,
+              43,
+              45
+            ],
+            "red_frac_ok": true,
+            "red_dominant": true,
+            "within_canonical_tol": false,
+            "pass": true
+          },
+          {
+            "asset": "launcher/round/mipmap-hdpi/ic_launcher_round.png",
+            "red_frac": 0.9608,
+            "mean": [
+              232,
+              47,
+              48
+            ],
+            "red_frac_ok": true,
+            "red_dominant": true,
+            "within_canonical_tol": true,
+            "pass": true
+          },
+          {
+            "asset": "launcher/round/mipmap-xhdpi/ic_launcher_round.png",
+            "red_frac": 0.9505,
+            "mean": [
+              231,
+              47,
+              48
+            ],
+            "red_frac_ok": true,
+            "red_dominant": true,
+            "within_canonical_tol": true,
+            "pass": true
+          },
+          {
+            "asset": "launcher/round/mipmap-xxhdpi/ic_launcher_round.png",
+            "red_frac": 0.9738,
+            "mean": [
+              238,
+              47,
+              49
+            ],
+            "red_frac_ok": true,
+            "red_dominant": true,
+            "within_canonical_tol": true,
+            "pass": true
+          },
+          {
+            "asset": "launcher/round/mipmap-xxxhdpi/ic_launcher_round.png",
+            "red_frac": 0.9901,
+            "mean": [
+              241,
+              48,
+              49
+            ],
+            "red_frac_ok": true,
+            "red_dominant": true,
+            "within_canonical_tol": true,
+            "pass": true
+          },
+          {
+            "asset": "loading/previews/loading_1080x2400.png",
+            "red_frac": 0.9915,
+            "mean": [
+              248,
+              48,
+              50
+            ],
+            "red_frac_ok": true,
+            "red_dominant": true,
+            "within_canonical_tol": true,
+            "pass": true
+          },
+          {
+            "asset": "loading/previews/loading_reference_layout_2048.png",
+            "red_frac": 0.9988,
+            "mean": [
+              248,
+              49,
+              50
+            ],
+            "red_frac_ok": true,
+            "red_dominant": true,
+            "within_canonical_tol": true,
+            "pass": true
+          }
+        ],
+        "failures": []
+      }
+    },
+    {
+      "id": "C03",
+      "name": "dark-light-rendering-paths",
+      "status": "PASS",
+      "evidence_type": "static-source-validation",
+      "evidence": {
+        "brandmark_source_checks": {
+          "dark_untinted_on_ink": true,
+          "light_ink_plate": true,
+          "light_uses_color_not_white": true,
+          "no_white_ref_anywhere": true,
+          "no_blue_whale_drawable": true
+        }
+      }
+    },
+    {
+      "id": "C04",
+      "name": "monochrome-silhouette-exceptions",
+      "status": "PASS",
+      "evidence_type": "asset-level-composite",
+      "evidence": {
+        "assets": [
+          {
+            "asset": "launcher/adaptive/ic_launcher_monochrome.png",
+            "red_px": 0,
+            "pass": true
+          },
+          {
+            "asset": "internal/mascot_mark.png",
+            "red_px": 0,
+            "pass": true
+          },
+          {
+            "asset": "ui/ic_brand_mark_white.png",
+            "red_px": 0,
+            "pass": true
+          },
+          {
+            "asset": "notification/mipmap-mdpi/ic_notification_small.png",
+            "red_px": 0,
+            "pass": true
+          },
+          {
+            "asset": "notification/mipmap-hdpi/ic_notification_small.png",
+            "red_px": 0,
+            "pass": true
+          },
+          {
+            "asset": "notification/mipmap-xhdpi/ic_notification_small.png",
+            "red_px": 0,
+            "pass": true
+          },
+          {
+            "asset": "notification/mipmap-xxhdpi/ic_notification_small.png",
+            "red_px": 0,
+            "pass": true
+          },
+          {
+            "asset": "notification/mipmap-xxxhdpi/ic_notification_small.png",
+            "red_px": 0,
+            "pass": true
+          }
+        ],
+        "failures": []
+      }
+    },
+    {
+      "id": "C05",
+      "name": "corrected-evidence-sheets",
+      "status": "PASS",
+      "evidence_type": "asset-level-composite-not-screenshot",
+      "evidence": {
+        "note": "asset-level Pillow composites rendered from canonical PNGs; NOT application screenshots (device screenshots deferred to Phase 05 device QA)",
+        "sheets": [
+          {
+            "sheet": "phase03a_before_after.png",
+            "present": true,
+            "size": [
+              1640,
+              688
+            ],
+            "red_px": 776,
+            "blue_px": 97275
+          },
+          {
+            "sheet": "phase03a_full_color_contact_sheet.png",
+            "present": true,
+            "size": [
+              1620,
+              1664
+            ],
+            "red_px": 1705,
+            "blue_px": 0
+          },
+          {
+            "sheet": "phase03a_monochrome_contact_sheet.png",
+            "present": true,
+            "size": [
+              1304,
+              912
+            ],
+            "red_px": 0,
+            "blue_px": 0
+          }
+        ],
+        "failures": []
+      }
+    },
+    {
+      "id": "C06",
+      "name": "dshu-name-migration",
+      "status": "PASS",
+      "evidence_type": "static-source-validation",
+      "evidence": {
+        "checks": {
+          "manifest_full_deepshu": true,
+          "manifest_compact_dshu": true,
+          "manifest_legacy_compact_dsh": true,
+          "app_strings_use_deepshu": true,
+          "legacy_standalone_dsh_absent": true
+        }
+      }
+    },
+    {
+      "id": "C07",
+      "name": "scope-integrity",
+      "status": "PASS",
+      "evidence_type": "static-source-validation",
+      "evidence": {
+        "changed_files": [
+          {
+            "path": "app/src/main/java/com/labteto/dshmobile/ui/AppRoot.kt",
+            "in_scope": true,
+            "is_temp_artifact": false
+          },
+          {
+            "path": "docs/branding/PHASE03_GATES.json",
+            "in_scope": true,
+            "is_temp_artifact": false
+          },
+          {
+            "path": "docs/edbv/BRANDING_STATE.md",
+            "in_scope": true,
+            "is_temp_artifact": false
+          },
+          {
+            "path": "scripts/branding/verify_integration_v1_1.py",
+            "in_scope": true,
+            "is_temp_artifact": false
+          },
+          {
+            "path": "sharedUi/src/commonMain/kotlin/com/labteto/dshmobile/ui/components/MascotMark.kt",
+            "in_scope": true,
+            "is_temp_artifact": false
+          },
+          {
+            "path": "docs/branding/PHASE03A_GATES.json",
+            "in_scope": true,
+            "is_temp_artifact": false
+          },
+          {
+            "path": "docs/branding/phase03a_before_after.png",
+            "in_scope": true,
+            "is_temp_artifact": false
+          },
+          {
+            "path": "docs/branding/phase03a_full_color_contact_sheet.png",
+            "in_scope": true,
+            "is_temp_artifact": false
+          },
+          {
+            "path": "docs/branding/phase03a_monochrome_contact_sheet.png",
+            "in_scope": true,
+            "is_temp_artifact": false
+          },
+          {
+            "path": "scripts/branding/generate_phase03a_evidence.py",
+            "in_scope": true,
+            "is_temp_artifact": false
+          },
+          {
+            "path": "scripts/branding/verify_color_fidelity_v1_1.py",
+            "in_scope": true,
+            "is_temp_artifact": false
+          }
+        ],
+        "out_of_scope": [],
+        "no_blue_whale_regression": true
+      }
+    },
+    {
+      "id": "C08",
+      "name": "gate-C08-undefined",
+      "status": "NOT DEFINED",
+      "evidence_type": "not-defined",
+      "evidence": {
+        "reason": "no canonical definition in repository; not implemented per 'do not invent missing gate definitions'. Owner to supply definition; closure blocker."
+      }
+    },
+    {
+      "id": "C09",
+      "name": "gate-C09-undefined",
+      "status": "NOT DEFINED",
+      "evidence_type": "not-defined",
+      "evidence": {
+        "reason": "no canonical definition in repository; not implemented per 'do not invent missing gate definitions'. Owner to supply definition; closure blocker."
+      }
+    },
+    {
+      "id": "C10",
+      "name": "gate-C10-undefined",
+      "status": "NOT DEFINED",
+      "evidence_type": "not-defined",
+      "evidence": {
+        "reason": "no canonical definition in repository; not implemented per 'do not invent missing gate definitions'. Owner to supply definition; closure blocker."
+      }
+    }
+  ],
+  "defined_gate_count": 7,
+  "defined_all_pass": true,
+  "not_defined": [
+    "C08",
+    "C09",
+    "C10"
+  ],
+  "closure_blocker": "C08-C10 have no canonical definitions in-repo; owner must supply before C01-C10 can be reported as fully closed.",
+  "VERDICT": "PASS"
+}
