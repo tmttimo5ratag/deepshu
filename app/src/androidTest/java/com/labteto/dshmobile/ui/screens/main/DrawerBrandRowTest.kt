@@ -81,7 +81,7 @@ class DrawerBrandRowTest {
     fun aPhoneDrawerKeepsTheWordmarkThePillAndTheGear() {
         show(widthDp = 340)
         assertGearAndPillInside(340, 1f)
-        compose.onNodeWithText("DSH").assertIsDisplayed()
+        compose.onNodeWithText("DSHU").assertIsDisplayed()
     }
 
     @Test
@@ -101,7 +101,7 @@ class DrawerBrandRowTest {
         show(widthDp = 268, fontScale = 2f)
         assertGearAndPillInside(268, 2f)
         // The wordmark is what gave way for it.
-        compose.onAllNodesWithText("DSH").assertCountEquals(0)
+        compose.onAllNodesWithText("DSHU").assertCountEquals(0)
     }
 
     @Test
