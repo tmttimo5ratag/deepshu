@@ -1,6 +1,5 @@
 package com.labteto.dshmobile.ui.screens.main
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,7 +23,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
@@ -34,11 +32,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.labteto.dshmobile.R
 import com.labteto.dshmobile.data.SessionRow
 import com.labteto.dshmobile.data.SessionStore
+import com.labteto.dshmobile.ui.components.BrandMark
 import com.labteto.dshmobile.ui.components.DsIconButton
 import com.labteto.dshmobile.ui.components.DsSearchField
 import com.labteto.dshmobile.ui.components.EmptyHero
 import com.labteto.dshmobile.ui.components.relativeTime
-import com.labteto.dshmobile.ui.components.mascotPainter
 import com.labteto.dshmobile.ui.components.rememberDsHaptics
 import com.labteto.dshmobile.ui.theme.DsSpacing
 import com.labteto.dshmobile.ui.theme.DsTheme
@@ -225,15 +223,12 @@ private fun archiveGroups(
     return groups.map { (label, entries) -> ArchiveGroup(label, entries) }
 }
 
-/** The mascot at rest, drawn without the shared mark's idle float: an archived list may hold many rows and none of them should keep an animation alive. */
+/** The mascot at rest, drawn without the shared mark's idle float: an archived list may hold many rows and none of them should keep an animation alive. Full colour, untinted — the red padlock is part of the mark. */
 @Composable
 private fun StaticMascot(size: androidx.compose.ui.unit.Dp) {
-    val colors = DsTheme.colors
-    Image(
-        painter = mascotPainter(),
-        contentDescription = null,
-        colorFilter = ColorFilter.tint(colors.labelDimmed),
-        modifier = Modifier.size(size * 0.82f).alpha(0.8f),
+    BrandMark(
+        modifier = Modifier.alpha(0.8f),
+        size = size * 0.82f,
     )
 }
 
