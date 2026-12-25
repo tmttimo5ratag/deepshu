@@ -88,13 +88,28 @@ SHEETS = (
 )
 
 
-def _hex_to_rgb(h: str) -> tuple[int, int, int]:
-    h = h.lstrip("#")
-    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
-
-
 def sha256_file(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def _c06_negative_control() -> bool:
+    """F-05 targeted negative control (pure, no filesystem).
+
+    Proves the legacy-DSH detector used by C06 actually catches a legacy DSH
+    regression in shared resources, while NOT flagging the legitimate DeepSHU/DSHU
+    identifiers. Returns True only if all three assertions hold:
+      1. a synthetic shared string containing a standalone legacy "DSH" token is DETECTED;
+      2. the legitimate "DeepSHU" identifier is NOT flagged as a legacy DSH token;
+      3. the legitimate "DSHU" identifier is NOT flagged as a legacy DSH token.
+    """
+    pattern = re.compile(r"(?<!\w)DSH(?!\w)")
+    # 1. legacy standalone DSH regression -> must be detected (match present)
+    detected_legacy = pattern.search("connect_legacy_dsh relay DSH here") is not None
+    # 2. legitimate DeepSHU -> must NOT be flagged (no standalone-DSH match)
+    deepshu_clean = pattern.search("DeepSHU") is None
+    # 3. legitimate DSHU -> must NOT be flagged (no standalone-DSH match)
+    dshu_clean = pattern.search("DSHU") is None
+    return bool(detected_legacy and deepshu_clean and dshu_clean)
 
 
 def pix(img: Image.Image):
@@ -277,6 +292,18 @@ def main() -> int:
     c06_names["legacy_standalone_dsh_absent"] = (
         re.search(r"(?<!\w)DSH(?!\w)", app_strings) is None
     )
+    # F-05: the sharedUi strings resource was read but never asserted. Mirror the
+    # app_strings check here. Legitimate identifiers (DeepSHU/DSHU) are preserved —
+    # only a *standalone* legacy DSH token (not a substring of DSHU/DeepSHU) fails.
+    c06_names["shared_strings_use_deepshu_or_dshu"] = (
+        "DeepSHU" in shared_strings or "DSHU" in shared_strings
+    )
+    c06_names["shared_strings_legacy_standalone_dsh_absent"] = (
+        re.search(r"(?<!\w)DSH(?!\w)", shared_strings) is None
+    )
+    # Targeted negative control: prove a legacy DSH regression in shared resources
+    # IS detected, and that the legitimate DeepSHU/DSHU identifiers are NOT flagged.
+    c06_names["negative_control_detects_legacy_dsh"] = _c06_negative_control()
     c06_pass = all(c06_names.values())
     gate("C06", "dshu-name-migration", "PASS" if c06_pass else "FAIL",
          "static-source-validation", {"checks": c06_names})

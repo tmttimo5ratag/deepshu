@@ -528,7 +528,10 @@
           "manifest_compact_dshu": true,
           "manifest_legacy_compact_dsh": true,
           "app_strings_use_deepshu": true,
-          "legacy_standalone_dsh_absent": true
+          "legacy_standalone_dsh_absent": true,
+          "shared_strings_use_deepshu_or_dshu": true,
+          "shared_strings_legacy_standalone_dsh_absent": true,
+          "negative_control_detects_legacy_dsh": true
         }
       }
     },
