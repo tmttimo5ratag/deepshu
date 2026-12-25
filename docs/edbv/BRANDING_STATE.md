@@ -1,6 +1,6 @@
 # BRANDING STATE — DeepSHU Branding v1.1 (EDBV checkpoint)
 
-Status: **PHASE 01 PASS — READY FOR PHASE 02**
+Status: **PHASE 02 PASS — READY FOR PHASE 03**
 Updated: 2026-12-25 (WIB)
 
 ## Identity
@@ -17,7 +17,7 @@ Updated: 2026-12-25 (WIB)
 | Phase | Status | Evidence |
 |---|---|---|
 | 01 — B0–B1 baseline + canonical assets | **PASS** | `docs/branding/BRANDING_BASELINE_EVIDENCE.md`, `docs/branding/BRANDING_INVENTORY.md`, `brand/v1.1/branding-manifest.json` |
-| 02 — B2 canonical asset generation | NOT STARTED | — |
+| 02 — B2 canonical asset generation | **PASS** | `docs/branding/BRANDING_ASSET_GENERATION.md`, `docs/branding/BRANDING_VISUAL_QA.md`, `docs/branding/PHASE02_GATES.json`, `brand/v1.1/derived/`, `brand/v1.1/SHA256SUMS` |
 | 03 — B3 app integration | NOT STARTED | — |
 | 04 — B4 acceptance | NOT STARTED | — |
 | 05 — B5 QA + finalize | NOT STARTED | — |
@@ -56,7 +56,44 @@ Updated: 2026-12-25 (WIB)
 - `docs/edbv/BRANDING_STATE.md`
 - `docs/edbv/*` (12 canonical EDBV docs, docs-only, from `1997bb89`)
 
+## Files added on the branding branch (Phase 02)
+
+- `brand/v1.1/derived/**` — 40 derived assets (logo vector/raster, adaptive
+  foreground + monochrome + 3 mask previews + safe-zone overlay, legacy
+  launcher 5 densities, round 5 densities, notification vector + 5 densities,
+  splash, loading mark, 4 loading previews + reference layout, mascot, 2 UI
+  state marks, contact sheet + layout, reference comparison)
+- `brand/v1.1/branding-manifest.json` — 40 `derived_assets` records with
+  source→output mapping, method, tool, dimensions, mode, alpha, SHA-256
+- `brand/v1.1/SHA256SUMS` — 43 entries
+- `scripts/branding/generate_assets_v1_1.py` — deterministic generator
+- `scripts/branding/verify_assets_v1_1.py` — 11 evidence gates
+- `scripts/branding/qa_layout_probe_v1_1.py` — layout/contact-sheet probe
+- `docs/branding/BRANDING_ASSET_GENERATION.md`
+- `docs/branding/BRANDING_VISUAL_QA.md`
+- `docs/branding/PHASE02_GATES.json` — machine-readable gate evidence (11/11 PASS)
+
+## Phase 02 verification summary
+
+- Gates: 11/11 PASS (`docs/branding/PHASE02_GATES.json`, verdict PASS).
+- Reproducibility: 43/43 files byte-identical on regeneration;
+  `SHA256SUMS` sha256 `4781b5ee473a54dfbab0a8811788dc906f40ed80884d9b110f23a7355a29043d`.
+- Adaptive foreground max ink radius 32.664 dp (safe zone 33.0 dp), 0 opaque
+  pixels outside circle/squircle/rounded-square masks.
+- Monochrome: 22 003 opaque px, all white, alpha IoU 1.0 vs foreground.
+- Loading: band deltas ≤ 4 px vs reference, mark ink IoU 0.9919, mark aspect
+  error 0.03 %, strings exact.
+- Vector↔raster ink IoU 0.94–0.98; no blue whale in any derived asset.
+- Bug found and fixed during Phase 02: traced SVG was emitted with empty
+  `<path d="">` (marching-squares case table + viewBox handling + RDP eps).
+  G3 now checks SVG↔PNG ink IoU and rejects empty SVG paths.
+
 ## Open items / next action
 
-- Next: Phase 02 (B2) — generate canonical vector/raster assets from the verified owner logo via the manifest's deterministic methods; replace legacy blue whale; add monochrome; fix splash background to black; build the loading screen to the verified reference; migrate visible `DSH` → `DSHU`. Do not begin until Phase 01 commit is recorded.
-- Not started / unchanged: merges, pushes, production cutover, physical-device QA, iOS, Hermes guard, G8.
+- Next: Phase 03 (B3) — wire the derived assets into Android resources
+  (adaptive icon foreground/background/monochrome, legacy + round mipmaps,
+  notification icon, splash background `#0B0C0F`, Compose loading screen with
+  `deepseek`/`uncensored` wordmark and tagline, UI state marks), migrate
+  visible `DSH` → `DSHU`. Do not start until the Phase 02 commit is recorded.
+- Not started / unchanged: merges, pushes, production cutover, physical-device
+  QA, iOS, Hermes guard, G8.

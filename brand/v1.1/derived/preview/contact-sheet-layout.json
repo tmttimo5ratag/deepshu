@@ -1,0 +1,240 @@
+{
+  "sheet": [
+    2400,
+    3560
+  ],
+  "tiles": [
+    {
+      "label": "source logo (2048\u00b2)",
+      "sub": "sha 83d167c6\u2026259e",
+      "x": 44,
+      "y": 166,
+      "w": 512,
+      "h": 512
+    },
+    {
+      "label": "source loading reference",
+      "sub": "sha 690a69a4\u2026501d",
+      "x": 604,
+      "y": 166,
+      "w": 512,
+      "h": 512
+    },
+    {
+      "label": "deepshu-logo.svg (traced)",
+      "sub": "vector, tight viewBox",
+      "x": 1164,
+      "y": 166,
+      "w": 512,
+      "h": 512
+    },
+    {
+      "label": "deepshu-logo-on-black.png",
+      "sub": "1024\u00b2, #0B0C0F",
+      "x": 1724,
+      "y": 166,
+      "w": 512,
+      "h": 512
+    },
+    {
+      "label": "foreground + guides",
+      "sub": "green 72dp visible, amber 66dp safe",
+      "x": 40,
+      "y": 814,
+      "w": 432,
+      "h": 432
+    },
+    {
+      "label": "circle mask",
+      "sub": "72dp",
+      "x": 510,
+      "y": 814,
+      "w": 432,
+      "h": 432
+    },
+    {
+      "label": "squircle mask",
+      "sub": "superellipse n=5",
+      "x": 980,
+      "y": 814,
+      "w": 432,
+      "h": 432
+    },
+    {
+      "label": "rounded-square mask",
+      "sub": "r=16dp",
+      "x": 1450,
+      "y": 814,
+      "w": 432,
+      "h": 432
+    },
+    {
+      "label": "monochrome (silhouette)",
+      "sub": "alpha mask, 432\u00b2",
+      "x": 1920,
+      "y": 814,
+      "w": 432,
+      "h": 432
+    },
+    {
+      "label": "mdpi 48px",
+      "sub": "legacy",
+      "x": 106,
+      "y": 1444,
+      "w": 48,
+      "h": 48
+    },
+    {
+      "label": "hdpi 72px",
+      "sub": "legacy",
+      "x": 294,
+      "y": 1432,
+      "w": 72,
+      "h": 72
+    },
+    {
+      "label": "xhdpi 96px",
+      "sub": "legacy",
+      "x": 482,
+      "y": 1420,
+      "w": 96,
+      "h": 96
+    },
+    {
+      "label": "xxhdpi 144px",
+      "sub": "legacy",
+      "x": 658,
+      "y": 1396,
+      "w": 144,
+      "h": 144
+    },
+    {
+      "label": "xxxhdpi 192px",
+      "sub": "legacy",
+      "x": 840,
+      "y": 1378,
+      "w": 180,
+      "h": 180
+    },
+    {
+      "label": "round mdpi",
+      "sub": "48px",
+      "x": 1106,
+      "y": 1444,
+      "w": 48,
+      "h": 48
+    },
+    {
+      "label": "round xxxhdpi",
+      "sub": "192px",
+      "x": 1240,
+      "y": 1378,
+      "w": 180,
+      "h": 180
+    },
+    {
+      "label": "notif mdpi",
+      "sub": "24px",
+      "x": 1538,
+      "y": 1456,
+      "w": 24,
+      "h": 24
+    },
+    {
+      "label": "notif xxxhdpi",
+      "sub": "96px",
+      "x": 1702,
+      "y": 1420,
+      "w": 96,
+      "h": 96
+    },
+    {
+      "label": "splash_icon.png",
+      "sub": "512\u00b2, max r 0.32",
+      "x": 40,
+      "y": 1690,
+      "w": 300,
+      "h": 300
+    },
+    {
+      "label": "loading_mark.png",
+      "sub": "512\u00b2, no text",
+      "x": 400,
+      "y": 1690,
+      "w": 300,
+      "h": 300
+    },
+    {
+      "label": "mascot_mark.png",
+      "sub": "512\u00b2 silhouette",
+      "x": 760,
+      "y": 1690,
+      "w": 300,
+      "h": 300
+    },
+    {
+      "label": "ic_launcher_foreground.png",
+      "sub": "432\u00b2 RGBA",
+      "x": 1120,
+      "y": 1690,
+      "w": 300,
+      "h": 300
+    },
+    {
+      "label": "ic_brand_mark_color.png",
+      "sub": "256\u00b2 UI state",
+      "x": 1502,
+      "y": 1712,
+      "w": 256,
+      "h": 256
+    },
+    {
+      "label": "ic_brand_mark_white.png",
+      "sub": "256\u00b2 UI silhouette",
+      "x": 1862,
+      "y": 1712,
+      "w": 256,
+      "h": 256
+    },
+    {
+      "label": "720\u00d71280",
+      "sub": "preview",
+      "x": 65,
+      "y": 2122,
+      "w": 349,
+      "h": 620
+    },
+    {
+      "label": "1080\u00d71920",
+      "sub": "preview",
+      "x": 495,
+      "y": 2122,
+      "w": 349,
+      "h": 620
+    },
+    {
+      "label": "1080\u00d72400",
+      "sub": "preview",
+      "x": 960,
+      "y": 2122,
+      "w": 279,
+      "h": 620
+    },
+    {
+      "label": "1440\u00d73200",
+      "sub": "preview",
+      "x": 1390,
+      "y": 2122,
+      "w": 279,
+      "h": 620
+    },
+    {
+      "label": "loading-reference-vs-render.png",
+      "sub": "left: owner reference; right: Phase 02 render at reference coordinates",
+      "x": 663,
+      "y": 2874,
+      "w": 1074,
+      "h": 560
+    }
+  ]
+}

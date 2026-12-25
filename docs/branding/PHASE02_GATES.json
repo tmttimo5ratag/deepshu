@@ -1,0 +1,340 @@
+{
+  "schema": "deepshu-branding-phase02-gates/1",
+  "branding_version": "1.1",
+  "phase": "02",
+  "verdict": "PASS",
+  "gates": [
+    {
+      "id": "G1",
+      "name": "original-owner-assets-unchanged",
+      "status": "PASS",
+      "evidence": {
+        "logo": {
+          "path": "brand/v1.1/source/deepshu-logo-owner-1797908627818.jpg",
+          "sha256": "83d167c68ec4bbddef6648d2ad84759a65c9867ccf27cf808f35ad7f9838259e",
+          "expected": "83d167c68ec4bbddef6648d2ad84759a65c9867ccf27cf808f35ad7f9838259e",
+          "match": true
+        },
+        "loading_reference": {
+          "path": "brand/v1.1/source/deepshu-loading-reference-owner.jpg",
+          "sha256": "690a69a45edb120f0b8269d1e107a4ff1eb62812fa74a4952e82c8b833d5501d",
+          "expected": "690a69a45edb120f0b8269d1e107a4ff1eb62812fa74a4952e82c8b833d5501d",
+          "match": true
+        }
+      }
+    },
+    {
+      "id": "G2",
+      "name": "derived-assets-complete",
+      "status": "PASS",
+      "evidence": {
+        "manifest_entries": 40,
+        "files_present": 40,
+        "missing": [],
+        "sha256_mismatches": [],
+        "files_not_in_manifest": [],
+        "missing_required_ids": []
+      }
+    },
+    {
+      "id": "G3",
+      "name": "image-integrity",
+      "status": "PASS",
+      "evidence": {
+        "checked": 39,
+        "failures": [],
+        "svg_png_fidelity": [
+          {
+            "svg": "derived/logo/deepshu-logo.svg",
+            "png": "derived/logo/deepshu-logo.png",
+            "ink_iou": 0.9758,
+            "ok": true
+          },
+          {
+            "svg": "derived/launcher/adaptive/ic_launcher_foreground.svg",
+            "png": "derived/launcher/adaptive/ic_launcher_foreground.png",
+            "ink_iou": 0.9404,
+            "ok": true
+          },
+          {
+            "svg": "derived/launcher/adaptive/ic_launcher_monochrome.svg",
+            "png": "derived/launcher/adaptive/ic_launcher_monochrome.png",
+            "ink_iou": 0.9404,
+            "ok": true
+          },
+          {
+            "svg": "derived/notification/ic_notification_small.svg",
+            "png": "derived/notification/mipmap-xxxhdpi/ic_notification_small.png",
+            "ink_iou": 0.9643,
+            "ok": true
+          }
+        ],
+        "png_count": 35,
+        "svg_count": 4
+      }
+    },
+    {
+      "id": "G4",
+      "name": "adaptive-icon-safe-zone",
+      "status": "PASS",
+      "evidence": {
+        "foreground_png": "brand/v1.1/derived/launcher/adaptive/ic_launcher_foreground.png",
+        "size_px": 432,
+        "max_ink_radius_dp": 32.664,
+        "safe_zone_radius_dp": 33.0,
+        "opaque_pixels_outside_66dp_safe_circle": 0,
+        "opaque_pixels_outside_72dp_visible_circle": 0,
+        "opaque_pixels_outside_masks": {
+          "circle_72dp": 0,
+          "squircle_72dp": 0,
+          "rounded_square_72dp": 0
+        },
+        "margin_dp": 0.336
+      }
+    },
+    {
+      "id": "G5",
+      "name": "round-icon-clipping",
+      "status": "PASS",
+      "evidence": {
+        "icons": [
+          {
+            "density": "mdpi",
+            "px": 48,
+            "opaque_outside_circle": 0,
+            "corner_alpha": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "density": "hdpi",
+            "px": 72,
+            "opaque_outside_circle": 0,
+            "corner_alpha": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "density": "xhdpi",
+            "px": 96,
+            "opaque_outside_circle": 0,
+            "corner_alpha": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "density": "xxhdpi",
+            "px": 144,
+            "opaque_outside_circle": 0,
+            "corner_alpha": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "density": "xxxhdpi",
+            "px": 192,
+            "opaque_outside_circle": 0,
+            "corner_alpha": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "failures": []
+      }
+    },
+    {
+      "id": "G6",
+      "name": "monochrome-alpha-mask",
+      "status": "PASS",
+      "evidence": {
+        "monochrome_png": "brand/v1.1/derived/launcher/adaptive/ic_launcher_monochrome.png",
+        "opaque_pixels": 22003,
+        "non_white_opaque_pixels": 0,
+        "alpha_iou_vs_foreground": 1.0,
+        "svg_path_count": 1,
+        "svg_single_white_fill": true,
+        "note": "monochrome and notification icons are single-colour alpha masks (white fill), never the full-colour logo"
+      }
+    },
+    {
+      "id": "G7",
+      "name": "loading-reference-fidelity",
+      "status": "PASS",
+      "evidence": {
+        "reference_bands_y": [
+          [
+            512,
+            1128
+          ],
+          [
+            1223,
+            1413
+          ],
+          [
+            1461,
+            1667
+          ],
+          [
+            1711,
+            1761
+          ]
+        ],
+        "render_bands_y": [
+          [
+            512,
+            1128
+          ],
+          [
+            1221,
+            1417
+          ],
+          [
+            1463,
+            1666
+          ],
+          [
+            1710,
+            1760
+          ]
+        ],
+        "band_tolerance_px": 14,
+        "mark_region_mae_rgb": 7.615,
+        "mark_ink_iou": 0.9919,
+        "color_pixel_counts_sampled": {
+          "white": 84799,
+          "red": 7327,
+          "gray": 2901
+        },
+        "text_strings": [
+          "DeepSHU (Deep regular, SHU bold)",
+          "deepseek (white)",
+          "uncensored (red)",
+          "Your DeepSeek Harness, in your pocket. (gray)"
+        ],
+        "strings_exact": true,
+        "preview_sizes": [
+          "720x1280",
+          "1080x1920",
+          "1080x2400",
+          "1440x3200"
+        ],
+        "background": "#0B0C0F (app ink black; owner reference is #000000)"
+      }
+    },
+    {
+      "id": "G8",
+      "name": "reproducibility",
+      "status": "PASS",
+      "evidence": {
+        "regenerated_files": 43,
+        "sha256sums_identical": true,
+        "file_hash_diffs": [],
+        "sha256sums_sha256": "4781b5ee473a54dfbab0a8811788dc906f40ed80884d9b110f23a7355a29043d"
+      }
+    },
+    {
+      "id": "G9",
+      "name": "no-blue-whale",
+      "status": "PASS",
+      "evidence": {
+        "assets_checked": 40,
+        "blue_pixel_or_fill_hits": [],
+        "rule": "blue-dominant pixel: b>150 and b-r>40 and b-g>40"
+      }
+    },
+    {
+      "id": "G10",
+      "name": "git-diff-check",
+      "status": "PASS",
+      "evidence": {
+        "diff_check_exit": 0,
+        "diff_check_output": "",
+        "cached_diff_check_exit": 0,
+        "cached_diff_check_output": ""
+      }
+    },
+    {
+      "id": "G11",
+      "name": "scope-restriction",
+      "status": "PASS",
+      "evidence": {
+        "changed_paths": [
+          "brand/v1.1/SHA256SUMS",
+          "brand/v1.1/branding-manifest.json",
+          "docs/edbv/BRANDING_STATE.md",
+          "brand/v1.1/derived/internal/mascot_mark.png",
+          "brand/v1.1/derived/launcher/adaptive/ic_launcher_foreground.png",
+          "brand/v1.1/derived/launcher/adaptive/ic_launcher_foreground.svg",
+          "brand/v1.1/derived/launcher/adaptive/ic_launcher_monochrome.png",
+          "brand/v1.1/derived/launcher/adaptive/ic_launcher_monochrome.svg",
+          "brand/v1.1/derived/launcher/adaptive/preview/ic_launcher_adaptive_circle.png",
+          "brand/v1.1/derived/launcher/adaptive/preview/ic_launcher_adaptive_rounded_square.png",
+          "brand/v1.1/derived/launcher/adaptive/preview/ic_launcher_adaptive_squircle.png",
+          "brand/v1.1/derived/launcher/adaptive/preview/ic_launcher_foreground_safezone.png",
+          "brand/v1.1/derived/launcher/legacy/mipmap-hdpi/ic_launcher.png",
+          "brand/v1.1/derived/launcher/legacy/mipmap-mdpi/ic_launcher.png",
+          "brand/v1.1/derived/launcher/legacy/mipmap-xhdpi/ic_launcher.png",
+          "brand/v1.1/derived/launcher/legacy/mipmap-xxhdpi/ic_launcher.png",
+          "brand/v1.1/derived/launcher/legacy/mipmap-xxxhdpi/ic_launcher.png",
+          "brand/v1.1/derived/launcher/round/mipmap-hdpi/ic_launcher_round.png",
+          "brand/v1.1/derived/launcher/round/mipmap-mdpi/ic_launcher_round.png",
+          "brand/v1.1/derived/launcher/round/mipmap-xhdpi/ic_launcher_round.png",
+          "brand/v1.1/derived/launcher/round/mipmap-xxhdpi/ic_launcher_round.png",
+          "brand/v1.1/derived/launcher/round/mipmap-xxxhdpi/ic_launcher_round.png",
+          "brand/v1.1/derived/loading/loading_mark.png",
+          "brand/v1.1/derived/loading/previews/loading_1080x1920.png",
+          "brand/v1.1/derived/loading/previews/loading_1080x2400.png",
+          "brand/v1.1/derived/loading/previews/loading_1440x3200.png",
+          "brand/v1.1/derived/loading/previews/loading_720x1280.png",
+          "brand/v1.1/derived/loading/previews/loading_reference_layout_2048.png",
+          "brand/v1.1/derived/logo/deepshu-logo-on-black.png",
+          "brand/v1.1/derived/logo/deepshu-logo.png",
+          "brand/v1.1/derived/logo/deepshu-logo.svg",
+          "brand/v1.1/derived/notification/ic_notification_small.svg",
+          "brand/v1.1/derived/notification/mipmap-hdpi/ic_notification_small.png",
+          "brand/v1.1/derived/notification/mipmap-mdpi/ic_notification_small.png",
+          "brand/v1.1/derived/notification/mipmap-xhdpi/ic_notification_small.png",
+          "brand/v1.1/derived/notification/mipmap-xxhdpi/ic_notification_small.png",
+          "brand/v1.1/derived/notification/mipmap-xxxhdpi/ic_notification_small.png",
+          "brand/v1.1/derived/preview/contact-sheet-layout.json",
+          "brand/v1.1/derived/preview/contact-sheet.png",
+          "brand/v1.1/derived/preview/loading-reference-vs-render.png",
+          "brand/v1.1/derived/splash/splash_icon.png",
+          "brand/v1.1/derived/ui/ic_brand_mark_color.png",
+          "brand/v1.1/derived/ui/ic_brand_mark_white.png",
+          "docs/branding/BRANDING_ASSET_GENERATION.md",
+          "docs/branding/BRANDING_VISUAL_QA.md",
+          "docs/branding/PHASE02_GATES.json",
+          "scripts/branding/__pycache__/generate_assets_v1_1.cpython-314.pyc",
+          "scripts/branding/generate_assets_v1_1.py",
+          "scripts/branding/qa_layout_probe_v1_1.py",
+          "scripts/branding/verify_assets_v1_1.py"
+        ],
+        "allowed_prefixes": [
+          "brand/v1.1/",
+          "docs/branding/",
+          "docs/edbv/BRANDING_STATE.md",
+          "scripts/branding/",
+          ".gitignore"
+        ],
+        "outside_scope": [],
+        "forbidden_paths": []
+      }
+    }
+  ]
+}
