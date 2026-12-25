@@ -276,7 +276,6 @@
         "changed_paths": [
           "brand/v1.1/SHA256SUMS",
           "brand/v1.1/branding-manifest.json",
-          "docs/edbv/BRANDING_STATE.md",
           "brand/v1.1/derived/internal/mascot_mark.png",
           "brand/v1.1/derived/launcher/adaptive/ic_launcher_foreground.png",
           "brand/v1.1/derived/launcher/adaptive/ic_launcher_foreground.svg",
@@ -320,7 +319,7 @@
           "docs/branding/BRANDING_ASSET_GENERATION.md",
           "docs/branding/BRANDING_VISUAL_QA.md",
           "docs/branding/PHASE02_GATES.json",
-          "scripts/branding/__pycache__/generate_assets_v1_1.cpython-314.pyc",
+          "docs/edbv/BRANDING_STATE.md",
           "scripts/branding/generate_assets_v1_1.py",
           "scripts/branding/qa_layout_probe_v1_1.py",
           "scripts/branding/verify_assets_v1_1.py"

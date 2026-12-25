@@ -479,6 +479,8 @@ def main():
     })
 
     # ---- G11: scope restriction ------------------------------------------- #
+    # Scope is the whole Phase 02 change set: committed diff vs the Phase 01
+    # commit plus anything still uncommitted in the worktree.
     st = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "-uall"], capture_output=True, text=True)
     changed = []
     for line in st.stdout.splitlines():
@@ -488,6 +490,17 @@ def main():
         if " -> " in path:
             path = path.split(" -> ")[-1]
         changed.append(path)
+    phase01 = "b6ed3f56579034712d122266e93ab8c573708eb3"
+    has_phase01 = subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", phase01 + "^{commit}"],
+                                 capture_output=True).returncode == 0
+    if has_phase01:
+        dd = subprocess.run(["git", "-C", str(ROOT), "diff", "--name-only", phase01 + "..HEAD"],
+                            capture_output=True, text=True)
+        for p in dd.stdout.splitlines():
+            if p.strip() and p.strip() not in changed:
+                changed.append(p.strip())
+    changed = [p for p in changed if "__pycache__" not in p and not p.endswith(".pyc")]
+    changed.sort()
     outside = [p for p in changed if not any(p == pre or p.startswith(pre) for pre in ALLOWED_SCOPE_PREFIXES)]
     # forbidden paths: app source, sharedUi, gradle, acceptance docs
     forbidden = [p for p in changed if p.startswith(("app/", "sharedUi/", "build.gradle", "gradle/"))]
