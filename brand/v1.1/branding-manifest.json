@@ -1,0 +1,106 @@
+{
+  "schema": "deepshu-branding-manifest/1",
+  "branding_version": "1.1",
+  "created_utc": "2026-12-25T05:45:00Z",
+  "repo": "tmttimo5ratag/deepshu",
+  "baseline": {
+    "branch": "ci/android-regression-r5-2933061d",
+    "sha": "cdbbb63a1efb3522a1854b06e104e43bcb955677",
+    "acceptance_run": 51649204447,
+    "build_run": 51649258466,
+    "evidence_zip": "DSHU-R5-G7-COMPOSE-SECURITY-EVIDENCE.zip",
+    "evidence_zip_sha256": "a2961d1abcde557d452e8b5f7fbb14d271124cca30ac0376ee7551b029422e79"
+  },
+  "names": {
+    "full": "DeepSHU",
+    "compact": "DSHU",
+    "loading_wordmark": ["deepseek", "uncensored"],
+    "loading_tagline": "Your DeepSeek Harness, in your pocket.",
+    "legacy_compact": "DSH"
+  },
+  "package_id": {
+    "application_id": "com.deepshu.mobile",
+    "qa_application_id": "com.deepshu.mobile.debug",
+    "namespace": "com.labteto.dshmobile"
+  },
+  "reference": {
+    "loading_text_verified": true,
+    "verified_utc": "2026-12-25T05:40:00Z",
+    "source": "brand/v1.1/source/deepshu-loading-reference-owner.jpg",
+    "text_top_to_bottom": [
+      "DeepSHU (Deep regular weight, SHU bold)",
+      "deepseek (white, lowercase)",
+      "uncensored (red, lowercase)",
+      "Your DeepSeek Harness, in your pocket. (light gray)"
+    ],
+    "discrepancies": []
+  },
+  "assets": [
+    {
+      "id": "logo-mark",
+      "role": "official logo mark: white whale, black background, broken chain, red padlock, no text",
+      "source_path": "brand/v1.1/source/deepshu-logo-owner-1797908627818.jpg",
+      "source_sha256": "83d167c68ec4bbddef6648d2ad84759a65c9867ccf27cf808f35ad7f9838259e",
+      "dimensions": [2048, 2048],
+      "derived": [
+        {
+          "path": "app/src/main/res/drawable/ic_launcher_foreground.xml",
+          "kind": "adaptive icon foreground vector (108dp viewport, safe-zone padding)",
+          "status": "pending-phase-02",
+          "generation_method": "deterministic vector trace from source; no AI redraw, no distortion; padding only"
+        },
+        {
+          "path": "app/src/main/res/drawable/ic_launcher_monochrome.xml",
+          "kind": "adaptive icon monochrome vector",
+          "status": "pending-phase-02",
+          "generation_method": "deterministic silhouette trace from ic_launcher_foreground (single fill, Android monochrome rules)"
+        },
+        {
+          "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+          "kind": "adaptive icon descriptor (foreground + background + monochrome)",
+          "status": "pending-phase-02",
+          "generation_method": "hand-authored XML referencing canonical drawables"
+        },
+        {
+          "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+          "kind": "round adaptive icon descriptor",
+          "status": "pending-phase-02",
+          "generation_method": "hand-authored XML referencing canonical drawables"
+        },
+        {
+          "path": "app/src/main/res/drawable-nodpi/mascot_mark.png",
+          "kind": "mascot mark raster (splash icon + Compose MascotMark mask)",
+          "status": "pending-phase-02",
+          "generation_method": "deterministic resize of source mark to fixed raster size (e.g. 512x512), alpha mask preserved"
+        },
+        {
+          "path": "sharedUi/src/commonMain/composeResources/drawable/mascot_mark.png",
+          "kind": "shared Compose resource raster (MascotMark)",
+          "status": "pending-phase-02",
+          "generation_method": "byte-identical copy of the canonical mascot_mark.png"
+        },
+        {
+          "path": "app/src/main/res/drawable/ic_notification_whale.xml",
+          "kind": "notification small icon (white silhouette on transparent, Android status-bar rules)",
+          "status": "pending-phase-02",
+          "generation_method": "deterministic silhouette vector from source mark; single white fill, no red padlock colour"
+        }
+      ]
+    },
+    {
+      "id": "loading-reference",
+      "role": "owner loading-screen reference: mark + DeepSHU + deepseek/uncensored + tagline on black",
+      "source_path": "brand/v1.1/source/deepshu-loading-reference-owner.jpg",
+      "source_sha256": "690a69a45edb120f0b8269d1e107a4ff1eb62812fa74a4952e82c8b833d5501d",
+      "dimensions": [2048, 2048],
+      "derived": [
+        {
+          "path": "app/src/main/java/com/labteto/dshmobile/ui/AppRoot.kt (InkSplash)",
+          "kind": "Compose application loading screen (distinct from native splash)",
+          "status": "pending-phase-02",
+          "generation_method": "hand-authored Compose from verified reference; local assets only; functional loading indicator preserved"
+        }
+      ]
+    }
+  ]
+}
