@@ -357,7 +357,11 @@ def main() -> int:
         "squircle_72dp": gen.mask_squircle(sz),
         "rounded_square_72dp": gen.mask_rounded_square(sz),
     }
-    mask_stats = {k: sum(1 for i in range(sz * sz) if a_data[i] > 16 and pix(m)[i] == 0) for k, m in masks.items()}
+    mask_stats = {
+        k: sum(1 for i in range(sz * sz) if a_data[i] > 16 and m_data[i] == 0)
+        for k, m in masks.items()
+        for m_data in [pix(m)]
+    }
     max_r_dp = max_r * 108 / sz
     margin_dp = round(33.0 - max_r_dp, 3)
     doc_ok = any(
