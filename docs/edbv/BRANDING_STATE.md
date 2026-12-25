@@ -1,6 +1,6 @@
 # BRANDING STATE — DeepSHU Branding v1.1 (EDBV checkpoint)
 
-Status: **PHASE 03 PASS — READY FOR PHASE 04** (visual QA pending)
+Status: **PHASE 03A PARTIAL — COLOR FIDELITY CORRECTION IN PROGRESS** (Phase 04 NOT authorized)
 Updated: 2026-12-25 (WIB)
 
 ## Identity
@@ -19,6 +19,7 @@ Updated: 2026-12-25 (WIB)
 | 01 — B0–B1 baseline + canonical assets | **PASS** | `docs/branding/BRANDING_BASELINE_EVIDENCE.md`, `docs/branding/BRANDING_INVENTORY.md`, `brand/v1.1/branding-manifest.json` |
 | 02 — B2 canonical asset generation | **PASS** | `docs/branding/BRANDING_ASSET_GENERATION.md`, `docs/branding/BRANDING_VISUAL_QA.md`, `docs/branding/PHASE02_GATES.json`, `brand/v1.1/derived/`, `brand/v1.1/SHA256SUMS` |
 | 03 — B3 app integration | **PASS** (14/14 gates; visual QA pending) | `docs/branding/BRANDING_INTEGRATION.md`, `docs/branding/PHASE03_GATES.json`, `scripts/branding/verify_integration_v1_1.py` |
+| 03A — canonical color fidelity correction | **PARTIAL** (root cause proven; `StaticMascot` fixed; C01–C10 gates + Phase 03A evidence pending) | this file §"Phase 03A audit correction (2026-12-25)" |
 | 04 — B4 acceptance | NOT STARTED | — |
 | 05 — B5 QA + finalize | NOT STARTED | — |
 
@@ -102,8 +103,81 @@ Updated: 2026-12-25 (WIB)
   tests 7/7 in `scripts/branding/test_vector_drawable_validator.py`.
 - Before/after sheet: `docs/branding/phase03_before_after.png`.
 
+## Phase 03A audit correction (2026-12-25)
+
+Verdict: **PARTIAL** — root cause proven and the in-app full-colour defect fixed; C01–C10 gates,
+`BRANDING_COLOR_ROOT_CAUSE.md`, `BRANDING_COLOR_MATRIX.md`, `PHASE03A_GATES.json` and the
+Phase 03A evidence sheets/ZIP are still pending. Phase 04 NOT authorized.
+
+- Baseline SHA: `0273a29a` (Phase 03 evidence commit, branch `feature/deepshu-branding-v1.1`)
+- Candidate SHA: `84d80e4a` — `fix(branding): phase 03a StaticMascot uses untinted BrandMark (red padlock preserved) [skip ci]`
+- Exact diff (1 file, +5/−10):
+  `app/src/main/java/com/labteto/dshmobile/ui/screens/main/ArchivedSessions.kt` — `StaticMascot`
+  now calls `BrandMark(modifier = Modifier.alpha(0.8f), size = size * 0.82f)` instead of
+  `Image(painter = mascotPainter(), colorFilter = ColorFilter.tint(colors.labelDimmed),
+  modifier = Modifier.size(size * 0.82f).alpha(0.8f))`; imports `ColorFilter`, `Image`,
+  `mascotPainter` removed, `BrandMark` added.
+
+### Root cause
+
+1. **Evidence artefact (owner-visible FAIL).** `docs/branding/phase03_before_after.png` was
+   composed with `brand/v1.1/derived/internal/mascot_mark.png` as the "after" panel. That asset is
+   a silhouette (red pixels = 0; measured: red_total 0, padlock_white 5571) so the sheet cannot
+   show a red padlock by construction. Measured on the committed sheet: red_total 0,
+   padlock_white 17896, red_frac 0.0.
+2. **In-app full-colour defect.** `ArchivedSessions.kt` `StaticMascot` drew the same silhouette
+   through `mascotPainter()` with `ColorFilter.tint(colors.labelDimmed)`, which turned the red
+   padlock grey. This was the only remaining `mascotPainter()` call site in the repo.
+3. Canonical Phase 02 assets are correct and were not modified: `deepshu-logo-on-black.png`
+   padlock region red_frac 0.9904, red_mean (248,49,50); `ui/ic_brand_mark_color.png` red_frac
+   0.9857, red_mean (255,53,55); `ic_brand_mark_white.png` / `mascot_mark.png` red 0 (silhouettes,
+   by design).
+
+### StaticMascot audit (baseline vs candidate)
+
+- `size * 0.82f` and `alpha(0.8f)` **already existed in baseline `0273a29a`**; the correction
+  relocates the size from the external `Modifier.size(...)` to `BrandMark(size = ...)` (same
+  convention as `SessionRowLead.kt:65`). Rendered dimensions, layout constraints, aspect ratio,
+  padding and opacity are unchanged (0.82 × size, alpha 0.8; `alpha` and `size` modifiers commute
+  for layout).
+- The only behavioural change is colour: the mark is no longer tinted, so the dark theme now
+  renders `ic_brand_mark_color.png` (white whale, broken chain, red padlock) and the light theme
+  renders the sanctioned `ic_brand_mark_white.png` + `labelPrimary` tint inside `BrandMark`.
+- Correction to the previous checkpoint report: it stated branch `phase-03a`, a clean working
+  tree and a committed diff. Actual state was branch `feature/deepshu-branding-v1.1`, HEAD
+  `0273a29a`, with `ArchivedSessions.kt` modified in the worktree; the reported diff was the
+  uncommitted `git diff HEAD`, not a committed diff.
+
+### Targeted validation (candidate `84d80e4a`)
+
+- `python3 scripts/branding/verify_integration_v1_1.py` → **14/14 PASS**, V1 PENDING, exit 0
+  (G1–G14, including G9 ui-brand-mark-untinted, G12 aapt2 compile, G13 scope restriction).
+- `python3 -m unittest test_vector_drawable_validator` → **7/7 OK**.
+- Tint scan: only `MascotMark.kt:194` (`ic_brand_mark_white` light branch) applies a tint;
+  `mascotPainter()` has **0 call sites** (definition only, `MascotMark.kt:211`).
+- `BrandMark(` call sites: `ArchivedSessions.kt:229`, `SessionRowLead.kt:65`, `MascotMark.kt:145`.
+- Padlock-region check (region fx 0.80–1.00 × 0.55–0.92 of the brand-ink bbox, alpha ≥ 32) on the
+  resource actually loaded by `BrandMark`: `sharedUi/.../composeResources/drawable/ic_brand_mark_color.png`
+  → 1378 red px, red_frac 0.9857, red_mean (255,53,55); `ic_brand_mark_white.png` and
+  `mascot_mark.png` → red 0 (silhouettes, not used on full-colour paths).
+
+### Remaining risks
+
+- Kotlin compile (`:app:compileDebugKotlin`) was **not** run in this audit; the change was
+  validated statically (signature `BrandMark(modifier, size)` at `MascotMark.kt`, imports checked).
+- Phase 03A evidence set (C01–C10, colour matrix, root-cause doc, corrected before/after sheet,
+  full-colour and monochrome contact sheets, ZIP, SHA256SUMS) not produced yet;
+  `scripts/branding/generate_phase03a_evidence.py` is WIP and untracked.
+- Light-theme `BrandMark` uses the `ic_brand_mark_white` silhouette + `labelPrimary` tint
+  (sanctioned Phase 02 variant); needs explicit owner confirmation that this is acceptable.
+- Physical-device QA (Phase 05) not run.
+
 ## Open items / next action
 
+- Pending Phase 03A: C01–C10 colour-fidelity gates, `BRANDING_COLOR_ROOT_CAUSE.md`,
+  `BRANDING_COLOR_MATRIX.md`, `PHASE03A_GATES.json`, `phase03a_before_after.png`,
+  `phase03a_full_color_contact_sheet.png`, `phase03a_monochrome_contact_sheet.png`,
+  `DSHU-BRANDING-V1.1-PHASE03A-EVIDENCE.zip`, `SHA256SUMS`; owner visual acceptance.
 - Pending: visual QA of the Phase 03 renders (`vision_analyze` timed out in this session) and
   physical-device QA (Phase 05).
 - Next: Phase 04 (B4) acceptance — verify the integrated app builds and the G7 acceptance suite
