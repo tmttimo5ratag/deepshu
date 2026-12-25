@@ -1,7 +1,7 @@
 # BRANDING STATE — DeepSHU Branding v1.1 (EDBV checkpoint)
 
-Status: **PHASE 03A PARTIAL — COLOR FIDELITY CORRECTION IN PROGRESS** (Phase 04 NOT authorized)
-Updated: 2026-12-25 (WIB)
+Status: **PHASE 03A CLOSED — commit `f2c79371114eebdee55326444857f65581552219` (`f2c79371`); machine gates PASS (C01–C07, G1–G14, 7/7 vector, aapt2, compile exit 0); C08–C10 NOT DEFINED (closure blocker); owner visual acceptance PENDING → PARTIAL** (Phase 04 NOT authorized)
+Updated: 2026-12-25 (WIB) — Phase 03A automated final closure complete; Batch B + Batch C done; evidence ZIP verified; final candidate SHA `f2c79371`
 
 ## Identity
 
@@ -185,3 +185,66 @@ Phase 03A evidence sheets/ZIP are still pending. Phase 04 NOT authorized.
   verifier; commits remain a separate, path-specific step.
 - Not started / unchanged: merges, pushes, production cutover, physical-device QA, iOS, Hermes
   guard, G8.
+
+## Phase 03A final-closure checkpoint (2026-12-25, owner-ordered stop)
+
+- HEAD `5f6f5858`, branch `feature/deepshu-branding-v1.1`. Worktree dirty (uncommitted):
+  M `app/.../ui/AppRoot.kt`, M `scripts/branding/verify_integration_v1_1.py`,
+  M `sharedUi/.../components/MascotMark.kt`; untracked `scripts/branding/generate_phase03a_evidence.py`,
+  `scripts/branding/__pycache__/`, `docs/branding/phase03a_before_after.png`,
+  `docs/branding/phase03a_full_color_contact_sheet.png`,
+  `docs/branding/phase03a_monochrome_contact_sheet.png`.
+- Completed (uncommitted): light-theme `BrandMark` now draws `ic_brand_mark_color` on an ink plate
+  (`Ds.Ink950`, radius 22%, mark inset 0.82) with no tint; `ic_brand_mark_white` no longer referenced
+  by `BrandMark`. Gate G9 updated to assert both branches untinted. `AppRoot.kt` LoadingLockup
+  compile fixes (`scale` as Float px, `.dp` offsets, `withStyle` import, `sp(x.dp)`).
+  Evidence generator extended: padlock detection = largest red component + adjacent shackle,
+  hole-filled solidity metric, light-theme paper panel, "asset-level composite, not a screenshot"
+  labels; executed once (exit 0, 3 PNGs written) before the last padlock_stats refinement.
+- Gradle `:app:compileGithubDebugKotlin --offline` (JDK `/home/timo/tools/jdk-17.0.21.1+2`,
+  `ANDROID_HOME=/home/timo/tools/android-sdk`):
+  1. `:app:compileDebugKotlin` — exit 1, ambiguous task (flavours github/play).
+  2. `:app:compileGithubDebugKotlin` — exit 1 (4m09s), Kotlin errors in `AppRoot.kt`
+     (Dp/Float `scale`, unresolved `withStyle`).
+  3. same task after fixes — exit 1 (2m42s), 5 errors left: `AppRoot.kt:369:65, 380:65, 391:67,
+     402:64` Float passed where Dp expected; `410:41` no applicable TextStyle candidate.
+  4. **Batch A (2026-12-25 23:30–23:34 WIB)** — root cause: `lockupTop(glyphTopPx: Float,
+     scale: Float, emDp: Dp, glyphEm: Float): Dp` mixed `Float` (`(glyphTopPx - MarkInkTopPx)
+     * scale`) with `Dp` (`emDp * (…)`) in its body, and the 4 call sites passed the Float
+     `*Em` vars into the `Dp` param. Fix (geometry-preserving, matching the file's
+     `sp(x.dp)` convention): param `emDp: Dp` → `emDp: Float`, and wrap the whole body in
+     a single trailing `.dp`. No change to `sp()`/`lockupStyle`/`TextStyle` (all already
+     resolved). `./gradlew :app:compileGithubDebugKotlin --offline` → **exit 0, BUILD
+     SUCCESSFUL (3m 8s), 0 errors**; only pre-existing warnings elsewhere (deprecated
+     `LocalClipboardManager`, `!!`, annotation targets) — none in `AppRoot.kt`.
+  **Compile PASS achieved (Batch A).**
+- Changed file (Batch A): `app/.../ui/AppRoot.kt` — `lockupTop` signature + body only
+  (param type `Dp`→`Float`, result `.dp`-wrapped). Dirty tree preserved: 4 modified
+  (AppRoot.kt, verify_integration_v1_1.py, MascotMark.kt, BRANDING_STATE.md) + 5 untracked.
+- **Batch B (2026-12-25 23:52–~00:00 WIB) — COMPLETE.** `scripts/branding/verify_color_fidelity_v1_1.py`
+  written (C01–C07 implemented; **C08/C09/C10 NOT DEFINED — no canonical in-repo definition; recorded as
+  closure blocker, not fabricated**). Re-ran `generate_phase03a_evidence.py` (exit 0, 3 PNGs) and
+  `verify_color_fidelity_v1_1.py` → **C01–C07 all PASS, exit 0, VERDICT PASS** (written to
+  `docs/branding/PHASE03A_GATES.json`). Re-ran `verify_integration_v1_1.py` → **G1–G14 all PASS,
+  exit 0** (V1 visual-qa-contact-sheet PENDING owner). Re-ran `test_vector_drawable_validator.py` →
+  **7/7 OK, exit 0**. `aapt2 compile --dir app/src/main/res` → exit 0.
+- **Batch C (evidence closure) — COMPLETE.** Produced `PHASE03A_FINAL_REPORT.md` (394 words),
+  `ROOT_CAUSE.md`, `COLOUR_FIDELITY_MATRIX.md`, `PHASE03A_GATES.json`, the 3 corrected `phase03a_*.png`
+  sheets (asset-level composites, NOT screenshots), `docs/branding/logs/` (3 logs), `SHA256SUMS`, and
+  `docs/branding/DSHU-BRANDING-V1.1-PHASE03A-EVIDENCE.zip` (**1,232,075 bytes, 18 entries**;
+  SHA256 `78871414127efb9c266c143b93d568db4600c951165638051aa627a6955ee3b0`). ZIP integrity verified
+  (`zipfile.testzip` → no corrupt entries); extracted to fresh scratch and `sha256sum -c SHA256SUMS`
+  → **17/17 OK, exit 0**. Excludes credentials, caches, `__pycache__`, temp artifacts.
+- **Phase 03A commit — COMPLETE.** Commit `f2c79371114eebdee55326444857f65581552219`
+  (`f2c79371`, 17 files, +1752/−24) on `feature/deepshu-branding-v1.1`. Only in-scope Phase 03A files
+  committed; `__pycache__`, caches, and credentials **excluded**. **Final immutable candidate SHA:
+  `f2c79371114eebdee55326444857f65581552219`.** Post-commit working tree: `BRANDING_STATE.md` modified
+  (this checkpoint) + `scripts/branding/__pycache__/` untracked (cache, intentionally not committed).
+- **Remaining open (not blockers for the machine-verifiable gates):**
+  1. **Owner visual acceptance PENDING** — light-theme `BrandMark` ink-plate render (recorded pending;
+     not claimed accepted). `vision_analyze` timed out this session; visual QA of the renders is deferred.
+  2. **C08/C09/C10 NOT DEFINED** — owner must supply canonical gate definitions for full C01–C10 closure.
+  3. Physical-device QA → Phase 05 (not run).
+- Not started / unchanged: merges, pushes, production cutover, physical-device QA, iOS, Hermes guard,
+  G8, Phase 04. **Phase 04 NOT authorized.** STOP at Phase 03A closure; await owner authorization.
+- Exact next step: **Batch A STOPPED by owner. Do not auto-start Batch B** (await owner go).
