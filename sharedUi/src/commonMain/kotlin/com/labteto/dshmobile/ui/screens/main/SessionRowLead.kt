@@ -1,20 +1,16 @@
 package com.labteto.dshmobile.ui.screens.main
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.labteto.dshmobile.data.SessionRow
+import com.labteto.dshmobile.ui.components.BrandMark
 import com.labteto.dshmobile.ui.components.StateDot
 import com.labteto.dshmobile.ui.components.StateDotState
-import com.labteto.dshmobile.ui.components.mascotPainter
-import com.labteto.dshmobile.ui.theme.DsTheme
 
 /**
  * What the leading slot of a session row says about its session.
@@ -47,29 +43,28 @@ internal fun rowShowsMascot(session: SessionRow, archived: Boolean = false): Boo
 private val QuietDotSize = 7.dp
 
 /**
- * The leading slot of a session row: the mascot (amber when the person is needed, accent while it
- * runs) or, for a quiet row, a small idle dot. Always [size] square, so the text beside it starts
- * at the same place on every row.
+ * The leading slot of a session row: the mark with a state dot (amber when the person is needed,
+ * accent while it runs) or, for a quiet row, a small idle dot. Always [size] square, so the text
+ * beside it starts at the same place on every row.
  */
 @Composable
 internal fun SessionRowLead(session: SessionRow, size: Dp, archived: Boolean = false) {
-    val colors = DsTheme.colors
     Box(Modifier.size(size), contentAlignment = Alignment.Center) {
         when (rowLeadOf(session, archived)) {
-            RowLead.NeedsYou -> SessionAvatar(colors.warn, size)
-            RowLead.Running -> SessionAvatar(colors.accent, size)
+            RowLead.NeedsYou -> SessionAvatar(StateDotState.Warning, size)
+            RowLead.Running -> SessionAvatar(StateDotState.Running, size)
             RowLead.Quiet -> StateDot(StateDotState.Idle, size = QuietDotSize)
         }
     }
 }
 
-/** The mascot avatar at row scale: a static tinted mark, not an animated one per visible row. */
+/** The mark at row scale: a static canonical mark with the row's state dot, not an animation per row. */
 @Composable
-internal fun SessionAvatar(tint: Color, size: Dp) {
-    Image(
-        painter = mascotPainter(),
-        contentDescription = null,
-        colorFilter = ColorFilter.tint(tint),
-        modifier = Modifier.size(size),
-    )
+internal fun SessionAvatar(state: StateDotState, size: Dp) {
+    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+        BrandMark(size = size * 0.82f)
+        Box(Modifier.align(Alignment.BottomEnd)) {
+            StateDot(state, size = QuietDotSize)
+        }
+    }
 }

@@ -31,7 +31,7 @@
     <string name="runtime_progress_seconds_left">بقي نحو %1$s ثانية</string>
 
     <string name="runtime_setup_title">إعداد harness المدمج</string>
-    <string name="runtime_setup_intro">ينزّل DSH نظام Linux صغيرًا فيه harness ويشغّله داخل التطبيق. يبقى كل شيء على هذا الهاتف، باستثناء ما ترسله إلى مزوّد النماذج.</string>
+    <string name="runtime_setup_intro">ينزّل DSHU نظام Linux صغيرًا فيه harness ويشغّله داخل التطبيق. يبقى كل شيء على هذا الهاتف، باستثناء ما ترسله إلى مزوّد النماذج.</string>
     <string name="runtime_beta_badge">تجريبي</string>
     <string name="runtime_setup_beta_note">هذه الميزة جديدة وقد لا تعمل على كل الهواتف بعد. تشغيل harness على حاسوبك أو في Termux ما زال يعمل كما كان.</string>
     <string name="runtime_setup_start">تنزيل وإعداد</string>
@@ -109,7 +109,7 @@
     <string name="runtime_check_battery_on">بلا قيود.</string>
     <string name="runtime_check_battery_off">مقيّد. قد يوقف Android تشغيل harness في الخلفية.</string>
     <string name="runtime_check_child">حد العمليات في الخلفية</string>
-    <string name="runtime_check_child_body_12">قد يوقف Android 12 و13 التطبيقات التي تشغّل عمليات كثيرة في الخلفية. إذا توقف harness من تلقاء نفسه، فأبقِ DSH مفتوحًا أثناء عمله.</string>
+    <string name="runtime_check_child_body_12">قد يوقف Android 12 و13 التطبيقات التي تشغّل عمليات كثيرة في الخلفية. إذا توقف harness من تلقاء نفسه، فأبقِ DSHU مفتوحًا أثناء عمله.</string>
     <string name="runtime_check_child_body_14">قد يوقف Android التطبيقات التي تشغّل عمليات كثيرة. إذا توقف harness من تلقاء نفسه، ففعّل \"إيقاف القيود على العمليات الثانوية\" في خيارات المطورين.</string>
     <string name="runtime_check_child_off">القيود على العمليات الثانوية متوقفة.</string>
     <string name="runtime_check_open">فتح إعداد النظام</string>

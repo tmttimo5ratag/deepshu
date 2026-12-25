@@ -325,7 +325,7 @@
     <string name="connect_host_hint">192.168.1.20</string>
     <string name="connect_host_label">عنوان المضيف</string>
     <string name="connect_lan_notice">غير مشفّر. استخدم «الشبكة المحلية» فقط على شبكة Wi-Fi تثق بها.</string>
-    <string name="connect_loopback_notice">يشغّل الـ harness في Termux على هذا الهاتف. يمكن لـ DSH تشغيله وإيقافه وتسجيل الدخول نيابةً عنك.</string>
+    <string name="connect_loopback_notice">يشغّل الـ harness في Termux على هذا الهاتف. يمكن لـ DSHU تشغيله وإيقافه وتسجيل الدخول نيابةً عنك.</string>
     <string name="connect_loopback_notice_builtin">يعمل harness هنا على هذا الهاتف مباشرة، بلا حاجة إلى كمبيوتر.</string>
     <string name="connect_loopback_start">بدء harness</string>
     <string name="connect_lost_attempt">المحاولة %1$d</string>

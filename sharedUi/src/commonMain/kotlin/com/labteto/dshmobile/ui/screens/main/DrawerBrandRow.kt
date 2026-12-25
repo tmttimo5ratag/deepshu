@@ -53,7 +53,7 @@ internal fun harnessPillNaturalWidth(label: Dp, hasCaret: Boolean): Dp {
 }
 
 /**
- * Whether the "DSH" wordmark has room on the brand row beside the mascot, the harness pill (at
+ * Whether the "DSHU" wordmark has room on the brand row beside the mascot, the harness pill (at
  * [pill]) and the Settings action ([actionWidth], 0 when there is none), with [gap] between them.
  *
  * The wordmark is the first thing to give way. The mascot already names the app; the pill carries
@@ -73,7 +73,7 @@ internal fun harnessPillLabel(name: String, phase: ConnectionPhase): String =
     if (phase == ConnectionPhase.DISCONNECTED) stringResource(Res.string.common_offline) else name
 
 /**
- * The top row of the drawer: the mascot and "DSH", the connected harness, and the Settings gear.
+ * The top row of the drawer: the mascot and "DSHU", the connected harness, and the Settings gear.
  *
  * The gear is laid out before anything else, so it keeps its 48dp target at the row's end whatever the
  * pane's width and the text size are. It used to be the last child of a plain row, which only gave it
@@ -112,7 +112,7 @@ fun DrawerBrandRow(
             val pinnedAction = if (pinControl != null) DsSpacing.xsmall + DsSizes.touchTarget else 0.dp
             brandShowsWordmark(
                 rowWidth = maxWidth,
-                wordmark = widthOf("DSH", DsType.large20) + wordmarkStart,
+                wordmark = widthOf("DSHU", DsType.large20) + wordmarkStart,
                 pill = harnessPillNaturalWidth(widthOf(label, DsType.small13Strong), hasCaret = onPill != null),
                 gap = DsSpacing.xsmall,
                 actionWidth = pinnedAction + (if (onSettings != null) DsSizes.touchTarget else 0.dp),
@@ -130,7 +130,7 @@ fun DrawerBrandRow(
                 MascotMark(state = MascotState.Idle, size = BrandMark)
                 if (showWordmark) {
                     Text(
-                        "DSH",
+                        "DSHU",
                         style = DsType.large20,
                         color = colors.labelPrimary,
                         maxLines = 1,

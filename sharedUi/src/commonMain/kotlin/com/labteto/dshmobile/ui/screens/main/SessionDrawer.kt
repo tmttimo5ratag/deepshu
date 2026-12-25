@@ -504,7 +504,7 @@ fun SessionDrawer(
     val hostName = connection.host?.name
         ?: connection.host?.host
         ?: hostInfo?.home?.let { basename(it) }
-        ?: "DSH"
+        ?: "DSHU"
     val workspacePath = sessionsById[currentSessionId]?.cwd
         ?: workspaces.firstOrNull()?.path
         ?: hostInfo?.home

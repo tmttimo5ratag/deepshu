@@ -1,0 +1,703 @@
+{
+  "schema": "deepshu-branding-phase03-gates/1",
+  "branding_version": "1.1",
+  "phase": "03",
+  "baseline": "21183c3c",
+  "verdict": "PASS",
+  "gates": [
+    {
+      "id": "G1",
+      "name": "vector-drawable-valid",
+      "status": "PASS",
+      "evidence": {
+        "command": "python3 scripts/branding/verify_integration_v1_1.py (G1) + python3 -m unittest test_vector_drawable_validator",
+        "vectors": {
+          "app/src/main/res/drawable/ic_launcher_foreground.xml": {
+            "ok": true,
+            "errors": [],
+            "root_tag": "vector",
+            "path_count": 2,
+            "fills": [
+              "#FD2830",
+              "#FEFEFE"
+            ],
+            "max_path_data_chars": 48313,
+            "total_path_data_chars": 60451,
+            "width": "108dp",
+            "height": "108dp"
+          },
+          "app/src/main/res/drawable/ic_launcher_monochrome.xml": {
+            "ok": true,
+            "errors": [],
+            "root_tag": "vector",
+            "path_count": 1,
+            "fills": [
+              "#FFFFFF"
+            ],
+            "max_path_data_chars": 60452,
+            "total_path_data_chars": 60452,
+            "width": "108dp",
+            "height": "108dp"
+          },
+          "app/src/main/res/drawable/ic_notification_small.xml": {
+            "ok": true,
+            "errors": [],
+            "root_tag": "vector",
+            "path_count": 1,
+            "fills": [
+              "#FFFFFF"
+            ],
+            "max_path_data_chars": 58308,
+            "total_path_data_chars": 58308,
+            "width": "24dp",
+            "height": "24dp"
+          }
+        },
+        "validator_regression": {
+          "exit_code": 0,
+          "tests_ran": 7,
+          "tail": [
+            "Ran 7 tests in 0.001s",
+            "",
+            "OK"
+          ]
+        }
+      }
+    },
+    {
+      "id": "G2",
+      "name": "canonical-asset-parity",
+      "status": "PASS",
+      "evidence": {
+        "resources_checked": 19,
+        "mismatches": [],
+        "resources": [
+          {
+            "resource": "app/src/main/res/mipmap-mdpi/ic_launcher.png",
+            "canonical": "brand/v1.1/derived/launcher/legacy/mipmap-mdpi/ic_launcher.png",
+            "sha256": "28b886b1210e75853fccde462b460eae13eeee7be2dccc36151f990db8909eee",
+            "match": true
+          },
+          {
+            "resource": "app/src/main/res/mipmap-mdpi/ic_launcher_round.png",
+            "canonical": "brand/v1.1/derived/launcher/round/mipmap-mdpi/ic_launcher_round.png",
+            "sha256": "20d58544ef7c220b7bbed0b17c46af567012b87698dc8428f53232f763d2bc4b",
+            "match": true
+          },
+          {
+            "resource": "app/src/main/res/mipmap-hdpi/ic_launcher.png",
+            "canonical": "brand/v1.1/derived/launcher/legacy/mipmap-hdpi/ic_launcher.png",
+            "sha256": "f2d1e58d8aad70eb812666b225ec44d1b346b81bfda01b15ae12c3282297e265",
+            "match": true
+          },
+          {
+            "resource": "app/src/main/res/mipmap-hdpi/ic_launcher_round.png",
+            "canonical": "brand/v1.1/derived/launcher/round/mipmap-hdpi/ic_launcher_round.png",
+            "sha256": "486643667785bb18c77095ae671777fa43cca91ea46ff7cb8e87c8c28026639e",
+            "match": true
+          },
+          {
+            "resource": "app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+            "canonical": "brand/v1.1/derived/launcher/legacy/mipmap-xhdpi/ic_launcher.png",
+            "sha256": "f6febdf2ae374c9a86ca99c2111827606d6aa83788aff2c4d4dd2a3d3b9b72d2",
+            "match": true
+          },
+          {
+            "resource": "app/src/main/res/mipmap-xhdpi/ic_launcher_round.png",
+            "canonical": "brand/v1.1/derived/launcher/round/mipmap-xhdpi/ic_launcher_round.png",
+            "sha256": "63cc5544d6421a7e4def26217e13aabf395038f244110c36cea18c4be62bd2dc",
+            "match": true
+          },
+          {
+            "resource": "app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+            "canonical": "brand/v1.1/derived/launcher/legacy/mipmap-xxhdpi/ic_launcher.png",
+            "sha256": "59945b835611d94fdc0328b19737fdb115a86b69a13a076f19c8d17751e7594a",
+            "match": true
+          },
+          {
+            "resource": "app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png",
+            "canonical": "brand/v1.1/derived/launcher/round/mipmap-xxhdpi/ic_launcher_round.png",
+            "sha256": "ffadefcc7ee8455a3eefa7a2242677d90793172115f2fcf209742d4fd9f432a5",
+            "match": true
+          },
+          {
+            "resource": "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+            "canonical": "brand/v1.1/derived/launcher/legacy/mipmap-xxxhdpi/ic_launcher.png",
+            "sha256": "fe2cf0d97217829154644da7c5b04a55577af33264fdff6723c2536915743036",
+            "match": true
+          },
+          {
+            "resource": "app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png",
+            "canonical": "brand/v1.1/derived/launcher/round/mipmap-xxxhdpi/ic_launcher_round.png",
+            "sha256": "73aafe192509224899489caffad8238287e03cc1dfc424cff0c322506b087a98",
+            "match": true
+          },
+          {
+            "resource": "app/src/main/res/drawable-nodpi/splash_icon.png",
+            "canonical": "brand/v1.1/derived/splash/splash_icon.png",
+            "sha256": "6628aa4617a599b80bc83fce0b9363e9244f31e2876477e57b0df9b9da653b10",
+            "match": true
+          },
+          {
+            "resource": "app/src/main/res/drawable-nodpi/mascot_mark.png",
+            "canonical": "brand/v1.1/derived/internal/mascot_mark.png",
+            "sha256": "a9736bfc855eb31d37dec33a5ee6f3158a943e169dcaed1830531fd9b68894f0",
+            "match": true
+          },
+          {
+            "resource": "sharedUi/src/commonMain/composeResources/drawable/mascot_mark.png",
+            "canonical": "brand/v1.1/derived/internal/mascot_mark.png",
+            "sha256": "a9736bfc855eb31d37dec33a5ee6f3158a943e169dcaed1830531fd9b68894f0",
+            "match": true
+          },
+          {
+            "resource": "sharedUi/src/commonMain/composeResources/drawable/loading_mark.png",
+            "canonical": "brand/v1.1/derived/loading/loading_mark.png",
+            "sha256": "8d067fd044c94e9ff7be3c6ffe6b188879d39ec5f8dcc6a561576e25eec5c6aa",
+            "match": true
+          },
+          {
+            "resource": "sharedUi/src/commonMain/composeResources/drawable/ic_brand_mark_color.png",
+            "canonical": "brand/v1.1/derived/ui/ic_brand_mark_color.png",
+            "sha256": "95f448fbb520eae5190ddba33d97233b5e7ad4ef0a2bd09f466c2e347a96fefe",
+            "match": true
+          },
+          {
+            "resource": "sharedUi/src/commonMain/composeResources/drawable/ic_brand_mark_white.png",
+            "canonical": "brand/v1.1/derived/ui/ic_brand_mark_white.png",
+            "sha256": "48daecef182ba542f54736f89f36804c65abc1c1c4f417fe56600df339f14e0f",
+            "match": true
+          },
+          {
+            "resource": "app/src/main/res/drawable/ic_launcher_foreground.xml",
+            "canonical": "brand/v1.1/derived/launcher/adaptive/ic_launcher_foreground.svg",
+            "paths": 2,
+            "path_data_identical": true,
+            "match": true
+          },
+          {
+            "resource": "app/src/main/res/drawable/ic_launcher_monochrome.xml",
+            "canonical": "brand/v1.1/derived/launcher/adaptive/ic_launcher_monochrome.svg",
+            "paths": 1,
+            "path_data_identical": true,
+            "match": true
+          },
+          {
+            "resource": "app/src/main/res/drawable/ic_notification_small.xml",
+            "canonical": "brand/v1.1/derived/notification/ic_notification_small.svg",
+            "paths": 1,
+            "path_data_identical": true,
+            "match": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "G3",
+      "name": "launcher-resources",
+      "status": "PASS",
+      "evidence": {
+        "adaptive_xml": {
+          "ic_launcher.xml": {
+            "tag": "adaptive-icon",
+            "items": {
+              "background": "@color/ic_launcher_background",
+              "foreground": "@drawable/ic_launcher_foreground",
+              "monochrome": "@drawable/ic_launcher_monochrome"
+            },
+            "ok": true
+          },
+          "ic_launcher_round.xml": {
+            "tag": "adaptive-icon",
+            "items": {
+              "background": "@color/ic_launcher_background",
+              "foreground": "@drawable/ic_launcher_foreground",
+              "monochrome": "@drawable/ic_launcher_monochrome"
+            },
+            "ok": true
+          }
+        },
+        "ic_launcher_background": "#0B0C0F",
+        "manifest_icon": true,
+        "manifest_round_icon": true,
+        "densities": {
+          "mipmap-mdpi": {
+            "ic_launcher": {
+              "exists": true,
+              "px": [
+                48,
+                48
+              ],
+              "expected_px": 48,
+              "ok": true
+            },
+            "ic_launcher_round": {
+              "exists": true,
+              "px": [
+                48,
+                48
+              ],
+              "expected_px": 48,
+              "ok": true
+            }
+          },
+          "mipmap-hdpi": {
+            "ic_launcher": {
+              "exists": true,
+              "px": [
+                72,
+                72
+              ],
+              "expected_px": 72,
+              "ok": true
+            },
+            "ic_launcher_round": {
+              "exists": true,
+              "px": [
+                72,
+                72
+              ],
+              "expected_px": 72,
+              "ok": true
+            }
+          },
+          "mipmap-xhdpi": {
+            "ic_launcher": {
+              "exists": true,
+              "px": [
+                96,
+                96
+              ],
+              "expected_px": 96,
+              "ok": true
+            },
+            "ic_launcher_round": {
+              "exists": true,
+              "px": [
+                96,
+                96
+              ],
+              "expected_px": 96,
+              "ok": true
+            }
+          },
+          "mipmap-xxhdpi": {
+            "ic_launcher": {
+              "exists": true,
+              "px": [
+                144,
+                144
+              ],
+              "expected_px": 144,
+              "ok": true
+            },
+            "ic_launcher_round": {
+              "exists": true,
+              "px": [
+                144,
+                144
+              ],
+              "expected_px": 144,
+              "ok": true
+            }
+          },
+          "mipmap-xxxhdpi": {
+            "ic_launcher": {
+              "exists": true,
+              "px": [
+                192,
+                192
+              ],
+              "expected_px": 192,
+              "ok": true
+            },
+            "ic_launcher_round": {
+              "exists": true,
+              "px": [
+                192,
+                192
+              ],
+              "expected_px": 192,
+              "ok": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "G4",
+      "name": "adaptive-icon-safe-zone",
+      "status": "PASS",
+      "evidence": {
+        "foreground_png": "brand/v1.1/derived/launcher/adaptive/ic_launcher_foreground.png",
+        "size_px": 432,
+        "max_ink_radius_dp": 32.664,
+        "safe_zone_radius_dp": 33.0,
+        "margin_dp": 0.336,
+        "margin_documented_for_device_qa": true,
+        "opaque_pixels_outside_66dp_safe_circle": 0,
+        "opaque_pixels_outside_72dp_visible_circle": 0,
+        "opaque_pixels_outside_masks": {
+          "circle_72dp": 0,
+          "squircle_72dp": 0,
+          "rounded_square_72dp": 0
+        }
+      }
+    },
+    {
+      "id": "G5",
+      "name": "monochrome-and-notification-silhouette",
+      "status": "PASS",
+      "evidence": {
+        "monochrome_vector": {
+          "paths": 1,
+          "fills": [
+            "#FFFFFF"
+          ],
+          "width": "108dp",
+          "silhouette": true
+        },
+        "notification_vector": {
+          "paths": 1,
+          "fills": [
+            "#FFFFFF"
+          ],
+          "width": "24dp",
+          "silhouette": true
+        },
+        "monochrome_png_opaque_pixels": 22003
+      }
+    },
+    {
+      "id": "G6",
+      "name": "splash-theme",
+      "status": "PASS",
+      "evidence": {
+        "starting_theme_items": {
+          "windowSplashScreenBackground": "@color/splash_background",
+          "android:windowBackground": "@color/window_background",
+          "windowSplashScreenAnimatedIcon": "@drawable/splash_icon",
+          "windowSplashScreenIconBackgroundColor": "@color/splash_background",
+          "postSplashScreenTheme": "@style/Theme.DshMobile"
+        },
+        "manifest_activity_theme_splash": true,
+        "splash_icon_sha256": "6628aa4617a599b80bc83fce0b9363e9244f31e2876477e57b0df9b9da653b10",
+        "canonical_splash_icon_sha256": "6628aa4617a599b80bc83fce0b9363e9244f31e2876477e57b0df9b9da653b10",
+        "splash_icon_matches_canonical": true,
+        "main_activity_installs_splash": true
+      }
+    },
+    {
+      "id": "G7",
+      "name": "no-legacy-blue-whale",
+      "status": "PASS",
+      "evidence": {
+        "ic_notification_whale_references": [],
+        "ic_notification_whale_file_exists": false,
+        "pngs_checked": 16,
+        "blue_pixels_by_png": {},
+        "blue_fill_vectors": {},
+        "total_blue_pixels": 0
+      }
+    },
+    {
+      "id": "G8",
+      "name": "brand-text-migration",
+      "status": "PASS",
+      "evidence": {
+        "drawer_brand_row": {
+          "has_DSHU": true,
+          "bare_DSH_literal": false
+        },
+        "session_drawer": {
+          "has_DSHU": true,
+          "bare_DSH_literal": false
+        },
+        "connect_loopback_notice_by_locale": {
+          "values": true,
+          "values-ar": true,
+          "values-bn": true,
+          "values-es": true,
+          "values-fr": true,
+          "values-hi": true,
+          "values-pt": true,
+          "values-ru": true,
+          "values-th": true,
+          "values-ur": true,
+          "values-zh-rCN": true
+        },
+        "runtime_strings_by_locale": {
+          "runtime_setup_intro": {
+            "values": true,
+            "values-ar": true,
+            "values-bn": true,
+            "values-es": true,
+            "values-fr": true,
+            "values-hi": true,
+            "values-in": true,
+            "values-pt": true,
+            "values-ru": true,
+            "values-th": true,
+            "values-ur": true,
+            "values-zh-rCN": true
+          },
+          "runtime_check_child_body_12": {
+            "values": true,
+            "values-ar": true,
+            "values-bn": true,
+            "values-es": true,
+            "values-fr": true,
+            "values-hi": true,
+            "values-in": true,
+            "values-pt": true,
+            "values-ru": true,
+            "values-th": true,
+            "values-ur": true,
+            "values-zh-rCN": true
+          }
+        },
+        "application_id": "com.deepshu.mobile",
+        "namespace": "com.labteto.dshmobile",
+        "identifiers_unchanged": true,
+        "package_declarations_ok": true
+      }
+    },
+    {
+      "id": "G9",
+      "name": "ui-brand-mark-untinted",
+      "status": "PASS",
+      "evidence": {
+        "brand_mark_color_dark_branch": true,
+        "brand_mark_white_light_branch": true,
+        "session_row_uses_brand_mark": true,
+        "session_row_uses_mascot_painter": false,
+        "app_root_uses_loading_mark": true,
+        "app_root_uses_mascot_mark": false
+      }
+    },
+    {
+      "id": "G10",
+      "name": "loading-lockup-geometry",
+      "status": "PASS",
+      "evidence": {
+        "reference_bands_px": [
+          [
+            510,
+            1128
+          ],
+          [
+            1223,
+            1414
+          ],
+          [
+            1460,
+            1667
+          ],
+          [
+            1710,
+            1762
+          ]
+        ],
+        "reference_width_px": 2048,
+        "anchors_vs_reference": {
+          "MarkInkTopPx": {
+            "reference": 510,
+            "kotlin": 510.0,
+            "delta": 0.0
+          },
+          "MarkInkLeftPx": {
+            "reference": 557,
+            "kotlin": 558.0,
+            "delta": 1.0
+          },
+          "MarkInkWidthPx": {
+            "reference": 934,
+            "kotlin": 932.0,
+            "delta": 2.0
+          },
+          "MarkInkHeightPx": {
+            "reference": 619,
+            "kotlin": 618.0,
+            "delta": 1.0
+          },
+          "BrandCapTopPx": {
+            "reference": 1223,
+            "kotlin": 1223.0,
+            "delta": 0.0
+          },
+          "DeepseekTopPx": {
+            "reference": 1461,
+            "kotlin": 1461.0,
+            "delta": 0.0
+          },
+          "UncensoredTopPx": {
+            "reference": 1582,
+            "kotlin": 1582.0,
+            "delta": 0.0
+          },
+          "TaglineTopPx": {
+            "reference": 1711,
+            "kotlin": 1711.0,
+            "delta": 0.0
+          },
+          "BrandCapHeightPx": {
+            "reference": 152,
+            "kotlin": 150.0,
+            "delta": 2.0
+          }
+        },
+        "tolerance_px": 3
+      }
+    },
+    {
+      "id": "G11",
+      "name": "resource-resolution",
+      "status": "PASS",
+      "evidence": {
+        "xml_unresolved": [],
+        "kotlin_unresolved": [],
+        "defined": {
+          "drawables": 7,
+          "colors": 3,
+          "strings": 1551,
+          "styles": 2,
+          "shared_drawables": 4
+        }
+      }
+    },
+    {
+      "id": "G12",
+      "name": "aapt2-compile",
+      "status": "PASS",
+      "evidence": {
+        "command": "/home/timo/tools/android-sdk/build-tools/35.0.0/aapt2 compile --dir app/src/main/res -o /home/timo/.hermes/profiles/infra-ai/cache/scratch/aapt2out/res.zip",
+        "aapt2_version": "Android Asset Packaging Tool (aapt) 2.19-11948202",
+        "exit_code": 0,
+        "stderr": "",
+        "output_bytes": 2402330
+      }
+    },
+    {
+      "id": "G13",
+      "name": "scope-restriction",
+      "status": "PASS",
+      "evidence": {
+        "baseline": "21183c3c",
+        "changed_paths": [
+          "app/src/github/java/com/labteto/dshmobile/runtime/HarnessRuntimeService.kt",
+          "app/src/main/AndroidManifest.xml",
+          "app/src/main/java/com/labteto/dshmobile/connection/ConnectionService.kt",
+          "app/src/main/java/com/labteto/dshmobile/notify/DshNotifications.kt",
+          "app/src/main/java/com/labteto/dshmobile/ui/AppRoot.kt",
+          "app/src/main/res/drawable-nodpi/mascot_mark.png",
+          "app/src/main/res/drawable-nodpi/splash_icon.png",
+          "app/src/main/res/drawable/ic_launcher_foreground.xml",
+          "app/src/main/res/drawable/ic_launcher_monochrome.xml",
+          "app/src/main/res/drawable/ic_notification_small.xml",
+          "app/src/main/res/drawable/ic_notification_whale.xml",
+          "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+          "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+          "app/src/main/res/mipmap-hdpi/ic_launcher.png",
+          "app/src/main/res/mipmap-hdpi/ic_launcher_round.png",
+          "app/src/main/res/mipmap-mdpi/ic_launcher.png",
+          "app/src/main/res/mipmap-mdpi/ic_launcher_round.png",
+          "app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+          "app/src/main/res/mipmap-xhdpi/ic_launcher_round.png",
+          "app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+          "app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png",
+          "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+          "app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png",
+          "app/src/main/res/values-ar/strings_runtime.xml",
+          "app/src/main/res/values-bn/strings_runtime.xml",
+          "app/src/main/res/values-es/strings_runtime.xml",
+          "app/src/main/res/values-fr/strings_runtime.xml",
+          "app/src/main/res/values-hi/strings_runtime.xml",
+          "app/src/main/res/values-in/strings_runtime.xml",
+          "app/src/main/res/values-pt/strings_runtime.xml",
+          "app/src/main/res/values-ru/strings_runtime.xml",
+          "app/src/main/res/values-th/strings_runtime.xml",
+          "app/src/main/res/values-ur/strings_runtime.xml",
+          "app/src/main/res/values-zh-rCN/strings_runtime.xml",
+          "app/src/main/res/values/colors.xml",
+          "app/src/main/res/values/strings_runtime.xml",
+          "app/src/main/res/values/themes.xml",
+          "docs/branding/BRANDING_INTEGRATION.md",
+          "docs/branding/PHASE03_GATES.json",
+          "docs/branding/phase03_before_after.png",
+          "docs/edbv/BRANDING_STATE.md",
+          "scripts/branding/__pycache__/generate_assets_v1_1.cpython-314.pyc",
+          "scripts/branding/__pycache__/integrate_assets_v1_1.cpython-314.pyc",
+          "scripts/branding/__pycache__/test_vector_drawable_validator.cpython-314.pyc",
+          "scripts/branding/__pycache__/verify_integration_v1_1.cpython-314.pyc",
+          "scripts/branding/integrate_assets_v1_1.py",
+          "scripts/branding/test_vector_drawable_validator.py",
+          "scripts/branding/verify_integration_v1_1.py",
+          "sharedUi/src/commonMain/composeResources/drawable/ic_brand_mark_color.png",
+          "sharedUi/src/commonMain/composeResources/drawable/ic_brand_mark_white.png",
+          "sharedUi/src/commonMain/composeResources/drawable/loading_mark.png",
+          "sharedUi/src/commonMain/composeResources/drawable/mascot_mark.png",
+          "sharedUi/src/commonMain/composeResources/values-ar/strings.xml",
+          "sharedUi/src/commonMain/composeResources/values-bn/strings.xml",
+          "sharedUi/src/commonMain/composeResources/values-es/strings.xml",
+          "sharedUi/src/commonMain/composeResources/values-fr/strings.xml",
+          "sharedUi/src/commonMain/composeResources/values-hi/strings.xml",
+          "sharedUi/src/commonMain/composeResources/values-pt/strings.xml",
+          "sharedUi/src/commonMain/composeResources/values-ru/strings.xml",
+          "sharedUi/src/commonMain/composeResources/values-th/strings.xml",
+          "sharedUi/src/commonMain/composeResources/values-ur/strings.xml",
+          "sharedUi/src/commonMain/composeResources/values-zh-rCN/strings.xml",
+          "sharedUi/src/commonMain/composeResources/values/strings.xml",
+          "sharedUi/src/commonMain/kotlin/com/labteto/dshmobile/ui/components/MascotMark.kt",
+          "sharedUi/src/commonMain/kotlin/com/labteto/dshmobile/ui/screens/main/DrawerBrandRow.kt",
+          "sharedUi/src/commonMain/kotlin/com/labteto/dshmobile/ui/screens/main/SessionDrawer.kt",
+          "sharedUi/src/commonMain/kotlin/com/labteto/dshmobile/ui/screens/main/SessionRowLead.kt"
+        ],
+        "allowed_prefixes": [
+          "app/src/main/res/",
+          "app/src/main/AndroidManifest.xml",
+          "app/src/main/java/",
+          "app/src/github/java/",
+          "sharedUi/src/commonMain/",
+          "scripts/branding/",
+          "docs/branding/",
+          "docs/edbv/BRANDING_STATE.md",
+          "brand/v1.1/"
+        ],
+        "outside_scope": [],
+        "forbidden_paths": []
+      }
+    },
+    {
+      "id": "G14",
+      "name": "xml-wellformed-and-locale-parity",
+      "status": "PASS",
+      "evidence": {
+        "xml_files_checked": 418,
+        "malformed": [],
+        "locale_parity_issues": [],
+        "shared_locales": [
+          "values",
+          "values-ar",
+          "values-bn",
+          "values-es",
+          "values-fr",
+          "values-hi",
+          "values-in",
+          "values-pt",
+          "values-ru",
+          "values-th",
+          "values-ur",
+          "values-zh-rCN"
+        ]
+      }
+    }
+  ],
+  "pending": [
+    {
+      "id": "V1",
+      "name": "visual-qa-contact-sheet",
+      "status": "PENDING",
+      "reason": "vision_analyze unavailable in this session (repeated 'Request timed out'); not claimed as PASS"
+    }
+  ]
+}

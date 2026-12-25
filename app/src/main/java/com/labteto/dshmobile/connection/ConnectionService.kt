@@ -100,7 +100,7 @@ class ConnectionService : Service() {
         val text = host?.let { getString(R.string.notif_connected_text, it.authority) }
             ?: getString(R.string.common_connected)
         return NotificationCompat.Builder(this, DshNotifications.CHANNEL_CONNECTION)
-            .setSmallIcon(R.drawable.ic_notification_whale)
+            .setSmallIcon(R.drawable.ic_notification_small)
             .setContentTitle(getString(R.string.notif_connected_title))
             .setContentText(text)
             .setContentIntent(openIntent)

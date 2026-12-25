@@ -62,7 +62,7 @@ class DshNotifications @Inject constructor(
         }
         val pending = PendingIntent.getActivity(context, id, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(context, CHANNEL_RUNTIME_UPDATES)
-            .setSmallIcon(R.drawable.ic_notification_whale)
+            .setSmallIcon(R.drawable.ic_notification_small)
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -107,7 +107,7 @@ class DshNotifications @Inject constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val builder = NotificationCompat.Builder(context, channel)
-            .setSmallIcon(R.drawable.ic_notification_whale)
+            .setSmallIcon(R.drawable.ic_notification_small)
             .setContentTitle(title)
             .setContentText(text)
             // A command waiting for approval runs to several lines; expanded, it shows them.
@@ -139,7 +139,7 @@ class DshNotifications @Inject constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_UPDATES)
-            .setSmallIcon(R.drawable.ic_notification_whale)
+            .setSmallIcon(R.drawable.ic_notification_small)
             .setContentTitle(context.getString(R.string.notif_update_title, version))
             .setContentText(context.getString(R.string.notif_update_text))
             .setContentIntent(pending)

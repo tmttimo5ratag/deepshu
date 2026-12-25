@@ -325,7 +325,7 @@
     <string name="connect_host_hint">192.168.1.20</string>
     <string name="connect_host_label">হোস্টের ঠিকানা</string>
     <string name="connect_lan_notice">এনক্রিপ্টেড নয়। শুধু ভরসার Wi-Fi-তে লোকাল নেটওয়ার্ক ব্যবহার করুন।</string>
-    <string name="connect_loopback_notice">এই ফোনে Termux-এ harness চালায়। DSH এটি চালু, বন্ধ ও সাইন ইন করতে পারে।</string>
+    <string name="connect_loopback_notice">এই ফোনে Termux-এ harness চালায়। DSHU এটি চালু, বন্ধ ও সাইন ইন করতে পারে।</string>
     <string name="connect_loopback_notice_builtin">harness সরাসরি এই ফোনেই চলে। কম্পিউটার লাগে না।</string>
     <string name="connect_loopback_start">harness চালু করুন</string>
     <string name="connect_lost_attempt">চেষ্টা %1$d</string>

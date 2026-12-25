@@ -325,7 +325,7 @@
     <string name="connect_host_hint">192.168.1.20</string>
     <string name="connect_host_label">Dirección del host</string>
     <string name="connect_lan_notice">Sin cifrar. Usa Red local solo en una red Wi-Fi de confianza.</string>
-    <string name="connect_loopback_notice">Ejecuta el harness en Termux en este teléfono. DSH puede iniciarlo, detenerlo e iniciar sesión por ti.</string>
+    <string name="connect_loopback_notice">Ejecuta el harness en Termux en este teléfono. DSHU puede iniciarlo, detenerlo e iniciar sesión por ti.</string>
     <string name="connect_loopback_notice_builtin">Ejecuta el harness aquí mismo, en este teléfono. No hace falta un ordenador.</string>
     <string name="connect_loopback_start">Iniciar harness</string>
     <string name="connect_lost_attempt">Intento %1$d</string>

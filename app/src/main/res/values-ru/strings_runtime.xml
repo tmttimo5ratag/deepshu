@@ -31,7 +31,7 @@
     <string name="runtime_progress_seconds_left">осталось около %1$s с</string>
 
     <string name="runtime_setup_title">Установка встроенного harness</string>
-    <string name="runtime_setup_intro">DSH скачивает небольшую систему Linux с harness внутри и запускает её в приложении. Всё остаётся на этом телефоне, кроме того, что вы отправляете своему поставщику моделей.</string>
+    <string name="runtime_setup_intro">DSHU скачивает небольшую систему Linux с harness внутри и запускает её в приложении. Всё остаётся на этом телефоне, кроме того, что вы отправляете своему поставщику моделей.</string>
     <string name="runtime_beta_badge">Бета</string>
     <string name="runtime_setup_beta_note">Это новая функция, и пока она может работать не на всех телефонах. Запуск harness на компьютере или в Termux работает как раньше.</string>
     <string name="runtime_setup_start">Скачать и установить</string>
@@ -109,7 +109,7 @@
     <string name="runtime_check_battery_on">Без ограничений.</string>
     <string name="runtime_check_battery_off">Ограничена. Android может остановить harness в фоне.</string>
     <string name="runtime_check_child">Ограничение фоновых процессов</string>
-    <string name="runtime_check_child_body_12">Android 12 и 13 могут останавливать приложения, у которых много фоновых процессов. Если harness останавливается сам, держите DSH открытым, пока он работает.</string>
+    <string name="runtime_check_child_body_12">Android 12 и 13 могут останавливать приложения, у которых много фоновых процессов. Если harness останавливается сам, держите DSHU открытым, пока он работает.</string>
     <string name="runtime_check_child_body_14">Android может останавливать приложения с множеством процессов. Если harness останавливается сам, включите «Отключить ограничения дочерних процессов» в разделе «Для разработчиков».</string>
     <string name="runtime_check_child_off">Ограничения дочерних процессов отключены.</string>
     <string name="runtime_check_open">открыть системную настройку</string>

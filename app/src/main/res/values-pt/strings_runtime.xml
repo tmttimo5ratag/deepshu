@@ -31,7 +31,7 @@
     <string name="runtime_progress_seconds_left">faltam cerca de %1$s s</string>
 
     <string name="runtime_setup_title">Configurar o harness integrado</string>
-    <string name="runtime_setup_intro">O DSH baixa um pequeno sistema Linux com o harness dentro e o roda no app. Tudo fica neste telefone, exceto o que você envia ao seu provedor de modelos.</string>
+    <string name="runtime_setup_intro">O DSHU baixa um pequeno sistema Linux com o harness dentro e o roda no app. Tudo fica neste telefone, exceto o que você envia ao seu provedor de modelos.</string>
     <string name="runtime_beta_badge">Beta</string>
     <string name="runtime_setup_beta_note">É novo e talvez ainda não funcione em todos os telefones. Rodar o harness no seu computador ou no Termux continua funcionando como antes.</string>
     <string name="runtime_setup_start">Baixar e configurar</string>
@@ -109,7 +109,7 @@
     <string name="runtime_check_battery_on">Sem restrição.</string>
     <string name="runtime_check_battery_off">Restrita. O Android pode parar o harness em segundo plano.</string>
     <string name="runtime_check_child">Limite de processos em segundo plano</string>
-    <string name="runtime_check_child_body_12">O Android 12 e o 13 podem parar apps que rodam muitos processos em segundo plano. Se o harness parar sozinho, deixe o DSH aberto enquanto ele trabalha.</string>
+    <string name="runtime_check_child_body_12">O Android 12 e o 13 podem parar apps que rodam muitos processos em segundo plano. Se o harness parar sozinho, deixe o DSHU aberto enquanto ele trabalha.</string>
     <string name="runtime_check_child_body_14">O Android pode parar apps que rodam muitos processos. Se o harness parar sozinho, ative \"Desativar restrições de processos filhos\" nas Opções do desenvolvedor.</string>
     <string name="runtime_check_child_off">As restrições de processos filhos estão desativadas.</string>
     <string name="runtime_check_open">abrir a configuração do sistema</string>

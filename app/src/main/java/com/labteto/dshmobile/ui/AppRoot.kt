@@ -16,11 +16,13 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
@@ -34,13 +36,24 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -60,8 +73,7 @@ import com.labteto.dshmobile.ui.screens.main.TranscriptReasoningContent
 import com.labteto.dshmobile.ui.components.DsButtonVariant
 import com.labteto.dshmobile.ui.components.DsDialog
 import com.labteto.dshmobile.ui.components.DsToastHost
-import com.labteto.dshmobile.ui.components.MascotMark
-import com.labteto.dshmobile.ui.components.MascotState
+import com.labteto.dshmobile.ui.components.LoadingMark
 import com.labteto.dshmobile.ui.components.rememberDsToast
 import com.labteto.dshmobile.ui.screens.connect.ConnectScreen
 import com.labteto.dshmobile.ui.adaptive.FormPane
@@ -223,13 +235,14 @@ fun AppRoot(viewModel: AppViewModel = hiltViewModel()) {
 /**
  * The Ink launch screen (design 01).
  *
- * The system splash already carries the mascot; this frame keeps the branded canvas up while the
- * first route resolves and gives the reconnect handshake a place to speak ("Reconnecting to
- * studio-pc…") instead of dumping the user straight into a half-restored chat.
+ * The system splash already carries the canonical mark on the same ink plate; this frame keeps the
+ * branded canvas up while the first route resolves and gives the reconnect handshake a place to
+ * speak ("Reconnecting to studio-pc…") instead of dumping the user straight into a half-restored
+ * chat. The lockup is the owner's loading reference: the white whale, `DeepSHU`, `deepseek`,
+ * `uncensored` in red and the tagline, laid out at the reference's own proportions.
  */
 @Composable
 private fun InkSplash(status: String?) {
-    val colors = DsTheme.colors
     // A small arrival animation: mark, wordmark and tagline settle up into place in sequence.
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
@@ -248,35 +261,17 @@ private fun InkSplash(status: String?) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(colors.bgBase),
+            .background(BrandInk),
         contentAlignment = Alignment.Center,
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
+        LoadingLockup(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 40.dp)
                 .graphicsLayer {
                     alpha = entrance
                     translationY = (1f - entrance) * 18.dp.toPx()
                 },
-        ) {
-            MascotMark(size = 96.dp, state = MascotState.Working)
-            Spacer(Modifier.height(28.dp))
-            Text(
-                "DeepSHU",
-                style = DsType.display24,
-                color = colors.labelPrimary,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                stringResource(R.string.splash_tagline),
-                style = DsType.base16,
-                color = colors.labelSecondary,
-                textAlign = TextAlign.Center,
-            )
-        }
+        )
         Column(
             Modifier
                 .align(Alignment.BottomCenter)
@@ -290,7 +285,7 @@ private fun InkSplash(status: String?) {
                 Text(
                     status,
                     style = DsType.mono12,
-                    color = colors.labelTertiary,
+                    color = BrandMuted,
                     textAlign = TextAlign.Center,
                 )
             }
@@ -298,21 +293,140 @@ private fun InkSplash(status: String?) {
     }
 }
 
+/*
+ * The loading lockup, laid out from the owner's reference at its own proportions.
+ *
+ * Every number below is a pixel measurement of `brand/v1.1/source/deepshu-loading-reference-owner.jpg`
+ * (2048 px wide) and is scaled by screen width, so the block keeps the reference's shape on any
+ * phone instead of being a fixed dp stack that drifts with the screen. Text boxes are positioned by
+ * cap/ascender top minus the font's own ascent padding (Geist: ascent 1.005 em, descent 0.295 em,
+ * cap 0.710 em, ascender 0.722 em), which is why the offsets look larger than the gaps.
+ */
+private const val RefWidthPx = 2048f
+private const val MarkInkLeftPx = 558f
+private const val MarkInkTopPx = 510f
+private const val MarkInkWidthPx = 932f
+private const val MarkInkHeightPx = 618f
+private const val BrandCapTopPx = 1223f
+private const val BrandCapHeightPx = 150f
+private const val DeepseekTopPx = 1461f
+private const val DeepseekHeightPx = 103f
+private const val UncensoredTopPx = 1582f
+private const val UncensoredHeightPx = 84f
+private const val TaglineTopPx = 1711f
+private const val TaglineHeightPx = 39f
+private const val LockupBottomPx = 1766f
+private const val GeistAscentEm = 1.005f
+private const val GeistDescentEm = 0.295f
+private const val GeistCapEm = 0.710f
+private const val GeistAscenderEm = 0.722f
+// The loading mark bitmap is 512 px square with the whale's ink box at (16, 96)-(496, 415).
+private const val MarkBitmapInkLeftFrac = 16f / 512f
+private const val MarkBitmapInkTopFrac = 96f / 512f
+private const val MarkBitmapInkWidthFrac = 480f / 512f
+
+/** Brand plate, wordmark white, `uncensored` red and tagline grey, as measured on the reference. */
+private val BrandInk = Color(0xFF0B0C0F)
+private val BrandWhite = Color(0xFFFEFEFE)
+private val BrandRed = Color(0xFFFA3437)
+private val BrandMuted = Color(0xFF909091)
+
+@Composable
+private fun LoadingLockup(modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier) {
+        val scale = maxWidth / RefWidthPx
+        val density = LocalDensity.current
+        fun sp(emDp: Dp): TextUnit = with(density) { emDp.toSp() }
+
+        val markBitmap = (MarkInkWidthPx * scale) / MarkBitmapInkWidthFrac
+        val brandEm = BrandCapHeightPx / GeistCapEm * scale
+        val deepseekEm = DeepseekHeightPx / GeistAscenderEm * scale
+        val uncensoredEm = UncensoredHeightPx / GeistAscenderEm * scale
+        val taglineEm = TaglineHeightPx / GeistCapEm * scale
+
+        Box(Modifier.fillMaxWidth().height((LockupBottomPx - MarkInkTopPx) * scale)) {
+            LoadingMark(
+                modifier = Modifier
+                    .offset(x = markBitmap * -MarkBitmapInkLeftFrac, y = markBitmap * -MarkBitmapInkTopFrac),
+                size = markBitmap,
+            )
+            Text(
+                text = buildAnnotatedString {
+                    withStyle(SpanStyle(fontWeight = FontWeight.Normal)) { append("Deep") }
+                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("SHU") }
+                },
+                style = lockupStyle(DsType.uiFont, sp(brandEm)),
+                color = BrandWhite,
+                maxLines = 1,
+                softWrap = false,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = lockupTop(BrandCapTopPx, scale, brandEm, GeistCapEm)),
+            )
+            Text(
+                text = "deepseek",
+                style = lockupStyle(DsType.uiFont, sp(deepseekEm)),
+                color = BrandWhite,
+                maxLines = 1,
+                softWrap = false,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = lockupTop(DeepseekTopPx, scale, deepseekEm, GeistAscenderEm)),
+            )
+            Text(
+                text = "uncensored",
+                style = lockupStyle(DsType.uiFont, sp(uncensoredEm)),
+                color = BrandRed,
+                maxLines = 1,
+                softWrap = false,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = lockupTop(UncensoredTopPx, scale, uncensoredEm, GeistAscenderEm)),
+            )
+            Text(
+                text = stringResource(R.string.splash_tagline),
+                style = lockupStyle(DsType.uiFont, sp(taglineEm)),
+                color = BrandMuted,
+                maxLines = 1,
+                softWrap = false,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = lockupTop(TaglineTopPx, scale, taglineEm, GeistCapEm)),
+            )
+        }
+    }
+}
+
+/** Top of a text box whose cap/ascender top sits at [glyphTopPx] on the reference. */
+private fun lockupTop(glyphTopPx: Float, scale: Float, emDp: Dp, glyphEm: Float): Dp =
+    (glyphTopPx - MarkInkTopPx) * scale - emDp * (GeistAscentEm - glyphEm)
+
+private fun lockupStyle(family: FontFamily, size: TextUnit) = TextStyle(
+    fontFamily = family,
+    fontSize = size,
+    fontWeight = FontWeight.Normal,
+    letterSpacing = 0.sp,
+    platformStyle = PlatformTextStyle(includeFontPadding = false),
+)
+
 /** A slim indeterminate bar: track in `borderL1`, a short accent segment travelling left to right. */
 @Composable
 private fun SplashProgress(progress: Float) {
-    val colors = DsTheme.colors
     Box(
         Modifier
             .width(220.dp)
             .height(3.dp)
-            .background(colors.borderL1, DsShapes.pillFull),
+            .background(BrandWhite.copy(alpha = 0.12f), DsShapes.pillFull),
     ) {
         Box(
             Modifier
                 .fillMaxWidth(0.34f)
                 .height(3.dp)
-                .background(colors.accent, DsShapes.pillFull)
+                .background(BrandWhite.copy(alpha = 0.9f), DsShapes.pillFull)
                 .graphicsLayer {
                     translationX = (progress * 2f * 220.dp.toPx()) - (0.34f * 220.dp.toPx())
                 },

@@ -325,7 +325,7 @@
     <string name="connect_host_hint">192.168.1.20</string>
     <string name="connect_host_label">होस्ट का पता</string>
     <string name="connect_lan_notice">एन्क्रिप्टेड नहीं। लोकल नेटवर्क सिर्फ़ भरोसेमंद Wi-Fi पर इस्तेमाल करें।</string>
-    <string name="connect_loopback_notice">इस फ़ोन पर Termux में harness चलाता है। DSH उसे शुरू, बंद और साइन इन कर सकता है।</string>
+    <string name="connect_loopback_notice">इस फ़ोन पर Termux में harness चलाता है। DSHU उसे शुरू, बंद और साइन इन कर सकता है।</string>
     <string name="connect_loopback_notice_builtin">harness सीधे इसी फ़ोन पर चलता है। कंप्यूटर की ज़रूरत नहीं।</string>
     <string name="connect_loopback_start">harness शुरू करें</string>
     <string name="connect_lost_attempt">कोशिश %1$d</string>

@@ -1,6 +1,6 @@
 # BRANDING STATE — DeepSHU Branding v1.1 (EDBV checkpoint)
 
-Status: **PHASE 02 PASS — READY FOR PHASE 03**
+Status: **PHASE 03 PASS — READY FOR PHASE 04** (visual QA pending)
 Updated: 2026-12-25 (WIB)
 
 ## Identity
@@ -18,7 +18,7 @@ Updated: 2026-12-25 (WIB)
 |---|---|---|
 | 01 — B0–B1 baseline + canonical assets | **PASS** | `docs/branding/BRANDING_BASELINE_EVIDENCE.md`, `docs/branding/BRANDING_INVENTORY.md`, `brand/v1.1/branding-manifest.json` |
 | 02 — B2 canonical asset generation | **PASS** | `docs/branding/BRANDING_ASSET_GENERATION.md`, `docs/branding/BRANDING_VISUAL_QA.md`, `docs/branding/PHASE02_GATES.json`, `brand/v1.1/derived/`, `brand/v1.1/SHA256SUMS` |
-| 03 — B3 app integration | NOT STARTED | — |
+| 03 — B3 app integration | **PASS** (14/14 gates; visual QA pending) | `docs/branding/BRANDING_INTEGRATION.md`, `docs/branding/PHASE03_GATES.json`, `scripts/branding/verify_integration_v1_1.py` |
 | 04 — B4 acceptance | NOT STARTED | — |
 | 05 — B5 QA + finalize | NOT STARTED | — |
 
@@ -88,12 +88,26 @@ Updated: 2026-12-25 (WIB)
   `<path d="">` (marching-squares case table + viewBox handling + RDP eps).
   G3 now checks SVG↔PNG ink IoU and rejects empty SVG paths.
 
+## Phase 03 verification summary
+
+- Gates: 14/14 PASS (`docs/branding/PHASE03_GATES.json`, verdict PASS); 1 pending (visual QA).
+- Integration: 16 resources copied/translated byte-identically from Phase 02 canonical assets;
+  adaptive icon (foreground + monochrome + `#0B0C0F` background), 5 densities × legacy/round,
+  notification silhouette, splash icon + theme, UI marks, `loading_mark`.
+- Safe zone: max ink radius 32.664 dp, **margin 0.336 dp**, 0 opaque px outside circle/squircle/
+  rounded-square masks.
+- `aapt2 compile --dir app/src/main/res` exit 0 (aapt2 2.19-11948202, 2 402 330 B).
+- VectorDrawable validator root cause fixed: element tags are unnamespaced (`<path>`), only
+  attributes carry the android namespace; `.//{android}path` → 0, `.//path` → 2/1/1. Regression
+  tests 7/7 in `scripts/branding/test_vector_drawable_validator.py`.
+- Before/after sheet: `docs/branding/phase03_before_after.png`.
+
 ## Open items / next action
 
-- Next: Phase 03 (B3) — wire the derived assets into Android resources
-  (adaptive icon foreground/background/monochrome, legacy + round mipmaps,
-  notification icon, splash background `#0B0C0F`, Compose loading screen with
-  `deepseek`/`uncensored` wordmark and tagline, UI state marks), migrate
-  visible `DSH` → `DSHU`. Do not start until the Phase 02 commit is recorded.
-- Not started / unchanged: merges, pushes, production cutover, physical-device
-  QA, iOS, Hermes guard, G8.
+- Pending: visual QA of the Phase 03 renders (`vision_analyze` timed out in this session) and
+  physical-device QA (Phase 05).
+- Next: Phase 04 (B4) acceptance — verify the integrated app builds and the G7 acceptance suite
+  still passes on the branding branch. No commit/merge/push was performed by this phase's
+  verifier; commits remain a separate, path-specific step.
+- Not started / unchanged: merges, pushes, production cutover, physical-device QA, iOS, Hermes
+  guard, G8.

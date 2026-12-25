@@ -325,7 +325,7 @@
     <string name="connect_host_hint">192.168.1.20</string>
     <string name="connect_host_label">Адрес хоста</string>
     <string name="connect_lan_notice">Без шифрования. Используйте «Локальную сеть» только в Wi-Fi, которому доверяете.</string>
-    <string name="connect_loopback_notice">Запускает harness в Termux на этом телефоне. DSH может запускать и останавливать его, а также входить за вас.</string>
+    <string name="connect_loopback_notice">Запускает harness в Termux на этом телефоне. DSHU может запускать и останавливать его, а также входить за вас.</string>
     <string name="connect_loopback_notice_builtin">Harness работает прямо на этом телефоне. Компьютер не нужен.</string>
     <string name="connect_loopback_start">Запустить harness</string>
     <string name="connect_lost_attempt">Попытка %1$d</string>

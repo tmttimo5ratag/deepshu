@@ -183,7 +183,7 @@ class HarnessRuntimeService : LifecycleService() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val builder = NotificationCompat.Builder(this, DshNotifications.CHANNEL_CONNECTION)
-            .setSmallIcon(R.drawable.ic_notification_whale)
+            .setSmallIcon(R.drawable.ic_notification_small)
             .setContentIntent(open)
             .setOngoing(true)
             .setOnlyAlertOnce(true)

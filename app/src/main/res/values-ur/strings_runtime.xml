@@ -31,7 +31,7 @@
     <string name="runtime_progress_seconds_left">تقریباً %1$s سیکنڈ باقی</string>
 
     <string name="runtime_setup_title">بلٹ اِن harness سیٹ اپ کریں</string>
-    <string name="runtime_setup_intro">DSH ایک چھوٹا Linux سسٹم ڈاؤن لوڈ کرتا ہے جس میں harness ہوتا ہے، اور اسے ایپ کے اندر چلاتا ہے۔ آپ اپنے ماڈل فراہم کنندہ کو جو بھیجتے ہیں اس کے علاوہ سب کچھ اسی فون پر رہتا ہے۔</string>
+    <string name="runtime_setup_intro">DSHU ایک چھوٹا Linux سسٹم ڈاؤن لوڈ کرتا ہے جس میں harness ہوتا ہے، اور اسے ایپ کے اندر چلاتا ہے۔ آپ اپنے ماڈل فراہم کنندہ کو جو بھیجتے ہیں اس کے علاوہ سب کچھ اسی فون پر رہتا ہے۔</string>
     <string name="runtime_beta_badge">بیٹا</string>
     <string name="runtime_setup_beta_note">یہ نیا ہے اور ہو سکتا ہے ابھی ہر فون پر کام نہ کرے۔ اپنے کمپیوٹر پر یا Termux میں harness چلانا پہلے کی طرح کام کرتا ہے۔</string>
     <string name="runtime_setup_start">ڈاؤن لوڈ اور سیٹ اپ کریں</string>
@@ -109,7 +109,7 @@
     <string name="runtime_check_battery_on">کوئی پابندی نہیں۔</string>
     <string name="runtime_check_battery_off">پابندی ہے۔ Android پس منظر میں harness کو روک سکتا ہے۔</string>
     <string name="runtime_check_child">پس منظر کے پروسیس کی حد</string>
-    <string name="runtime_check_child_body_12">Android 12 اور 13 ان ایپس کو روک سکتے ہیں جو پس منظر میں بہت سے پروسیس چلاتی ہیں۔ اگر harness خود ہی رک جائے تو اس کے کام کے دوران DSH کھلا رکھیں۔</string>
+    <string name="runtime_check_child_body_12">Android 12 اور 13 ان ایپس کو روک سکتے ہیں جو پس منظر میں بہت سے پروسیس چلاتی ہیں۔ اگر harness خود ہی رک جائے تو اس کے کام کے دوران DSHU کھلا رکھیں۔</string>
     <string name="runtime_check_child_body_14">Android بہت سے پروسیس چلانے والی ایپس کو روک سکتا ہے۔ اگر harness خود ہی رک جائے تو ڈیولپر کے اختیارات میں \"چائلڈ پروسیس کی پابندیاں غیر فعال کریں\" آن کریں۔</string>
     <string name="runtime_check_child_off">چائلڈ پروسیس کی پابندیاں بند ہیں۔</string>
     <string name="runtime_check_open">سسٹم کی ترتیب کھولیں</string>

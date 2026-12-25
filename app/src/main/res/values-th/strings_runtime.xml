@@ -31,7 +31,7 @@
     <string name="runtime_progress_seconds_left">เหลืออีกประมาณ %1$s วินาที</string>
 
     <string name="runtime_setup_title">ตั้งค่า harness ในตัว</string>
-    <string name="runtime_setup_intro">DSH จะดาวน์โหลดระบบ Linux ขนาดเล็กที่มี harness อยู่ข้างใน แล้วรันในแอป ทุกอย่างอยู่ในเครื่องนี้ ยกเว้นสิ่งที่คุณส่งไปให้ผู้ให้บริการโมเดล</string>
+    <string name="runtime_setup_intro">DSHU จะดาวน์โหลดระบบ Linux ขนาดเล็กที่มี harness อยู่ข้างใน แล้วรันในแอป ทุกอย่างอยู่ในเครื่องนี้ ยกเว้นสิ่งที่คุณส่งไปให้ผู้ให้บริการโมเดล</string>
     <string name="runtime_beta_badge">เบต้า</string>
     <string name="runtime_setup_beta_note">ฟีเจอร์นี้ยังใหม่ อาจยังใช้ไม่ได้กับทุกเครื่อง การรัน harness บนคอมพิวเตอร์หรือใน Termux ยังใช้ได้เหมือนเดิม</string>
     <string name="runtime_setup_start">ดาวน์โหลดและตั้งค่า</string>
@@ -109,7 +109,7 @@
     <string name="runtime_check_battery_on">ไม่ถูกจำกัด</string>
     <string name="runtime_check_battery_off">ถูกจำกัด Android อาจหยุด harness ตอนอยู่เบื้องหลัง</string>
     <string name="runtime_check_child">ขีดจำกัดโปรเซสเบื้องหลัง</string>
-    <string name="runtime_check_child_body_12">Android 12 และ 13 อาจหยุดแอปที่รันโปรเซสเบื้องหลังจำนวนมาก ถ้า harness หยุดไปเอง ให้เปิด DSH ค้างไว้ขณะที่มันทำงาน</string>
+    <string name="runtime_check_child_body_12">Android 12 และ 13 อาจหยุดแอปที่รันโปรเซสเบื้องหลังจำนวนมาก ถ้า harness หยุดไปเอง ให้เปิด DSHU ค้างไว้ขณะที่มันทำงาน</string>
     <string name="runtime_check_child_body_14">Android อาจหยุดแอปที่รันโปรเซสจำนวนมาก ถ้า harness หยุดไปเอง ให้เปิด \"ปิดใช้ข้อจำกัดของกระบวนการย่อย\" ในตัวเลือกสำหรับนักพัฒนาซอฟต์แวร์</string>
     <string name="runtime_check_child_off">ปิดข้อจำกัดของกระบวนการย่อยแล้ว</string>
     <string name="runtime_check_open">เปิดการตั้งค่าระบบ</string>

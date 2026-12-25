@@ -31,7 +31,7 @@
     <string name="runtime_progress_seconds_left">还剩约 %1$s 秒</string>
 
     <string name="runtime_setup_title">设置内置 harness</string>
-    <string name="runtime_setup_intro">DSH 会下载一个装有 harness 的小型 Linux 系统，并在应用里运行它。除了你发给模型服务商的内容，一切都留在这台手机上。</string>
+    <string name="runtime_setup_intro">DSHU 会下载一个装有 harness 的小型 Linux 系统，并在应用里运行它。除了你发给模型服务商的内容，一切都留在这台手机上。</string>
     <string name="runtime_beta_badge">测试版</string>
     <string name="runtime_setup_beta_note">这是新功能，可能还不能在每台手机上正常运行。在电脑上或 Termux 里运行 harness 仍然和以前一样可用。</string>
     <string name="runtime_setup_start">下载并设置</string>
@@ -109,7 +109,7 @@
     <string name="runtime_check_battery_on">不受限制。</string>
     <string name="runtime_check_battery_off">受限制。Android 可能会在后台停止 harness。</string>
     <string name="runtime_check_child">后台进程限制</string>
-    <string name="runtime_check_child_body_12">Android 12 和 13 可能会停止在后台运行很多进程的应用。如果 harness 自己停止，请在它工作时保持 DSH 打开。</string>
+    <string name="runtime_check_child_body_12">Android 12 和 13 可能会停止在后台运行很多进程的应用。如果 harness 自己停止，请在它工作时保持 DSHU 打开。</string>
     <string name="runtime_check_child_body_14">Android 可能会停止运行很多进程的应用。如果 harness 自己停止，请在开发者选项中开启“停用子进程限制”。</string>
     <string name="runtime_check_child_off">子进程限制已关闭。</string>
     <string name="runtime_check_open">打开系统设置</string>

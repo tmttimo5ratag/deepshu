@@ -12,4 +12,11 @@
         right colour makes that gap invisible.
     -->
     <color name="window_background">#F7F6F2</color>
+
+    <!--
+        The splash screen is the brand's ink-black plate in both themes: the canonical mark is a
+        white whale with a red padlock, and it only reads on black. `window_background` stays as
+        it is so the window behind the splash still matches the post-splash theme.
+    -->
+    <color name="splash_background">#0B0C0F</color>
 </resources>

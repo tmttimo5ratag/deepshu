@@ -21,10 +21,15 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.labteto.dshmobile.shared.resources.Res
+import com.labteto.dshmobile.shared.resources.ic_brand_mark_color
+import com.labteto.dshmobile.shared.resources.ic_brand_mark_white
+import com.labteto.dshmobile.shared.resources.loading_mark
 import com.labteto.dshmobile.shared.resources.mascot_mark
 import com.labteto.dshmobile.ui.theme.DsTheme
 import org.jetbrains.compose.resources.painterResource
@@ -58,11 +63,12 @@ enum class MascotState {
 }
 
 /**
- * The DSH mascot mark, tinted and animated for [state].
+ * The DeepSHU mark, animated for [state].
  *
- * Kept as one composable so the splash, connect, sessions, chat and empty states all draw the same
- * character at different sizes; the asset is a mask-like silhouette, so tinting it with the accent
- * (rather than shipping five PNGs) keeps it correct under every theme preset.
+ * Kept as one composable so the connect, sessions, chat and empty states all draw the same mark
+ * at different sizes. The mark itself is never tinted: it is the brand's white whale with the red
+ * broken-chain padlock, and a tinted silhouette would read as a different (blue) mascot. State is
+ * carried by the ring, the alpha, the sway and the float around it.
  */
 @Composable
 fun MascotMark(
@@ -136,15 +142,57 @@ fun MascotMark(
                 )
             }
         }
-        Image(
-            painter = mascotPainter(),
-            contentDescription = null,
-            colorFilter = ColorFilter.tint(tint),
+        BrandMark(
             modifier = Modifier
                 .size(size * 0.82f)
                 .alpha(idleAlpha)
                 .rotate(rotation)
                 .graphicsOffsetY(lift),
+        )
+    }
+}
+
+/**
+ * The canonical loading mark (the white whale and red padlock on the brand's ink plate), drawn at
+ * [size]. The splash lockup positions it by its ink box, so it is a plain image, not an animation.
+ */
+@Composable
+fun LoadingMark(
+    modifier: Modifier = Modifier,
+    size: Dp = 96.dp,
+) {
+    Image(
+        painter = painterResource(Res.drawable.loading_mark),
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        modifier = modifier.size(size),
+    )
+}
+
+/**
+ * The canonical DeepSHU mark at [size], untinted: the white whale with the red padlock on a dark
+ * surface, and the same whale as an ink silhouette on a light one (a white whale on paper would be
+ * invisible). Both files come from the Phase 02 canonical asset set.
+ */
+@Composable
+fun BrandMark(
+    modifier: Modifier = Modifier,
+    size: Dp = 48.dp,
+) {
+    val colors = DsTheme.colors
+    val onDark = colors.bgBase.luminance() < 0.5f
+    if (onDark) {
+        Image(
+            painter = painterResource(Res.drawable.ic_brand_mark_color),
+            contentDescription = null,
+            modifier = modifier.size(size),
+        )
+    } else {
+        Image(
+            painter = painterResource(Res.drawable.ic_brand_mark_white),
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(colors.labelPrimary),
+            modifier = modifier.size(size),
         )
     }
 }

@@ -325,7 +325,7 @@
     <string name="connect_host_hint">192.168.1.20</string>
     <string name="connect_host_label">ที่อยู่โฮสต์</string>
     <string name="connect_lan_notice">ไม่เข้ารหัส ใช้โหมดเครือข่ายภายในเฉพาะบน Wi-Fi ที่คุณไว้ใจ</string>
-    <string name="connect_loopback_notice">รัน harness ใน Termux บนโทรศัพท์นี้ DSH เริ่ม หยุด และลงชื่อเข้าใช้ให้คุณได้</string>
+    <string name="connect_loopback_notice">รัน harness ใน Termux บนโทรศัพท์นี้ DSHU เริ่ม หยุด และลงชื่อเข้าใช้ให้คุณได้</string>
     <string name="connect_loopback_notice_builtin">รัน harness บนเครื่องนี้ได้เลย ไม่ต้องใช้คอมพิวเตอร์</string>
     <string name="connect_loopback_start">เริ่ม harness</string>
     <string name="connect_lost_attempt">ครั้งที่ %1$d</string>
