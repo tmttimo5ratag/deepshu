@@ -53,14 +53,31 @@ internal fun harnessPillNaturalWidth(label: Dp, hasCaret: Boolean): Dp {
 }
 
 /**
+ * Minimum width reserved for the harness pill when deciding whether the "DSHU" wordmark fits.
+ *
+ * The pill already truncates its label with an ellipsis ([HarnessPill] uses `weight(1f, fill = false)`
+ * and `TextOverflow.Ellipsis`). Requiring its full un-ellipsized natural width (up to
+ * [HarnessPillMaxWidth]) caused the wider "DSHU" wordmark to be omitted completely on real
+ * 320dp–393dp phone drawers whenever the host name was longer, localized offline text was wide,
+ * or font scaling was enlarged. This reserves the pill chrome plus a readable label slice scaled
+ * with [fontScale], never exceeding [naturalWidth].
+ */
+internal fun harnessPillMinimumWidth(naturalWidth: Dp, hasCaret: Boolean, fontScale: Float): Dp {
+    val chrome = HarnessPillPadding * 2 + HarnessPillDot + HarnessPillGap +
+        (if (hasCaret) HarnessPillGap + HarnessPillCaret else 0.dp)
+    val readable = (chrome + 32.dp * fontScale.coerceAtLeast(1f)).coerceIn(DsSizes.touchTarget, HarnessPillMaxWidth)
+    return minOf(naturalWidth, readable)
+}
+
+/**
  * Whether the "DSHU" wordmark has room on the brand row beside the mascot, the harness pill (at
  * [pill]) and the Settings action ([actionWidth], 0 when there is none), with [gap] between them.
  *
  * The wordmark is the first thing to give way. The mascot already names the app; the pill carries
  * the host's name and its state; and the gear is the only way into Settings from here, so it is
- * never traded for anything. Only when the wordmark would squeeze the pill is it dropped, so a
- * pane that fits everything today (a phone's drawer, the docked list at the normal text size) looks
- * exactly as it did.
+ * never traded for anything. Only when the wordmark would squeeze the pill below its readable
+ * minimum is it dropped, so a phone drawer keeps "DSHU" visible beside the mascot while a narrow
+ * pane at extreme text scale still keeps the pill and gear intact.
  */
 internal fun brandShowsWordmark(rowWidth: Dp, wordmark: Dp, pill: Dp, gap: Dp, actionWidth: Dp): Boolean {
     val action = if (actionWidth > 0.dp) gap + actionWidth else 0.dp
@@ -80,7 +97,8 @@ internal fun harnessPillLabel(name: String, phase: ConnectionPhase): String =
  * what the wordmark and the pill left over: in the docked list of a landscape phone (about 225 to
  * 270dp of content) at a larger text size the pill and the wordmark ate the row and the gear was
  * pushed past the pane's edge. Now the pill takes whatever is left and shortens its label with an
- * ellipsis, and the wordmark drops out first when it would squeeze the pill ([brandShowsWordmark]).
+ * ellipsis, and the wordmark drops out first when it would squeeze the pill below its readable
+ * minimum ([harnessPillMinimumWidth], [brandShowsWordmark]).
  *
  * [onPill] and [onSettings] are null where the platform has no Settings to open: the pill then only
  * reports, and there is no gear.
@@ -110,10 +128,12 @@ fun DrawerBrandRow(
             }
             // The pin and the gear each take a touch target, with the row's gap around each.
             val pinnedAction = if (pinControl != null) DsSpacing.xsmall + DsSizes.touchTarget else 0.dp
+            val hasCaret = onPill != null
+            val pillNatural = harnessPillNaturalWidth(widthOf(label, DsType.small13Strong), hasCaret = hasCaret)
             brandShowsWordmark(
                 rowWidth = maxWidth,
                 wordmark = widthOf("DSHU", DsType.large20) + wordmarkStart,
-                pill = harnessPillNaturalWidth(widthOf(label, DsType.small13Strong), hasCaret = onPill != null),
+                pill = harnessPillMinimumWidth(pillNatural, hasCaret = hasCaret, fontScale = density.fontScale),
                 gap = DsSpacing.xsmall,
                 actionWidth = pinnedAction + (if (onSettings != null) DsSizes.touchTarget else 0.dp),
             )

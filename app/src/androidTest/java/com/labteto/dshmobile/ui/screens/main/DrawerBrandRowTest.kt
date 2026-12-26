@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.labteto.dshmobile.connection.ConnectionPhase
 import com.labteto.dshmobile.ui.theme.DshTheme
+import com.labteto.dshmobile.ui.theme.ThemePreference
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -32,7 +33,8 @@ import org.junit.Test
  * The docked list of a landscape phone has about 225 to 270dp of content. The wordmark and a pill that
  * took its full width (up to 168dp) were laid out first and the gear got what was left, so at a larger
  * text size it sat past the pane's edge (the gear showed as a sliver at 200 percent). The wordmark now
- * gives way first and the pill shrinks to what is left.
+ * gives way first when the pill would be squeezed below its readable minimum, while keeping "DSHU"
+ * visible on realistic phone drawers (320dp–393dp) even with long host names or enlarged text.
  */
 class DrawerBrandRowTest {
 
@@ -44,6 +46,8 @@ class DrawerBrandRowTest {
         host: String = "10.0.2.2",
         direction: LayoutDirection = LayoutDirection.Ltr,
         settings: Boolean = true,
+        theme: ThemePreference? = null,
+        phase: ConnectionPhase = ConnectionPhase.CONNECTED,
     ) {
         compose.setContent {
             val base = LocalDensity.current
@@ -51,15 +55,20 @@ class DrawerBrandRowTest {
                 LocalDensity provides Density(base.density, fontScale),
                 LocalLayoutDirection provides direction,
             ) {
-                DshTheme {
+                val content: @androidx.compose.runtime.Composable () -> Unit = {
                     Box(Modifier.width(widthDp.dp).testTag("root")) {
                         DrawerBrandRow(
                             hostName = host,
-                            phase = ConnectionPhase.CONNECTED,
+                            phase = phase,
                             onPill = {},
                             onSettings = if (settings) ({}) else null,
                         )
                     }
+                }
+                if (theme != null) {
+                    DshTheme(preference = theme, content = content)
+                } else {
+                    DshTheme(content = content)
                 }
             }
         }
@@ -77,11 +86,85 @@ class DrawerBrandRowTest {
         assertTrue("the harness pill starts inside the pane at ${widthDp}dp x$scale", pill.left >= root.left - 0.5.dp)
     }
 
+    /** The "DSHU" wordmark is displayed, unclipped inside the drawer row, and sits before the pill. */
+    private fun assertWordmarkVisibleInside(widthDp: Int, scale: Float, host: String = "10.0.2.2") {
+        assertGearAndPillInside(widthDp, scale, host)
+        val root = compose.onNodeWithTag("root").getUnclippedBoundsInRoot()
+        val pill = compose.onNodeWithText(host, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val wordmarkNode = compose.onNodeWithText("DSHU").assertIsDisplayed()
+        val wordmark = wordmarkNode.getUnclippedBoundsInRoot()
+        assertTrue("DSHU starts inside the pane at ${widthDp}dp x$scale (left ${wordmark.left})", wordmark.left >= root.left - 0.5.dp)
+        assertTrue("DSHU ends before the pill at ${widthDp}dp x$scale (right ${wordmark.right} vs pill ${pill.left})", wordmark.right <= pill.left + 0.5.dp)
+    }
+
     @Test
     fun aPhoneDrawerKeepsTheWordmarkThePillAndTheGear() {
         show(widthDp = 340)
-        assertGearAndPillInside(340, 1f)
-        compose.onNodeWithText("DSHU").assertIsDisplayed()
+        assertWordmarkVisibleInside(340, 1f)
+    }
+
+    @Test
+    fun a360dpPhoneDrawerWithLongHostKeepsDshuVisible() {
+        // 360dp phone * 0.9 drawer fraction - 32dp horizontal padding = 292dp content width.
+        val host = "deepseek-harness.example.internal"
+        show(widthDp = 292, fontScale = 1f, host = host)
+        assertWordmarkVisibleInside(292, 1f, host)
+    }
+
+    @Test
+    fun a360dpPhoneDrawerAtLargeFontKeepsDshuVisible() {
+        val host = "This phone"
+        show(widthDp = 292, fontScale = 1.15f, host = host)
+        assertWordmarkVisibleInside(292, 1.15f, host)
+    }
+
+    @Test
+    fun a360dpPhoneDrawerAt130PercentKeepsDshuVisible() {
+        val host = "192.168.1.100"
+        show(widthDp = 292, fontScale = 1.3f, host = host)
+        assertWordmarkVisibleInside(292, 1.3f, host)
+    }
+
+    @Test
+    fun a360dpPhoneDrawerAt150PercentKeepsDshuVisible() {
+        show(widthDp = 292, fontScale = 1.5f, host = "10.0.2.2")
+        assertWordmarkVisibleInside(292, 1.5f, "10.0.2.2")
+    }
+
+    @Test
+    fun a393dpPhoneDrawerWithLongHostAt115PercentKeepsDshuVisible() {
+        // 393dp phone * 0.9 drawer fraction - 32dp horizontal padding ~= 322dp content width.
+        val host = "deepseek-harness.example.internal"
+        show(widthDp = 322, fontScale = 1.15f, host = host)
+        assertWordmarkVisibleInside(322, 1.15f, host)
+    }
+
+    @Test
+    fun a320dpNarrowPhoneDrawerKeepsDshuVisible() {
+        // 320dp narrow phone * 0.9 drawer fraction - 32dp horizontal padding = 256dp content width.
+        show(widthDp = 256, fontScale = 1f, host = "10.0.2.2")
+        assertWordmarkVisibleInside(256, 1f, "10.0.2.2")
+    }
+
+    @Test
+    fun a268dpDockedPaneWithLongHostAtNormalScaleKeepsDshuVisible() {
+        val host = "deepseek-harness.example.internal"
+        show(widthDp = 268, fontScale = 1f, host = host)
+        assertWordmarkVisibleInside(268, 1f, host)
+    }
+
+    @Test
+    fun a360dpPhoneDrawerKeepsDshuVisibleInDarkTheme() {
+        val host = "deepseek-harness.example.internal"
+        show(widthDp = 292, fontScale = 1f, host = host, theme = ThemePreference.DARK)
+        assertWordmarkVisibleInside(292, 1f, host)
+    }
+
+    @Test
+    fun a360dpPhoneDrawerKeepsDshuVisibleInLightTheme() {
+        val host = "deepseek-harness.example.internal"
+        show(widthDp = 292, fontScale = 1f, host = host, theme = ThemePreference.LIGHT)
+        assertWordmarkVisibleInside(292, 1f, host)
     }
 
     @Test
