@@ -97,7 +97,12 @@ done
 
 echo "=== full suite ==="
 FULL_RC=0
-./gradlew :app:connectedGithubDebugAndroidTest --no-daemon || FULL_RC=$?
+# C08 writes screenshots to the app's private files/sheets directory. AGP normally
+# uninstalls the app after connected tests, deleting that directory before the
+# post-suite run-as collection below can read it. Retain APKs for this final
+# run only; repeat/priority runs still reinstall and start with fresh state.
+./gradlew :app:connectedGithubDebugAndroidTest --no-daemon \
+    -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true || FULL_RC=$?
 echo "FULL_EXIT=$FULL_RC" >> "$EVIDENCE/full-exit.txt"
 echo "full suite exit=$FULL_RC"
 
