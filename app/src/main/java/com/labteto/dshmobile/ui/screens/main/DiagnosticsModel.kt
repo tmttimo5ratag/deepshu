@@ -354,7 +354,8 @@ internal fun classifyRpcError(error: RpcError): DiagnosticError {
             DiagnosticErrorKind.ACCESS_DENIED,
             "Sesi belum terautentikasi pada host. Lakukan pairing atau masuk ulang.",
         )
-        transport == TransportFailure.TRUST_FENCE || code == "forbidden" || code == "permission-denied" -> DiagnosticError(
+        transport == TransportFailure.TRUST_FENCE || code == "forbidden" ||
+            code == "permission-denied" || code == "remote-access/denied" -> DiagnosticError(
             DiagnosticErrorKind.ACCESS_DENIED,
             "Akses ditolak oleh kebijakan host.",
         )
@@ -393,8 +394,10 @@ internal data class DiagnosticReply(
 }
 
 internal sealed class TelemetryEndpointResult {
-    data class Loaded(val rows: List<String>) : TelemetryEndpointResult()
+    data class Loaded(val rows: List<String>, val stale: Boolean = false) : TelemetryEndpointResult()
     data object Empty : TelemetryEndpointResult()
+    data object Disabled : TelemetryEndpointResult()
+    data object Unavailable : TelemetryEndpointResult()
     data object Unsupported : TelemetryEndpointResult()
     data class Failed(val error: DiagnosticError) : TelemetryEndpointResult()
 }
@@ -531,8 +534,18 @@ internal class DiagnosticsRepository(
                 ),
             )
         }
+        if ("endpointStates" in capsBody && capsBody["endpointStates"] !is JsonObject) {
+            return TelemetrySnapshotResult(
+                capabilitiesError = DiagnosticError(
+                    DiagnosticErrorKind.MALFORMED_RESPONSE,
+                    "Format kapabilitas telemetri host tidak valid.",
+                ),
+            )
+        }
         val supported = capsBody.optionalEndpoints()
-        if (supported.isEmpty()) {
+        val states = capsBody.endpointStatesMap()
+        val hasNonUnsupportedState = states.values.any { it != "unsupported" }
+        if (supported.isEmpty() && !hasNonUnsupportedState) {
             return TelemetrySnapshotResult(
                 capabilitiesConfirmedEmpty = true,
                 endpoints = TELEMETRY_ALLOWLIST.associateWith { TelemetryEndpointResult.Unsupported },
@@ -541,16 +554,23 @@ internal class DiagnosticsRepository(
         val results = LinkedHashMap<String, TelemetryEndpointResult>()
         for (endpoint in TELEMETRY_ALLOWLIST) {
             if (endpoint !in supported) {
-                results[endpoint] = TelemetryEndpointResult.Unsupported
+                results[endpoint] = when (states[endpoint]) {
+                    "disabled" -> TelemetryEndpointResult.Disabled
+                    "unavailable" -> TelemetryEndpointResult.Unavailable
+                    "error" -> TelemetryEndpointResult.Failed(
+                        DiagnosticError(
+                            DiagnosticErrorKind.UNKNOWN,
+                            "Sumber data telemetri pada host mengalami gangguan.",
+                        ),
+                    )
+                    else -> TelemetryEndpointResult.Unsupported
+                }
                 continue
             }
             if (!current()) return TelemetrySnapshotResult(capabilitiesError = hostChanged)
             results[endpoint] = when (val outcome = readEndpoint(endpoint, session)) {
                 is ReadOutcome.Err -> TelemetryEndpointResult.Failed(outcome.error)
-                is ReadOutcome.Ok -> {
-                    val rows = outcome.body.telemetryRows(endpoint)
-                    if (rows.isEmpty()) TelemetryEndpointResult.Empty else TelemetryEndpointResult.Loaded(rows)
-                }
+                is ReadOutcome.Ok -> outcome.body.toTelemetryEndpointResult(endpoint)
             }
         }
         if (!current()) return TelemetrySnapshotResult(capabilitiesError = hostChanged)
@@ -623,6 +643,10 @@ internal class DiagnosticsRepository(
     }
 }
 
+internal val KNOWN_CAPABILITY_STATES: Set<String> = setOf(
+    "available", "disabled", "unsupported", "unavailable", "stale", "error",
+)
+
 // Optional v1 telemetry. Probe only on explicit user request and never infer support from a host version.
 internal fun JsonObject.optionalEndpoints(): Set<String> {
     if (field("version") != "1") return emptySet()
@@ -630,10 +654,85 @@ internal fun JsonObject.optionalEndpoints(): Set<String> {
     return supported.intersect(TELEMETRY_ALLOWLIST)
 }
 
+internal fun JsonObject.endpointStatesMap(): Map<String, String> {
+    val raw = get("endpointStates") as? JsonObject ?: return emptyMap()
+    val out = LinkedHashMap<String, String>()
+    for (endpoint in TELEMETRY_ALLOWLIST) {
+        val value = raw.field(endpoint)?.trim()?.lowercase(Locale.US) ?: continue
+        if (value in KNOWN_CAPABILITY_STATES) out[endpoint] = value
+    }
+    return out
+}
+
+internal fun JsonObject.booleanField(key: String): Boolean? =
+    (this[key] as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull
+
+internal fun JsonObject.nonNegativeLongField(key: String): Long? =
+    (this[key] as? JsonPrimitive)?.takeIf { !it.isString }?.contentOrNull?.trim()?.toLongOrNull()?.takeIf { it >= 0L }
+
+/** Map only known safe backend reason codes to localized copy; never expose raw reason text. */
+internal fun sanitizeTelemetryReason(raw: String?): String? = when (raw?.trim()?.lowercase(Locale.US)) {
+    "telemetry-disabled" -> "Telemetri dinonaktifkan oleh operator host."
+    "disabled", "not-configured", "no-file", "shutdown", "write-error" -> "Kolektor belum aktif pada host."
+    "guardian-not-configured" -> "SHU Guardian belum dikonfigurasi pada host."
+    "guardian-state-missing" -> "Data SHU Guardian belum ditemukan pada host."
+    "guardian-schema-invalid", "guardian-state-invalid-json", "guardian-state-not-an-object",
+    "guardian-state-not-a-file", "guardian-state-oversize", "guardian-state-invalid-path",
+    "guardian-state-read-failed" -> "Data SHU Guardian pada host tidak valid atau gagal dibaca."
+    "benchmark-summary-not-configured" -> "Laporan performa belum dikonfigurasi pada host."
+    "benchmark-summary-missing" -> "Artefak laporan performa belum ditemukan pada host."
+    "benchmark-pairs-invalid", "benchmark-schema-invalid", "benchmark-summary-invalid-json",
+    "benchmark-summary-not-an-object", "benchmark-summary-not-a-file",
+    "benchmark-summary-oversize", "benchmark-summary-invalid-path",
+    "benchmark-summary-read-failed" -> "Artefak laporan performa pada host tidak valid atau gagal dibaca."
+    "session-not-found" -> "Sesi tidak ditemukan pada host."
+    "session-observation-failed" -> "Gagal membaca metadata sesi pada host."
+    else -> null
+}
+
+private val STALE_SUFFIX_REGEX = Regex("""(\s*\(stale\))+""", RegexOption.IGNORE_CASE)
+
+private fun normalizeStaleSuffix(value: String, appendIfMissing: Boolean): String {
+    val cleaned = value.replace(STALE_SUFFIX_REGEX, "").trim()
+    if (!appendIfMissing) return cleaned
+    return if (cleaned.isEmpty()) "(stale)" else "$cleaned (stale)"
+}
+
+internal fun JsonObject.toTelemetryEndpointResult(endpoint: String): TelemetryEndpointResult {
+    val stateValue = field("state")?.trim()?.lowercase(Locale.US)
+    val safeReason = sanitizeTelemetryReason(field("reason"))
+    return when (stateValue) {
+        "disabled" -> TelemetryEndpointResult.Disabled
+        "unavailable" -> TelemetryEndpointResult.Unavailable
+        "empty" -> TelemetryEndpointResult.Empty
+        "error" -> TelemetryEndpointResult.Failed(
+            DiagnosticError(
+                DiagnosticErrorKind.UNKNOWN,
+                safeReason ?: "Sumber data telemetri pada host mengalami gangguan.",
+            ),
+        )
+        "ok", "stale", null -> {
+            val isStale = stateValue == "stale" ||
+                booleanField("stale") == true ||
+                (field("status")?.contains("(stale)", ignoreCase = true) == true) ||
+                (field("classification")?.contains("(stale)", ignoreCase = true) == true)
+            val rows = telemetryRows(endpoint, isStale)
+            if (rows.isEmpty()) TelemetryEndpointResult.Empty
+            else TelemetryEndpointResult.Loaded(rows, stale = isStale)
+        }
+        else -> TelemetryEndpointResult.Failed(
+            DiagnosticError(
+                DiagnosticErrorKind.MALFORMED_RESPONSE,
+                "Status telemetri host tidak dikenal.",
+            ),
+        )
+    }
+}
+
 internal fun JsonObject.forTarget(endpoint: String, session: String): Boolean =
     !endpoint.startsWith("session/") || field("sessionId") == session
 
-internal fun JsonObject.telemetryRows(endpoint: String): List<String> {
+internal fun JsonObject.telemetryRows(endpoint: String, markStale: Boolean = false): List<String> {
     val keys = when (endpoint) {
         "host/healthSnapshot" -> mapOf("sampledAt" to "Waktu sampel", "status" to "Guardian",
             "availableMemoryBytes" to "RAM tersedia", "swapUsedBytes" to "Swap terpakai",
@@ -646,12 +745,32 @@ internal fun JsonObject.telemetryRows(endpoint: String): List<String> {
             "pairs" to "Pasangan", "pairedP95Ms" to "Selisih P95 (ms)", "signedPeakDeltaBytes" to "Selisih RSS", "verdict" to "Hasil")
         else -> emptyMap()
     }
-    return keys.mapNotNull { (key, label) ->
-        val raw = field(key)?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+    var hasStaleLabel = false
+    val rows = ArrayList<String>()
+    for ((key, label) in keys) {
+        val raw = field(key)?.takeIf { it.isNotBlank() } ?: continue
         val display = if (key.endsWith("Bytes")) {
-            val bytes = raw.toLongOrNull() ?: return@mapNotNull null
+            val bytes = raw.toLongOrNull() ?: continue
             "%.2f MiB".format(Locale.US, bytes / 1048576.0)
-        } else sanitizeSingleLine(raw, 80) ?: return@mapNotNull null
-        "$label · $display"
+        } else {
+            val sanitized = sanitizeSingleLine(raw, 80) ?: continue
+            if (markStale && (key == "status" || key == "classification")) {
+                hasStaleLabel = true
+                normalizeStaleSuffix(sanitized, appendIfMissing = true)
+            } else if (sanitized.contains("(stale)", ignoreCase = true)) {
+                hasStaleLabel = true
+                normalizeStaleSuffix(sanitized, appendIfMissing = true)
+            } else {
+                sanitized
+            }
+        }
+        rows += "$label · $display"
     }
+    if (markStale) {
+        if (!hasStaleLabel) rows.add(0, "Kesegaran · Data kedaluwarsa (stale)")
+        nonNegativeLongField("ageSeconds")?.let { age ->
+            rows += "Umur data · $age dtk"
+        }
+    }
+    return rows
 }

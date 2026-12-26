@@ -206,6 +206,62 @@ class DiagnosticsSheetTest {
     }
 
     @Test
+    fun serverTabDistinguishesDisabledUnavailableStaleAndRemoteAccessDenied() {
+        val gateway = FakeUiGateway(
+            onTelemetry = { endpoint, _ ->
+                when (endpoint) {
+                    "host/diagnosticCapabilities" -> RpcResult.Ok(
+                        body(
+                            """{
+                                "version":1,
+                                "endpoints":["host/healthSnapshot","session/traceSummary"],
+                                "endpointStates":{
+                                    "host/healthSnapshot":"stale",
+                                    "session/orchestrationStatus":"disabled",
+                                    "host/benchmarkSummary":"unavailable",
+                                    "session/traceSummary":"available"
+                                }
+                            }""",
+                        ),
+                    )
+                    "host/healthSnapshot" -> RpcResult.Ok(
+                        body("""{"state":"stale","stale":true,"ageSeconds":300,"status":"WARNING (stale)"}"""),
+                    )
+                    "session/traceSummary" -> RpcResult.Err(
+                        RpcError(code = "remote-access/denied", message = "token=DO_NOT_LEAK"),
+                    )
+                    else -> RpcResult.Ok(JsonObject(emptyMap()))
+                }
+            },
+        )
+        val repository = DiagnosticsRepository(gateway)
+
+        compose.setContent {
+            DshTheme {
+                DiagnosticsServer(
+                    repository = repository,
+                    session = "S1",
+                    hostName = "Host Uji",
+                    phase = "CONNECTED",
+                    mode = "metadata",
+                    sync = "12:00:00",
+                )
+            }
+        }
+        compose.waitForIdle()
+
+        visible("Periksa dukungan host").performClick()
+        compose.waitForIdle()
+
+        visible("Status data · Kedaluwarsa")
+        visible("Guardian · WARNING (stale)")
+        visible("Dinonaktifkan pada host ini.")
+        visible("Sumber data sedang tidak tersedia pada host.")
+        visible("Akses ditolak oleh kebijakan host.")
+        compose.onNodeWithText("DO_NOT_LEAK", substring = true).assertDoesNotExist()
+    }
+
+    @Test
     fun workerDetailDoesNotOfferClarificationDraft() {
         val gateway = FakeUiGateway(
             onDiagnostics = { _, op, _ ->
