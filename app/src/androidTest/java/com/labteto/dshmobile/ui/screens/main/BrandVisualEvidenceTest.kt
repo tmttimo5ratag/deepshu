@@ -145,24 +145,42 @@ class BrandVisualEvidenceTest {
         }
     }
 
-    /** Capture the full display; required drawer evidence fails when target pixels are absent. */
+    /** Capture the full display; retry transient compositor failures, but still require target pixels. */
     private fun captureDisplay(name: String, requireTargetPixels: Boolean = false) {
-        try {
-            val shot = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
-            val usable = shot != null && shot.width > 0 && shot.height > 0 &&
-                (!requireTargetPixels || shot.hasVariedTopContent())
-            if (shot != null && usable) {
-                val dir = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "sheets").apply { mkdirs() }
-                File(dir, "$name.png").outputStream().use { shot.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val attempts = if (requireTargetPixels) 3 else 1
+        var lastFailure: Throwable? = null
+        repeat(attempts) { attempt ->
+            var shot: Bitmap? = null
+            try {
+                val bitmap = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+                shot = bitmap
+                val usable = bitmap != null && bitmap.width > 0 && bitmap.height > 0 &&
+                    (!requireTargetPixels || bitmap.hasVariedTopContent())
+                if (bitmap != null && usable) {
+                    val dir = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "sheets").apply { mkdirs() }
+                    val saved = File(dir, "$name.png").outputStream().use {
+                        bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+                    }
+                    if (!saved) throw IllegalStateException("Screenshot PNG compression returned false")
+                    return
+                }
+                if (requireTargetPixels) {
+                    lastFailure = AssertionError("Drawer screenshot did not contain varied pixels in the target area")
+                }
+            } catch (failure: Throwable) {
+                lastFailure = failure
+            } finally {
+                shot?.recycle()
             }
-            shot?.recycle()
-            if (requireTargetPixels && !usable) {
-                throw AssertionError("Drawer screenshot did not contain varied pixels in the target area")
-            }
-        } catch (_: Throwable) {
-            if (requireTargetPixels) throw AssertionError("Drawer screenshot capture failed")
-            // evidence only — a flaky capture must not fail the acceptance run
+            if (requireTargetPixels && attempt < attempts - 1) Thread.sleep(250L)
         }
+        if (requireTargetPixels) {
+            throw AssertionError(
+                "Drawer screenshot capture failed after $attempts attempts (${lastFailure?.javaClass?.simpleName ?: "no bitmap"})",
+                lastFailure,
+            )
+        }
+        // Launcher and mascot captures are evidence only; a flaky OS capture never fails the suite.
     }
 
     /** The drawer row is at the top of this component screen; reject a flat white/black capture. */
