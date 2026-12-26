@@ -769,4 +769,177 @@ class DiagnosticsDashboardTest {
         assertEquals("list", gateway.diagnosticsCalls.last().second)
         controller.stop()
     }
+
+    @Test fun f01CapabilitiesEndpointStatesDistinguishNonActiveStates() = runTest {
+        val gateway = FakeDiagnosticsGateway(
+            onTelemetry = { endpoint, _ ->
+                assertEquals("host/diagnosticCapabilities", endpoint)
+                RpcResult.Ok(
+                    body(
+                        """{
+                            "version":1,
+                            "endpoints":[],
+                            "endpointStates":{
+                                "host/healthSnapshot":"unavailable",
+                                "session/orchestrationStatus":"disabled",
+                                "session/traceSummary":"disabled",
+                                "host/benchmarkSummary":"error"
+                            }
+                        }""",
+                    ),
+                )
+            },
+        )
+        val snap = DiagnosticsRepository(gateway).snapshot("S1")
+        assertNull(snap.capabilitiesError)
+        assertFalse(snap.capabilitiesConfirmedEmpty)
+        assertTrue(snap.endpoints["host/healthSnapshot"] is TelemetryEndpointResult.Unavailable)
+        assertTrue(snap.endpoints["session/orchestrationStatus"] is TelemetryEndpointResult.Disabled)
+        assertTrue(snap.endpoints["session/traceSummary"] is TelemetryEndpointResult.Disabled)
+        assertTrue(snap.endpoints["host/benchmarkSummary"] is TelemetryEndpointResult.Failed)
+    }
+
+    @Test fun f02RemoteAccessDeniedMapsToAccessDeniedWithoutLeakingMessage() {
+        val classified = classifyRpcError(
+            RpcError(code = "remote-access/denied", message = "secret_session_token=CANARY"),
+        )
+        assertEquals(DiagnosticErrorKind.ACCESS_DENIED, classified.kind)
+        assertFalse(classified.message.contains("CANARY"))
+        assertEquals("Akses ditolak oleh kebijakan host.", classified.message)
+    }
+
+    @Test fun f03PerEndpointStateDistinguishesDisabledUnavailableErrorAndRedactsRawReason() = runTest {
+        val gateway = FakeDiagnosticsGateway(
+            onTelemetry = { endpoint, _ ->
+                when (endpoint) {
+                    "host/diagnosticCapabilities" -> RpcResult.Ok(
+                        body(
+                            """{
+                                "version":1,
+                                "endpoints":[
+                                    "host/healthSnapshot",
+                                    "host/benchmarkSummary",
+                                    "session/orchestrationStatus",
+                                    "session/traceSummary"
+                                ]
+                            }""",
+                        ),
+                    )
+                    "host/healthSnapshot" -> RpcResult.Ok(
+                        body("""{"state":"error","reason":"/secret/host/path?token=CANARY"}"""),
+                    )
+                    "host/benchmarkSummary" -> RpcResult.Ok(
+                        body("""{"state":"unavailable","reason":"benchmark-summary-missing"}"""),
+                    )
+                    "session/orchestrationStatus" -> RpcResult.Ok(
+                        body("""{"sessionId":"S1","state":"disabled","reason":"telemetry-disabled"}"""),
+                    )
+                    "session/traceSummary" -> RpcResult.Ok(
+                        body("""{"sessionId":"S1","state":"empty","enabled":true,"reason":"no-trace-records"}"""),
+                    )
+                    else -> error("Unexpected endpoint=$endpoint")
+                }
+            },
+        )
+        val snap = DiagnosticsRepository(gateway).snapshot("S1")
+        val health = snap.endpoints["host/healthSnapshot"] as? TelemetryEndpointResult.Failed
+        assertNotNull(health)
+        assertFalse(health!!.error.message.contains("CANARY"))
+        assertFalse(health.error.message.contains("/secret/host/path"))
+        assertTrue(snap.endpoints["host/benchmarkSummary"] is TelemetryEndpointResult.Unavailable)
+        assertTrue(snap.endpoints["session/orchestrationStatus"] is TelemetryEndpointResult.Disabled)
+        assertEquals(TelemetryEndpointResult.Empty, snap.endpoints["session/traceSummary"])
+    }
+
+    @Test fun f04StaleFlagsAndAgeSecondsMarkStaleWithoutDuplicateLabel() = runTest {
+        val gateway = FakeDiagnosticsGateway(
+            onTelemetry = { endpoint, _ ->
+                when (endpoint) {
+                    "host/diagnosticCapabilities" -> RpcResult.Ok(
+                        body("""{"version":1,"endpoints":["host/healthSnapshot","host/benchmarkSummary"]}"""),
+                    )
+                    "host/healthSnapshot" -> RpcResult.Ok(
+                        body("""{"state":"stale","stale":true,"ageSeconds":300,"status":"WARNING (stale)"}"""),
+                    )
+                    "host/benchmarkSummary" -> RpcResult.Ok(
+                        body("""{"state":"stale","stale":true,"ageSeconds":7200,"commit":"abc123"}"""),
+                    )
+                    else -> error("Unexpected endpoint=$endpoint")
+                }
+            },
+        )
+        val snap = DiagnosticsRepository(gateway).snapshot("S1")
+        val health = snap.endpoints["host/healthSnapshot"] as? TelemetryEndpointResult.Loaded
+        assertNotNull(health)
+        assertTrue(health!!.stale)
+        assertEquals(1, health.rows.joinToString("\n").lowercase().split("(stale)").size - 1)
+        assertTrue(health.rows.any { it.contains("300") })
+
+        val bench = snap.endpoints["host/benchmarkSummary"] as? TelemetryEndpointResult.Loaded
+        assertNotNull(bench)
+        assertTrue(bench!!.stale)
+        assertTrue(bench.rows.any { it.contains("kedaluwarsa", ignoreCase = true) || it.contains("stale", ignoreCase = true) })
+        assertTrue(bench.rows.any { it.contains("7200") })
+    }
+
+    @Test fun f01MalformedAndLegacyEndpointStatesAndDriftAreHandledSafely() = runTest {
+        val malformed = DiagnosticsRepository(
+            FakeDiagnosticsGateway(onTelemetry = { _, _ ->
+                RpcResult.Ok(body("""{"version":1,"endpoints":[],"endpointStates":"broken"}"""))
+            }),
+        ).snapshot("S1")
+        assertEquals(DiagnosticErrorKind.MALFORMED_RESPONSE, malformed.capabilitiesError?.kind)
+
+        val legacyEmpty = DiagnosticsRepository(
+            FakeDiagnosticsGateway(onTelemetry = { _, _ ->
+                RpcResult.Ok(body("""{"version":1,"endpoints":[]}"""))
+            }),
+        ).snapshot("S1")
+        assertNull(legacyEmpty.capabilitiesError)
+        assertTrue(legacyEmpty.capabilitiesConfirmedEmpty)
+        assertTrue(legacyEmpty.endpoints.values.all { it == TelemetryEndpointResult.Unsupported })
+
+        val optInGateway = FakeDiagnosticsGateway(onTelemetry = { endpoint, _ ->
+            when (endpoint) {
+                "host/diagnosticCapabilities" -> RpcResult.Ok(
+                    body("""{"version":1,"endpoints":[],"endpointStates":{"host/healthSnapshot":"available"}}"""),
+                )
+                else -> error("Must not call endpoint omitted from endpoints[]: $endpoint")
+            }
+        })
+        val optInSnap = DiagnosticsRepository(optInGateway).snapshot("S1")
+        assertEquals(TelemetryEndpointResult.Unsupported, optInSnap.endpoints["host/healthSnapshot"])
+        assertEquals(listOf("host/diagnosticCapabilities"), optInGateway.telemetryCalls.map { it.first })
+
+        val unknownStateSnap = DiagnosticsRepository(
+            FakeDiagnosticsGateway(onTelemetry = { endpoint, _ ->
+                when (endpoint) {
+                    "host/diagnosticCapabilities" -> RpcResult.Ok(
+                        body("""{"version":1,"endpoints":["host/benchmarkSummary"]}"""),
+                    )
+                    "host/benchmarkSummary" -> RpcResult.Ok(
+                        body("""{"state":"error","reason":"benchmark-pairs-invalid"}"""),
+                    )
+                    else -> error("Unexpected endpoint=$endpoint")
+                }
+            }),
+        ).snapshot("S1")
+        val benchErr = unknownStateSnap.endpoints["host/benchmarkSummary"] as? TelemetryEndpointResult.Failed
+        assertNotNull(benchErr)
+        assertTrue(benchErr!!.error.message.contains("laporan performa", ignoreCase = true))
+
+        val futureStateSnap = DiagnosticsRepository(
+            FakeDiagnosticsGateway(onTelemetry = { endpoint, _ ->
+                when (endpoint) {
+                    "host/diagnosticCapabilities" -> RpcResult.Ok(
+                        body("""{"version":1,"endpoints":["host/healthSnapshot"]}"""),
+                    )
+                    "host/healthSnapshot" -> RpcResult.Ok(body("""{"state":"degraded-future"}"""))
+                    else -> error("Unexpected endpoint=$endpoint")
+                }
+            }),
+        ).snapshot("S1")
+        val futureErr = futureStateSnap.endpoints["host/healthSnapshot"] as? TelemetryEndpointResult.Failed
+        assertEquals(DiagnosticErrorKind.MALFORMED_RESPONSE, futureErr?.error?.kind)
+    }
 }

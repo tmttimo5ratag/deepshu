@@ -525,8 +525,15 @@ internal fun DiagnosticsServer(
                             currentSnapshot == null -> Text(if (loading) "Memeriksa…" else "Belum diperiksa")
                             currentSnapshot.capabilitiesError != null -> Text(currentSnapshot.capabilitiesError.message)
                             else -> when (val status = currentSnapshot.endpoints[endpoint]) {
-                                is TelemetryEndpointResult.Loaded -> status.rows.forEach { Text(it) }
+                                is TelemetryEndpointResult.Loaded -> {
+                                    if (status.stale) {
+                                        Text("Status data · Kedaluwarsa", color = DsTheme.colors.accent)
+                                    }
+                                    status.rows.forEach { Text(it) }
+                                }
                                 is TelemetryEndpointResult.Empty -> Text("Data belum tersedia untuk target ini.")
+                                is TelemetryEndpointResult.Disabled -> Text("Dinonaktifkan pada host ini.")
+                                is TelemetryEndpointResult.Unavailable -> Text("Sumber data sedang tidak tersedia pada host.")
                                 is TelemetryEndpointResult.Failed -> Text(status.error.message)
                                 is TelemetryEndpointResult.Unsupported, null -> Text("Dukungan belum terkonfirmasi pada host ini.")
                             }
