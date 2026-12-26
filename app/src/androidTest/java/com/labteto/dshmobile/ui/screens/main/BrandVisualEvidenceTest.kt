@@ -3,6 +3,7 @@ package com.labteto.dshmobile.ui.screens.main
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.assertIsDisplayed
@@ -88,7 +89,7 @@ class BrandVisualEvidenceTest {
     fun drawerDshuWordmark() {
         compose.setContent {
             DshTheme {
-                Box(Modifier.fillMaxSize()) {
+                Box(Modifier.fillMaxSize().safeDrawingPadding()) {
                     DrawerBrandRow(
                         hostName = "10.0.2.2",
                         phase = ConnectionPhase.CONNECTED,
@@ -144,7 +145,7 @@ class BrandVisualEvidenceTest {
         }
     }
 
-    /** Best-effort whole-display capture to `files/sheets/`; never throws, never fails the run. */
+    /** Capture the full display; required drawer evidence fails when target pixels are absent. */
     private fun captureDisplay(name: String, requireTargetPixels: Boolean = false) {
         try {
             val shot = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
