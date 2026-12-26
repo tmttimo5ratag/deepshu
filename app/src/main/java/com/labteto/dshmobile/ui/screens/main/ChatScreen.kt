@@ -756,10 +756,17 @@ fun ChatScreen(
     }
     diagnosticsId?.let { target ->
         androidx.compose.runtime.key(hostKey, currentSessionId, target) {
-            DiagnosticsSheet(store, hostKey, target, target == currentSessionId,
+            DiagnosticsSheet(store, hostKey, target, target == currentSessionId && currentSubagent == null,
+                onTarget = { next -> diagnosticsId = next },
                 onDismiss = { diagnosticsId = null },
                 onDraft = { proposal ->
-                    if (target == store.currentSessionId.value && hostKey == store.activeHostKey) {
+                    if (
+                        currentSubagent == null &&
+                        hostKey.isNotEmpty() &&
+                        target == store.currentSessionId.value &&
+                        hostKey == store.activeHostKey &&
+                        composer.key == ComposerKey(hostKey, target)
+                    ) {
                         diagnosticsId = null
                         editPrompt(proposal)
                     }
