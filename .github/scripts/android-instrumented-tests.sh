@@ -109,6 +109,54 @@ if [ -d app/build/outputs/managed_device_android_test_additional_output ]; then
         "$EVIDENCE/sheets" 2>/dev/null || true
 fi
 
+# F05-R.1.1 (BATCH C) — C08 visual-evidence collection, AFTER the full suite.
+#
+# Why here: BrandVisualEvidenceTest (C08) runs in the FULL suite (it is not in
+# PRIORITY_CLASSES), so its files/sheets/ PNGs exist only after the full run. The
+# pre-suite run-as loop above (lines 93-96) therefore cannot see them on a KVM
+# emulator (the managed_device_android_test_additional_output path is a no-op on
+# CI). This post-suite block is the collection point that actually reaches the
+# C08 artifacts. It runs unconditionally (no `set -e` in this script), so the
+# evidence is captured even when the full suite fails, and it never changes the
+# suite exit code (the final rc is still QWF_REPEAT_RC / PRIORITY_RC / FULL_RC).
+#
+# Evidence collection only: a MISSING / EMPTY / INVALID PNG is *reported*, never
+# made to fail the job, and never treated as proof of visual acceptance (V1 stays
+# PENDING until the owner visually inspects the captured sheets).
+echo "=== C08 post-suite screenshot collection (files/sheets) ==="
+C08_EXPECTED_NAMES="03-os-launcher-display.png 04-drawer-dshu.png 05-mascot-idle.png"
+C08_REPORT="$EVIDENCE/c08-capture-report.txt"
+{
+    echo "c08_capture"
+    echo "app_id=$APP_ID"
+    echo "collected_dir=$EVIDENCE/sheets"
+    echo "full_suite_rc=$FULL_RC"
+    # Pull whatever the app wrote into files/sheets (run-as on the emulator).
+    for f in $(adb shell run-as "$APP_ID" ls files/sheets 2>/dev/null | tr -d '\r'); do
+        adb exec-out run-as "$APP_ID" cat "files/sheets/$f" > "$EVIDENCE/sheets/$f" 2>/dev/null || true
+        echo "collected=$f"
+    done
+    # Verify each expected C08 artifact: present / non-empty / valid PNG magic.
+    for n in $C08_EXPECTED_NAMES; do
+        p="$EVIDENCE/sheets/$n"
+        if [ ! -e "$p" ]; then
+            echo "RESULT=$n status=MISSING"
+        elif [ ! -s "$p" ]; then
+            echo "RESULT=$n status=EMPTY"
+        else
+            magic=$(head -c 8 "$p" | od -An -tx1 | tr -d ' \n')
+            if [ "$magic" = "89504e470d0a1a0a" ]; then
+                echo "RESULT=$n status=VALID size=$(stat -c %s "$p" 2>/dev/null || wc -c < "$p")"
+            else
+                echo "RESULT=$n status=INVALID magic=$magic"
+            fi
+        fi
+    done
+} > "$C08_REPORT" 2>&1
+cat "$C08_REPORT"
+# A MISSING/EMPTY/INVALID result above is reported, not a job failure and not a
+# visual-acceptance pass: the suite exit code below is untouched.
+
 echo "=== post-run device state ==="
 adb logcat -d -v threadtime > "$EVIDENCE/logcat.txt" 2>&1 || true
 adb logcat -d -v threadtime '*:E' > "$EVIDENCE/logcat-errors.txt" 2>&1 || true

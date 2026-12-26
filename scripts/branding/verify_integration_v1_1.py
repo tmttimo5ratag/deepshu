@@ -76,6 +76,17 @@ ALLOWED_SCOPE_PREFIXES = (
     #      unit-test contract (app/src/test/) is untouched and stays FORBIDDEN.
     #      Authorized reason: owner-approved C08 screenshot-evidence test.
     "app/src/androidTest/java/com/labteto/dshmobile/ui/screens/main/BrandVisualEvidenceTest.kt",
+    # (3) android-instrumented-tests.sh — F05-R.1.1 (BATCH C): the instrumentation
+    #     evidence-collection script. F05-R.1.1 adds a post-full-suite block here
+    #     so the C08 files/sheets/ PNGs (written by BrandVisualEvidenceTest during
+    #     the full suite) are actually collected: the pre-suite run-as loop runs
+    #     before those PNGs exist, and the managed-device additional_output path is
+    #     a no-op on the CI KVM emulator. Exact full file path — no .github/
+    #     wildcard, so no other workflow or script is whitelisted.
+    #     Authorized reason: owner-approved C08 post-suite screenshot-evidence
+    #     collection; the suite exit code is preserved (collection never fails the
+    #     job and never masks a failing full suite).
+    ".github/scripts/android-instrumented-tests.sh",
 )
 FORBIDDEN_SCOPE_PREFIXES = (
     "app/build.gradle.kts",
