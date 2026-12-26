@@ -53,6 +53,12 @@ echo "=== targeted repeat: QWF-01 ==="
 # A single green run cannot tell a fixed wait from a lucky one, so the class is repeated in
 # separate instrumentation processes: every iteration reinstalls the APK and starts a fresh
 # runner, which is the isolated state the repeat is meant to prove.
+# Start from a clean install state. A previous workflow step or restored emulator can leave a
+# same-package APK signed by another key; Android then returns INSTALL_FAILED_UPDATE_INCOMPATIBLE
+# before the first repeat starts. Uninstall both packages so each iteration tests only this build.
+echo "Removing any pre-existing target and test APKs before QWF repeats"
+adb uninstall "$APP_ID" >/dev/null 2>&1 || true
+adb uninstall "${APP_ID}.test" >/dev/null 2>&1 || true
 QWF_REPEAT_CLASS=${QWF_REPEAT_CLASS:-com.labteto.dshmobile.ui.components.QuestionWindowFocusTest}
 QWF_REPEAT_COUNT=${QWF_REPEAT_COUNT:-5}
 QWF_REPEAT_RC=0
