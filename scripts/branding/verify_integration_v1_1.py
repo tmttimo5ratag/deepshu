@@ -60,6 +60,22 @@ ALLOWED_SCOPE_PREFIXES = (
     "docs/branding/",
     "docs/edbv/BRANDING_STATE.md",
     "brand/v1.1/",
+    # F05-R.1.1 (BATCH B) — exact-file authorization for the two owner-approved
+    # androidTest files only. These are FULL file paths, NOT a directory prefix:
+    # startswith() on a full path matches only that file (and no sibling), so no
+    # unrelated androidTest file is whitelisted and no wildcard is introduced.
+    #
+    #  (1) DrawerBrandRowTest.kt — F05-R: the existing R5 acceptance test that
+    #      was amended to cover the amended DrawerBrandRow branding surface.
+    #      Authorized reason: owner-approved androidTest correction to the
+    #      DrawerBrandRow acceptance test.
+    "app/src/androidTest/java/com/labteto/dshmobile/ui/screens/main/DrawerBrandRowTest.kt",
+    #  (2) BrandVisualEvidenceTest.kt — F05-R.1: the new C08 visual-evidence
+    #      capture test (mascot/drawer component + OS-surface best-effort).
+    #      Evidence capture only; never fails the acceptance run; the 274-test
+    #      unit-test contract (app/src/test/) is untouched and stays FORBIDDEN.
+    #      Authorized reason: owner-approved C08 screenshot-evidence test.
+    "app/src/androidTest/java/com/labteto/dshmobile/ui/screens/main/BrandVisualEvidenceTest.kt",
 )
 FORBIDDEN_SCOPE_PREFIXES = (
     "app/build.gradle.kts",
