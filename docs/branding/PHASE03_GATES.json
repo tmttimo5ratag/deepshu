@@ -575,7 +575,7 @@
         "aapt2_version": "Android Asset Packaging Tool (aapt) 2.19-11948202",
         "exit_code": 0,
         "stderr": "",
-        "output_bytes": 2402330
+        "output_bytes": 2413694
       }
     },
     {
@@ -585,6 +585,9 @@
       "evidence": {
         "baseline": "21183c3c",
         "changed_paths": [
+          ".github/scripts/android-instrumented-tests.sh",
+          "app/src/androidTest/java/com/labteto/dshmobile/ui/screens/main/BrandVisualEvidenceTest.kt",
+          "app/src/androidTest/java/com/labteto/dshmobile/ui/screens/main/DrawerBrandRowTest.kt",
           "app/src/github/java/com/labteto/dshmobile/runtime/HarnessRuntimeService.kt",
           "app/src/main/AndroidManifest.xml",
           "app/src/main/java/com/labteto/dshmobile/connection/ConnectionService.kt",
@@ -640,7 +643,6 @@
           "docs/branding/phase03a_monochrome_contact_sheet.png",
           "docs/edbv/BRANDING_STATE.md",
           "scripts/branding/__pycache__/generate_assets_v1_1.cpython-314.pyc",
-          "scripts/branding/__pycache__/generate_phase03a_evidence.cpython-314.pyc",
           "scripts/branding/__pycache__/integrate_assets_v1_1.cpython-314.pyc",
           "scripts/branding/__pycache__/test_vector_drawable_validator.cpython-314.pyc",
           "scripts/branding/__pycache__/verify_integration_v1_1.cpython-314.pyc",
@@ -678,7 +680,10 @@
           "scripts/branding/",
           "docs/branding/",
           "docs/edbv/BRANDING_STATE.md",
-          "brand/v1.1/"
+          "brand/v1.1/",
+          "app/src/androidTest/java/com/labteto/dshmobile/ui/screens/main/DrawerBrandRowTest.kt",
+          "app/src/androidTest/java/com/labteto/dshmobile/ui/screens/main/BrandVisualEvidenceTest.kt",
+          ".github/scripts/android-instrumented-tests.sh"
         ],
         "outside_scope": [],
         "forbidden_paths": []
