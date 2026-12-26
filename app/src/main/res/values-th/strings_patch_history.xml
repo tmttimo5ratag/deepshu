@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="patch_history_button">มีอะไรใหม่</string>
+    <string name="patch_history_title">มีอะไรใหม่</string>
+    <string name="patch_history_close">ปิด</string>
+    <string name="patch_history_installed_meta">ติดตั้งแล้ว %1$s (%2$d) · %3$s</string>
+    <string name="patch_history_offline_badge">ออฟไลน์ · ในเครื่อง</string>
+    <string name="patch_history_installed_badge">ติดตั้งแล้ว %1$s (%2$d)</string>
+    <string name="patch_history_not_installed_badge">ไม่ได้ติดตั้ง</string>
+    <string name="patch_history_current_section">บันทึกเวอร์ชันที่ติดตั้ง</string>
+    <string name="patch_history_other_section_notice">บันทึกด้านล่างเป็นของเวอร์ชันหรือบิลด์อื่น ไม่ใช่ APK ที่ติดตั้งอยู่</string>
+    <string name="patch_history_show_other_versions">แสดงประวัติเวอร์ชันอื่น (%1$d)</string>
+    <string name="patch_history_hide_other_versions">ซ่อนประวัติเวอร์ชันอื่น (%1$d)</string>
+    <string name="patch_history_added">เพิ่มแล้ว</string>
+    <string name="patch_history_fixed">แก้ไขแล้ว</string>
+    <string name="patch_history_changed">เปลี่ยนแปลง</string>
+    <string name="patch_history_impact">ผลกระทบ</string>
+    <string name="patch_history_known_issues">ปัญหาและข้อจำกัดที่ทราบ</string>
+    <string name="patch_history_show_details">แสดงการทดสอบและหลักฐาน</string>
+    <string name="patch_history_hide_details">ซ่อนการทดสอบและหลักฐาน</string>
+    <string name="patch_history_tests">หลักฐานการทดสอบ</string>
+    <string name="patch_history_tests_passed">ผ่าน</string>
+    <string name="patch_history_tests_failed">ไม่ผ่าน</string>
+    <string name="patch_history_tests_not_run">ยังไม่ได้รัน</string>
+    <string name="patch_history_tests_blocked">ถูกบล็อก</string>
+    <string name="patch_history_tests_none">ยังไม่มีผลการทดสอบที่บันทึกไว้</string>
+    <string name="patch_history_evidence">ข้อมูลอ้างอิงและหลักฐาน</string>
+    <string name="patch_history_artifacts">ไฟล์อาร์ติแฟกต์</string>
+    <string name="patch_history_stage_committed">คอมมิตแล้ว</string>
+    <string name="patch_history_stage_pushed">พุชแล้ว</string>
+    <string name="patch_history_stage_tested">ทดสอบแล้ว</string>
+    <string name="patch_history_stage_released">เผยแพร่แล้ว</string>
+    <string name="patch_history_empty_title">ไม่มีบันทึกในเครื่องสำหรับเวอร์ชันนี้</string>
+    <string name="patch_history_empty_body">ไม่มีบันทึกการเปลี่ยนแปลงแบบออฟไลน์สำหรับเวอร์ชัน %1$s (%2$d)</string>
+    <string name="patch_history_unavailable_title">ไม่พบบันทึก</string>
+    <string name="patch_history_unavailable_body">ไม่พบไฟล์บันทึกในเครื่องในเวอร์ชัน %1$s (%2$d)</string>
+    <string name="patch_history_invalid_title">ไม่สามารถอ่านบันทึกได้</string>
+    <string name="patch_history_invalid_body">ข้อมูลบันทึกในเครื่องไม่ถูกต้อง: %1$s</string>
+    <string name="patch_history_github_hint">ลิงก์เสริมไปยัง GitHub Releases สาธารณะโดยไม่ส่งโทเคนหรือตัวตน</string>
+    <string name="patch_history_open_github">เปิด GitHub Releases</string>
+</resources>

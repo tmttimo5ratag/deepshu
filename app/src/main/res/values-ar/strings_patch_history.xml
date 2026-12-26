@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="patch_history_button">ما الجديد</string>
+    <string name="patch_history_title">ما الجديد</string>
+    <string name="patch_history_close">إغلاق</string>
+    <string name="patch_history_installed_meta">المثبت %1$s (%2$d) · %3$s</string>
+    <string name="patch_history_offline_badge">دون اتصال · محلي</string>
+    <string name="patch_history_installed_badge">المثبت %1$s (%2$d)</string>
+    <string name="patch_history_not_installed_badge">غير مثبت</string>
+    <string name="patch_history_current_section">ملاحظات الإصدار المثبت</string>
+    <string name="patch_history_other_section_notice">الملاحظات أدناه تخص إصدارات أو نسخ بناء أخرى، وليست للحزمة المثبتة.</string>
+    <string name="patch_history_show_other_versions">إظهار سجل الإصدارات الأخرى (%1$d)</string>
+    <string name="patch_history_hide_other_versions">إخفاء سجل الإصدارات الأخرى (%1$d)</string>
+    <string name="patch_history_added">مضاف</string>
+    <string name="patch_history_fixed">مصلح</string>
+    <string name="patch_history_changed">مغير</string>
+    <string name="patch_history_impact">الأثر</string>
+    <string name="patch_history_known_issues">المشكلات والقيود المعروفة</string>
+    <string name="patch_history_show_details">عرض الاختبارات والأدلة</string>
+    <string name="patch_history_hide_details">إخفاء الاختبارات والأدلة</string>
+    <string name="patch_history_tests">أدلة الاختبار</string>
+    <string name="patch_history_tests_passed">ناجح</string>
+    <string name="patch_history_tests_failed">فاشل</string>
+    <string name="patch_history_tests_not_run">لم يُشغَّل</string>
+    <string name="patch_history_tests_blocked">محجوب</string>
+    <string name="patch_history_tests_none">لا توجد نتائج اختبار مسجلة.</string>
+    <string name="patch_history_evidence">المراجع والأدلة</string>
+    <string name="patch_history_artifacts">المخرجات</string>
+    <string name="patch_history_stage_committed">مُلتزم محليًا</string>
+    <string name="patch_history_stage_pushed">مرفوع</string>
+    <string name="patch_history_stage_tested">مُختبر</string>
+    <string name="patch_history_stage_released">منشور</string>
+    <string name="patch_history_empty_title">لا توجد ملاحظات محلية لهذا الإصدار</string>
+    <string name="patch_history_empty_body">لا توجد ملاحظات إصدار محلية للإصدار %1$s (%2$d).</string>
+    <string name="patch_history_unavailable_title">الملاحظات غير متاحة</string>
+    <string name="patch_history_unavailable_body">ملف الملاحظات المحلي غير موجود في الإصدار %1$s (%2$d).</string>
+    <string name="patch_history_invalid_title">تعذرت قراءة الملاحظات</string>
+    <string name="patch_history_invalid_body">بيانات الملاحظات المحلية غير صالحة: %1$s</string>
+    <string name="patch_history_github_hint">رابط اختياري لإصدارات GitHub العامة دون إرسال أي رمز أو هوية.</string>
+    <string name="patch_history_open_github">فتح إصدارات GitHub</string>
+</resources>

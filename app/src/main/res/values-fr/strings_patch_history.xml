@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="patch_history_button">Nouveautés</string>
+    <string name="patch_history_title">Nouveautés</string>
+    <string name="patch_history_close">Fermer</string>
+    <string name="patch_history_installed_meta">Installée %1$s (%2$d) · %3$s</string>
+    <string name="patch_history_offline_badge">Hors ligne · Local</string>
+    <string name="patch_history_installed_badge">Installée %1$s (%2$d)</string>
+    <string name="patch_history_not_installed_badge">Non installée</string>
+    <string name="patch_history_current_section">Notes de la version installée</string>
+    <string name="patch_history_other_section_notice">Les notes ci-dessous concernent d\'autres versions ou compilations, pas cet APK.</string>
+    <string name="patch_history_show_other_versions">Afficher l\'historique d\'autres versions (%1$d)</string>
+    <string name="patch_history_hide_other_versions">Masquer l\'historique d\'autres versions (%1$d)</string>
+    <string name="patch_history_added">Ajouté</string>
+    <string name="patch_history_fixed">Corrigé</string>
+    <string name="patch_history_changed">Modifié</string>
+    <string name="patch_history_impact">Impact</string>
+    <string name="patch_history_known_issues">Problèmes et limites connus</string>
+    <string name="patch_history_show_details">Afficher les tests et preuves</string>
+    <string name="patch_history_hide_details">Masquer les tests et preuves</string>
+    <string name="patch_history_tests">Preuves de test</string>
+    <string name="patch_history_tests_passed">Réussis</string>
+    <string name="patch_history_tests_failed">Échoués</string>
+    <string name="patch_history_tests_not_run">Non exécutés</string>
+    <string name="patch_history_tests_blocked">Bloqués</string>
+    <string name="patch_history_tests_none">Aucun résultat de test enregistré.</string>
+    <string name="patch_history_evidence">Références et preuves</string>
+    <string name="patch_history_artifacts">Artefacts</string>
+    <string name="patch_history_stage_committed">Validé localement</string>
+    <string name="patch_history_stage_pushed">Poussé</string>
+    <string name="patch_history_stage_tested">Testé</string>
+    <string name="patch_history_stage_released">Publié</string>
+    <string name="patch_history_empty_title">Aucune note locale pour cette version</string>
+    <string name="patch_history_empty_body">Aucune note hors ligne n\'est enregistrée pour la version %1$s (%2$d).</string>
+    <string name="patch_history_unavailable_title">Notes indisponibles</string>
+    <string name="patch_history_unavailable_body">Le fichier local de notes est introuvable dans la version %1$s (%2$d).</string>
+    <string name="patch_history_invalid_title">Lecture des notes impossible</string>
+    <string name="patch_history_invalid_body">Les données locales de notes sont invalides : %1$s</string>
+    <string name="patch_history_github_hint">Lien facultatif vers GitHub Releases public sans envoi de jeton ni d\'identité.</string>
+    <string name="patch_history_open_github">Ouvrir GitHub Releases</string>
+</resources>

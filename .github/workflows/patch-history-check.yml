@@ -1,0 +1,65 @@
+name: patch-history-check
+
+on:
+  pull_request:
+    paths:
+      - 'app/src/main/**'
+      - 'sharedUi/src/**'
+      - 'core/src/**'
+      - 'app/build.gradle.kts'
+      - 'CHANGELOG.md'
+      - 'tools/patch-history/**'
+      - '.github/workflows/patch-history-check.yml'
+  push:
+    branches:
+      - 'fork/dev'
+      - 'feat/**'
+      - 'qa/**'
+    paths:
+      - 'app/src/main/**'
+      - 'sharedUi/src/**'
+      - 'core/src/**'
+      - 'app/build.gradle.kts'
+      - 'CHANGELOG.md'
+      - 'tools/patch-history/**'
+      - '.github/workflows/patch-history-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-patch-history:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run validator unit tests
+        run: python3 -m unittest discover -s tools/patch-history -v
+
+      - name: Validate offline patch_history.json against Gradle version and CHANGELOG
+        run: python3 tools/patch-history/validate_patch_history.py --check-gradle --check-changelog
+
+      - name: Check product diffs include patch history update (PR only, docs/tests exempt)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          CHANGED="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")"
+          echo "$CHANGED"
+          PRODUCT_CHANGED="$(echo "$CHANGED" | grep -E '^(app/src/main/|sharedUi/src/|core/src/|app/build\.gradle\.kts)' | grep -vE '(\.md$|Test\.kt$|\.spec\.ts$)' || true)"
+          if [ -n "$PRODUCT_CHANGED" ]; then
+            if ! echo "$CHANGED" | grep -qE '^(app/src/main/assets/patch_history\.json|CHANGELOG\.md)$'; then
+              echo "::error::Perubahan kode produk terdeteksi tanpa pembaruan patch_history.json atau CHANGELOG.md. Lihat docs/patch-history/CONTRACT.md (perubahan docs/test-only dikecualikan)."
+              exit 1
+            fi
+          fi

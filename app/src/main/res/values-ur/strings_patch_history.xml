@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="patch_history_button">نیا کیا ہے</string>
+    <string name="patch_history_title">نیا کیا ہے</string>
+    <string name="patch_history_close">بند کریں</string>
+    <string name="patch_history_installed_meta">انسٹال %1$s (%2$d) · %3$s</string>
+    <string name="patch_history_offline_badge">آف لائن · مقامی</string>
+    <string name="patch_history_installed_badge">انسٹال %1$s (%2$d)</string>
+    <string name="patch_history_not_installed_badge">انسٹال نہیں</string>
+    <string name="patch_history_current_section">انسٹال ورژن کے نوٹس</string>
+    <string name="patch_history_other_section_notice">نیچے دیے گئے نوٹس دوسرے ورژنز یا بلڈز کے ہیں، اس APK کے نہیں۔</string>
+    <string name="patch_history_show_other_versions">دیگر ورژنز کی تاریخ دکھائیں (%1$d)</string>
+    <string name="patch_history_hide_other_versions">دیگر ورژنز کی تاریخ چھپائیں (%1$d)</string>
+    <string name="patch_history_added">شامل کیا گیا</string>
+    <string name="patch_history_fixed">درست کیا گیا</string>
+    <string name="patch_history_changed">تبدیل کیا گیا</string>
+    <string name="patch_history_impact">اثر</string>
+    <string name="patch_history_known_issues">معلوم مسائل اور حدود</string>
+    <string name="patch_history_show_details">ٹیسٹس اور ثبوت دکھائیں</string>
+    <string name="patch_history_hide_details">ٹیسٹس اور ثبوت چھپائیں</string>
+    <string name="patch_history_tests">ٹیسٹ کے ثبوت</string>
+    <string name="patch_history_tests_passed">کامیاب</string>
+    <string name="patch_history_tests_failed">ناکام</string>
+    <string name="patch_history_tests_not_run">نہیں چلائے گئے</string>
+    <string name="patch_history_tests_blocked">رُکے ہوئے</string>
+    <string name="patch_history_tests_none">کوئی ٹیسٹ نتیجہ درج نہیں ہے۔</string>
+    <string name="patch_history_evidence">حوالہ جات اور ثبوت</string>
+    <string name="patch_history_artifacts">آرٹیفیکٹس</string>
+    <string name="patch_history_stage_committed">کمٹ کیا گیا</string>
+    <string name="patch_history_stage_pushed">پش کیا گیا</string>
+    <string name="patch_history_stage_tested">ٹیسٹ شدہ</string>
+    <string name="patch_history_stage_released">جاری شدہ</string>
+    <string name="patch_history_empty_title">اس ورژن کے لیے مقامی نوٹس نہیں</string>
+    <string name="patch_history_empty_body">ورژن %1$s (%2$d) کے لیے آف لائن نوٹس موجود نہیں ہیں۔</string>
+    <string name="patch_history_unavailable_title">نوٹس دستیاب نہیں</string>
+    <string name="patch_history_unavailable_body">ورژن %1$s (%2$d) میں مقامی نوٹس فائل نہیں ملی۔</string>
+    <string name="patch_history_invalid_title">نوٹس نہیں پڑھے جا سکے</string>
+    <string name="patch_history_invalid_body">مقامی نوٹس ڈیٹا درست نہیں: %1$s</string>
+    <string name="patch_history_github_hint">عوامی GitHub ریلیزز کا اختیاری لنک بغیر کسی ٹوکن یا شناخت کے۔</string>
+    <string name="patch_history_open_github">GitHub Releases کھولیں</string>
+</resources>

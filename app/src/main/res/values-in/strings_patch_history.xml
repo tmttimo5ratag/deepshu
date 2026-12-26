@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="patch_history_button">Yang Baru</string>
+    <string name="patch_history_title">Yang Baru</string>
+    <string name="patch_history_close">Tutup</string>
+    <string name="patch_history_installed_meta">Terpasang %1$s (%2$d) · %3$s</string>
+    <string name="patch_history_offline_badge">Offline · Lokal</string>
+    <string name="patch_history_installed_badge">Terpasang %1$s (%2$d)</string>
+    <string name="patch_history_not_installed_badge">Bukan versi terpasang</string>
+    <string name="patch_history_current_section">Catatan versi terpasang</string>
+    <string name="patch_history_other_section_notice">Catatan di bawah berasal dari versi atau build lain, bukan APK yang sedang terpasang.</string>
+    <string name="patch_history_show_other_versions">Tampilkan riwayat versi lain (%1$d)</string>
+    <string name="patch_history_hide_other_versions">Sembunyikan riwayat versi lain (%1$d)</string>
+    <string name="patch_history_added">Ditambahkan</string>
+    <string name="patch_history_fixed">Diperbaiki</string>
+    <string name="patch_history_changed">Diubah</string>
+    <string name="patch_history_impact">Dampak</string>
+    <string name="patch_history_known_issues">Keterbatasan dan masalah diketahui</string>
+    <string name="patch_history_show_details">Tampilkan tes dan bukti</string>
+    <string name="patch_history_hide_details">Sembunyikan tes dan bukti</string>
+    <string name="patch_history_tests">Bukti pengujian</string>
+    <string name="patch_history_tests_passed">Lulus</string>
+    <string name="patch_history_tests_failed">Gagal</string>
+    <string name="patch_history_tests_not_run">Belum dijalankan</string>
+    <string name="patch_history_tests_blocked">Terblokir</string>
+    <string name="patch_history_tests_none">Belum ada hasil pengujian yang tercatat.</string>
+    <string name="patch_history_evidence">Rujukan dan bukti</string>
+    <string name="patch_history_artifacts">Artifact</string>
+    <string name="patch_history_stage_committed">Di-commit</string>
+    <string name="patch_history_stage_pushed">Di-push</string>
+    <string name="patch_history_stage_tested">Diuji</string>
+    <string name="patch_history_stage_released">Dirilis</string>
+    <string name="patch_history_empty_title">Belum ada catatan lokal untuk versi ini</string>
+    <string name="patch_history_empty_body">Belum ada catatan perubahan offline untuk versi %1$s (%2$d).</string>
+    <string name="patch_history_unavailable_title">Catatan tidak tersedia</string>
+    <string name="patch_history_unavailable_body">File catatan perubahan lokal tidak ditemukan pada versi %1$s (%2$d).</string>
+    <string name="patch_history_invalid_title">Catatan tidak dapat dibaca</string>
+    <string name="patch_history_invalid_body">Data catatan perubahan lokal tidak valid: %1$s</string>
+    <string name="patch_history_github_hint">Tautan opsional ke rilis GitHub publik. Tidak ada token atau identitas pribadi yang dikirim.</string>
+    <string name="patch_history_open_github">Buka Rilis GitHub</string>
+</resources>

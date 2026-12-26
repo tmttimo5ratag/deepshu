@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "component": "deepshu-apk",
+  "sourceOfTruth": "CHANGELOG.md",
+  "updatedAt": "2026-12-26",
+  "releasesUrl": "https://github.com/tmttimo5ratag/deepshu/releases",
+  "entries": [
+    {
+      "id": "deepshu-0.25.0-patch-history-v1",
+      "component": "deepshu-apk",
+      "version": "0.25.0",
+      "versionCode": 2500,
+      "candidateLabel": "feat/patch-history-release-notes",
+      "date": "2026-12-26",
+      "status": "QA",
+      "stage": "committed",
+      "summary": "Menambahkan layar lokal \"Yang Baru\" di Pengaturan > Tentang agar pengguna dapat memeriksa catatan perubahan, status rilis, keterbatasan, dan bukti pengujian secara offline.",
+      "summaryEn": "Adds an offline \"What's New\" screen under Settings > About showing version-matched release notes, status, known issues, and test evidence.",
+      "added": [
+        "Layar \"Yang Baru\" (offline/lokal) di Pengaturan > Tentang yang menampilkan versi terpasang, status rilis, perubahan, dampak, keterbatasan, dan bukti uji.",
+        "Pemisahan otomatis antara catatan versi terpasang dan riwayat versi lain sehingga catatan versi berbeda tidak pernah ditampilkan seolah sudah terpasang.",
+        "Keadaan kosong dan penanganan error yang jujur bila data catatan tidak tersedia atau rusak.",
+        "Kontrak catatan perubahan SHU v1.0, template entri patch, template GitHub Release, dan validator otomatis tools/patch-history/validate_patch_history.py."
+      ],
+      "fixed": [],
+      "changed": [
+        "Lokalisasi teks antarmuka \"Yang Baru\" ditambahkan dalam file strings_patch_history.xml untuk seluruh 12 bahasa aplikasi tanpa menghapus dukungan bahasa yang ada.",
+        "Branding DeepSHU v1.1 (paus putih, rantai putus, gembok merah, splash, teks DSHU), package ID com.deepshu.mobile, panel diagnostik, dan FLAG_SECURE dipertahankan utuh."
+      ],
+      "impact": "Pengguna dan penguji QA dapat membaca perubahan serta keterbatasan versi APK yang terpasang langsung dari aplikasi tanpa koneksi internet dan tanpa mengirim token atau identitas.",
+      "knownIssues": [
+        "F-01 [HIGH]: Panel diagnostik Android belum membaca field endpointStates dari host/diagnosticCapabilities sehingga status disabled/unavailable/error masih ditampilkan sebagai Unsupported.",
+        "F-02 [HIGH]: classifyRpcError() belum memetakan kode remote-access/denied ke ACCESS_DENIED.",
+        "F-03 [MEDIUM]: Panel diagnostik belum membedakan state dan reason per-endpoint saat daftar field kosong.",
+        "F-04 [MEDIUM]: Flag terstruktur stale dan ageSeconds belum dibaca langsung selain sufiks teks (stale).",
+        "F-05 [LOW]: Field informatif isWorker/role, spanCount/eventCount/status, dan monitoringOnly belum ditampilkan di kartu server.",
+        "Perbedaan branch: commit 0d96a4e (pembuangan draf diagnostik yang dibatalkan) berada pada origin/fork/dev dan belum digabungkan ke basis feat/android-diagnostics-branding-v1.1.",
+        "C08 visual emulator dan QA perangkat fisik untuk kandidat ini belum diterima (NOT VERIFIED)."
+      ],
+      "tests": {
+        "passed": [],
+        "failed": [],
+        "notRun": [
+          "QA perangkat fisik untuk kandidat feat/patch-history-release-notes."
+        ],
+        "blocked": [
+          "Instrumentation/emulator Android lokal diblokir karena VM tidak memiliki /dev/kvm, AVD, atau perangkat ADB."
+        ]
+      },
+      "evidence": {
+        "branch": "feat/patch-history-release-notes",
+        "baseCommit": "6fe0f63d7c7c25d84562c0a429df53d5a22fb0f1",
+        "commits": [
+          "6fe0f63d7c7c25d84562c0a429df53d5a22fb0f1"
+        ],
+        "ciRuns": [],
+        "issues": [
+          "F-01",
+          "F-02",
+          "F-03",
+          "F-04",
+          "F-05",
+          "F-10"
+        ],
+        "note": "Kandidat ini belum dirilis dan belum di-merge. Hash SHA-256 APK final tidak ditulis di dalam file ini untuk menghindari self-reference."
+      },
+      "artifacts": []
+    },
+    {
+      "id": "deepshu-0.25.0-branding-v1.1-r2-qa",
+      "component": "deepshu-apk",
+      "version": "0.25.0",
+      "versionCode": 2500,
+      "candidateLabel": "branding-v1.1-r2-qa-2d4991b",
+      "date": "2026-12-26",
+      "status": "QA",
+      "stage": "pushed",
+      "summary": "Pre-release QA Branding DeepSHU v1.1 R2 yang mempertahankan teks DSHU bersama ikon paus putih, rantai putus, dan gembok merah pada drawer ponsel.",
+      "summaryEn": "DeepSHU v1.1 R2 QA pre-release retaining the DSHU wordmark beside the white whale, broken chain, and red lock in phone drawer layouts.",
+      "added": [],
+      "fixed": [
+        "Mempertahankan wordmark DSHU pada tata letak drawer ponsel melalui handoff R2 (DrawerBrandRow.kt dan DrawerBrandRowTest.kt)."
+      ],
+      "changed": [],
+      "impact": "Branding DeepSHU tetap konsisten di drawer pada layar ponsel. Pre-release ini hanya untuk QA dan belum disetujui sebagai rilis stabil.",
+      "knownIssues": [
+        "Persetujuan visual C08 emulator dan perangkat fisik belum diterima saat publikasi pre-release.",
+        "Status rilis: QA ONLY — NOT RELEASE ACCEPTED."
+      ],
+      "tests": {
+        "passed": [
+          "fork-build #55 (run 51934978786): SUCCESS (unit test, lint, kompilasi androidTest, build APK)."
+        ],
+        "failed": [],
+        "notRun": [
+          "Persetujuan visual perangkat fisik (tema gelap/terang, font normal/diperbesar, launcher icon, splash)."
+        ],
+        "blocked": [
+          "Hasil akhir run emulator 51935094612 berstatus pending saat pre-release diterbitkan (NOT VERIFIED pada snapshot offline ini)."
+        ]
+      },
+      "evidence": {
+        "branch": "qa/deepshu-branding-v1.1-r2-f04",
+        "baseCommit": "cbe69eeeea83e18c502eb9df863d533c83fa5f55",
+        "commits": [
+          "2d4991b411bbb7fe1efa19ce167e2135381774c2"
+        ],
+        "ciRuns": [
+          "fork-build #55 (run 51934978786)",
+          "emulator run 51935094612 (pending saat publikasi)"
+        ],
+        "issues": [],
+        "note": "Sumber: GitHub Pre-release tag branding-v1.1-r2-qa-2d4991b."
+      },
+      "artifacts": [
+        {
+          "name": "app-github-debug-r2-qa.apk",
+          "target": "com.deepshu.mobile.debug (githubDebug)",
+          "sha256": "6bba22beebfef9d5a8c792feaab693e5a31a93ac137911d6ab9055e8f48c3453"
+        }
+      ]
+    },
+    {
+      "id": "deepshu-0.25.0-g7-acceptance-cdbbb63a",
+      "component": "deepshu-apk",
+      "version": "0.25.0",
+      "versionCode": 2500,
+      "candidateLabel": "g7-acceptance-cdbbb63a",
+      "date": "2026-12-24",
+      "status": "PARTIAL",
+      "stage": "pushed",
+      "summary": "Pre-release QA acceptance G7 (branch ci/android-regression-r5-2933061d) sebelum integrasi Branding v1.1.",
+      "summaryEn": "G7 acceptance QA pre-release prior to Branding v1.1 integration.",
+      "added": [],
+      "fixed": [],
+      "changed": [],
+      "impact": "Digunakan sebagai baseline QA regresi Android G7; belum disetujui sebagai rilis stabil.",
+      "knownIssues": [
+        "Rincian lengkap daftar perubahan historis sebelum commit ini ditandai NOT VERIFIED pada manifest offline v1.0."
+      ],
+      "tests": {
+        "passed": [
+          "Run acceptance 51649204447 (dilaporkan di body pre-release): 274/274 androidTest PASS, priority 37/37 PASS, QWF-01 repeat 5/5, FULL_EXIT=0, PRIORITY_EXIT=0.",
+          "Build run 51649258466 (fork-build.yml)."
+        ],
+        "failed": [],
+        "notRun": [
+          "Audit ulang isi biner di sesi ini (NOT VERIFIED secara lokal)."
+        ],
+        "blocked": []
+      },
+      "evidence": {
+        "branch": "ci/android-regression-r5-2933061d",
+        "baseCommit": "cdbbb63a1efb3522a1854b06e104e43bcb955677",
+        "commits": [
+          "cdbbb63a1efb3522a1854b06e104e43bcb955677"
+        ],
+        "ciRuns": [
+          "51649204447",
+          "51649258466"
+        ],
+        "issues": [],
+        "note": "Sumber: GitHub Pre-release tag g7-acceptance-cdbbb63a."
+      },
+      "artifacts": [
+        {
+          "name": "app-github-debug.apk",
+          "target": "com.deepshu.mobile.debug (githubDebug)",
+          "sha256": "641b78d3a2be2d072821e23079824854289f7f1cb9d182565e42b60841e5b1da"
+        },
+        {
+          "name": "app-github-release-unsigned.apk",
+          "target": "com.deepshu.mobile (githubRelease unsigned)",
+          "sha256": "8912cafde3593b2fb8d29e188a19f6c214935789d3a015bd0d9dd8d883a1c503"
+        }
+      ]
+    }
+  ]
+}

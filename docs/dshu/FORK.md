@@ -63,3 +63,4 @@ Rincian perintah dan log ada di [VERIFY_BUILD.md](VERIFY_BUILD.md). Tiga hal yan
 3. Jalankan [pengujian dan build](BUILD.md), lalu catat hasil aktual — termasuk bagian yang belum diuji.
 4. Perbarui README Indonesia dan Inggris; tandai gambar dari proyek asal sampai tersedia tangkapan layar fork yang sudah disamarkan.
 5. Jangan hapus atribusi `sorsama` dan [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).
+6. Setiap patch yang mengubah kode produk wajib memperbarui `app/src/main/assets/patch_history.json` dan `CHANGELOG.md` mengikuti [Kontrak Catatan Perubahan SHU v1.0](../patch-history/CONTRACT.md), lalu lulus `python3 tools/patch-history/validate_patch_history.py --check-gradle --check-changelog`.

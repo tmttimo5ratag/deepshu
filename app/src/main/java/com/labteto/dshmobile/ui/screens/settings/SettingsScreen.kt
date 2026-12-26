@@ -156,6 +156,7 @@ fun SettingsScreen(onClose: () -> Unit, viewModel: SettingsViewModel = hiltViewM
     var harnessSettingsOpen by rememberSaveable { mutableStateOf(false) }
     // Saveable for the same reason. Offered only while the harness has the dsh-ui-sync companion.
     var addonsOpen by rememberSaveable { mutableStateOf(false) }
+    var patchHistoryOpen by rememberSaveable { mutableStateOf(false) }
     val uiAddonsAvailable by store.uiAddonsAvailable.collectAsStateWithLifecycle()
     // Settings and the archive are two different jobs: one is configuration, the other is a list to
     // search and restore from. A tab each keeps the settings reachable without scrolling past a
@@ -477,6 +478,15 @@ fun SettingsScreen(onClose: () -> Unit, viewModel: SettingsViewModel = hiltViewM
                         style = DsType.small13,
                         color = colors.labelTertiary,
                     )
+                    // Riwayat perubahan lokal/offline ("Yang Baru") untuk versi APK terpasang.
+                    DsButton(
+                        text = stringResource(R.string.patch_history_button),
+                        onClick = { patchHistoryOpen = true },
+                        variant = DsButtonVariant.Outline,
+                        size = DsButtonSize.Small,
+                        icon = FeatherIcons.FileText,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                     // The update switches, the check on demand and the in-app update: the GitHub distribution only.
                     UpdateSettingsRows(settings, viewModel::set)
                     // Optional tips (Google Play) or GitHub Sponsors (GitHub); never anything that unlocks a feature.
@@ -488,6 +498,10 @@ fun SettingsScreen(onClose: () -> Unit, viewModel: SettingsViewModel = hiltViewM
             }
             DsToastHost(toast, modifier = Modifier.fillMaxWidth())
         }
+    }
+
+    if (patchHistoryOpen) {
+        PatchHistoryDialog(onDismiss = { patchHistoryOpen = false })
     }
 
     if (pluginsOpen) {

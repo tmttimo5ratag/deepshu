@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="patch_history_button">更新内容</string>
+    <string name="patch_history_title">更新内容</string>
+    <string name="patch_history_close">关闭</string>
+    <string name="patch_history_installed_meta">已安装 %1$s (%2$d) · %3$s</string>
+    <string name="patch_history_offline_badge">离线 · 本地</string>
+    <string name="patch_history_installed_badge">已安装 %1$s (%2$d)</string>
+    <string name="patch_history_not_installed_badge">未安装</string>
+    <string name="patch_history_current_section">当前安装版本说明</string>
+    <string name="patch_history_other_section_notice">以下记录属于其他版本或构建，并非当前安装的 APK。</string>
+    <string name="patch_history_show_other_versions">显示其他版本历史 (%1$d)</string>
+    <string name="patch_history_hide_other_versions">隐藏其他版本历史 (%1$d)</string>
+    <string name="patch_history_added">新增</string>
+    <string name="patch_history_fixed">修复</string>
+    <string name="patch_history_changed">变更</string>
+    <string name="patch_history_impact">影响</string>
+    <string name="patch_history_known_issues">已知问题与限制</string>
+    <string name="patch_history_show_details">显示测试与证据</string>
+    <string name="patch_history_hide_details">隐藏测试与证据</string>
+    <string name="patch_history_tests">测试证据</string>
+    <string name="patch_history_tests_passed">通过</string>
+    <string name="patch_history_tests_failed">失败</string>
+    <string name="patch_history_tests_not_run">未运行</string>
+    <string name="patch_history_tests_blocked">受阻</string>
+    <string name="patch_history_tests_none">暂无测试结果记录。</string>
+    <string name="patch_history_evidence">引用与证据</string>
+    <string name="patch_history_artifacts">构建产物</string>
+    <string name="patch_history_stage_committed">已提交</string>
+    <string name="patch_history_stage_pushed">已推送</string>
+    <string name="patch_history_stage_tested">已测试</string>
+    <string name="patch_history_stage_released">已发布</string>
+    <string name="patch_history_empty_title">当前版本暂无本地记录</string>
+    <string name="patch_history_empty_body">版本 %1$s (%2$d) 暂无离线更新说明。</string>
+    <string name="patch_history_unavailable_title">记录不可用</string>
+    <string name="patch_history_unavailable_body">在版本 %1$s (%2$d) 中未找到本地更新说明文件。</string>
+    <string name="patch_history_invalid_title">无法读取记录</string>
+    <string name="patch_history_invalid_body">本地更新说明数据无效：%1$s</string>
+    <string name="patch_history_github_hint">可选的公开 GitHub Releases 链接，不发送任何令牌或个人身份。</string>
+    <string name="patch_history_open_github">打开 GitHub Releases</string>
+</resources>

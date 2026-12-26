@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="patch_history_button">নতুন কী আছে</string>
+    <string name="patch_history_title">নতুন কী আছে</string>
+    <string name="patch_history_close">বন্ধ করুন</string>
+    <string name="patch_history_installed_meta">ইনস্টল করা %1$s (%2$d) · %3$s</string>
+    <string name="patch_history_offline_badge">অফলাইন · স্থানীয়</string>
+    <string name="patch_history_installed_badge">ইনস্টল করা %1$s (%2$d)</string>
+    <string name="patch_history_not_installed_badge">ইনস্টল করা নয়</string>
+    <string name="patch_history_current_section">ইনস্টল করা সংস্করণের নোট</string>
+    <string name="patch_history_other_section_notice">নিচের নোটগুলো অন্য সংস্করণ বা বিল্ডের, বর্তমান APK-এর নয়।</string>
+    <string name="patch_history_show_other_versions">অন্য সংস্করণের ইতিহাস দেখুন (%1$d)</string>
+    <string name="patch_history_hide_other_versions">অন্য সংস্করণের ইতিহাস লুকান (%1$d)</string>
+    <string name="patch_history_added">যোগ করা হয়েছে</string>
+    <string name="patch_history_fixed">সংশোধিত</string>
+    <string name="patch_history_changed">পরিবর্তিত</string>
+    <string name="patch_history_impact">প্রভাব</string>
+    <string name="patch_history_known_issues">জানা সমস্যা এবং সীমাবদ্ধতা</string>
+    <string name="patch_history_show_details">পরীক্ষা ও প্রমাণ দেখান</string>
+    <string name="patch_history_hide_details">পরীক্ষা ও প্রমাণ লুকান</string>
+    <string name="patch_history_tests">পরীক্ষার প্রমাণ</string>
+    <string name="patch_history_tests_passed">উত্তীর্ণ</string>
+    <string name="patch_history_tests_failed">ব্যর্থ</string>
+    <string name="patch_history_tests_not_run">চালানো হয়নি</string>
+    <string name="patch_history_tests_blocked">বাধাপ্রাপ্ত</string>
+    <string name="patch_history_tests_none">কোনো পরীক্ষার ফলাফল নেই।</string>
+    <string name="patch_history_evidence">রেফারেন্স ও প্রমাণ</string>
+    <string name="patch_history_artifacts">আর্টিফ্যাক্ট</string>
+    <string name="patch_history_stage_committed">কমিট করা</string>
+    <string name="patch_history_stage_pushed">পুশ করা</string>
+    <string name="patch_history_stage_tested">পরীক্ষিত</string>
+    <string name="patch_history_stage_released">প্রকাশিত</string>
+    <string name="patch_history_empty_title">এই সংস্করণের স্থানীয় নোট নেই</string>
+    <string name="patch_history_empty_body">সংস্করণ %1$s (%2$d)-এর জন্য অফলাইন রিলিজ নোট নেই।</string>
+    <string name="patch_history_unavailable_title">নোট পাওয়া যায়নি</string>
+    <string name="patch_history_unavailable_body">সংস্করণ %1$s (%2$d)-এ স্থানীয় নোট ফাইল পাওয়া যায়নি।</string>
+    <string name="patch_history_invalid_title">নোট পড়া যায়নি</string>
+    <string name="patch_history_invalid_body">স্থানীয় রিলিজ নোট ডেটা অবৈধ: %1$s</string>
+    <string name="patch_history_github_hint">সর্বজনীন GitHub রিলিজের ঐচ্ছিক লিংক। কোনো টোকেন বা পরিচয় পাঠানো হয় না।</string>
+    <string name="patch_history_open_github">GitHub রিলিজ খুলুন</string>
+</resources>

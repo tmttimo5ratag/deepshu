@@ -5,6 +5,33 @@ All notable changes to DeepSHU are documented here. Format based on
 
 ## [Unreleased]
 
+### [0.25.0] - 2026-12-26 | `feat/patch-history-release-notes` | Status: QA | Tahap: committed
+
+**Komponen**: `deepshu-apk` (`versionName`: `0.25.0`, `versionCode`: `2500`)
+**Ringkasan**: Menambahkan layar lokal/offline **"Yang Baru"** di Pengaturan > Tentang beserta kontrak SHU Patch History & Release Notes v1.0, template rilis, dan validator otomatis.
+
+#### Ditambahkan
+- Layar **"Yang Baru"** (`PatchHistoryScreen.kt` + `PatchHistoryModel.kt`) yang dibuka dari Pengaturan > Tentang menggunakan data offline `app/src/main/assets/patch_history.json`.
+- Pemisahan tegas antara catatan versi APK terpasang dan riwayat versi lain, serta keadaan kosong/error yang jujur.
+- String antarmuka `strings_patch_history.xml` untuk seluruh 12 bahasa (tanpa menghapus bahasa yang ada) beserta `PatchHistoryStringsTest.kt` dan `PatchHistoryModelTest.kt`.
+- Kontrak `docs/patch-history/CONTRACT.md`, template `docs/patch-history/ENTRY_TEMPLATE.md`, `.github/release_notes_template.md`, validator `tools/patch-history/validate_patch_history.py`, dan workflow `.github/workflows/patch-history-check.yml`.
+
+#### Diubah
+- `SettingsScreen.kt`: menambah tombol **"Yang Baru"** di kartu **Tentang**. Branding DeepSHU v1.1 (paus putih, rantai putus, gembok merah, splash, teks DSHU), package ID `com.deepshu.mobile`, panel diagnostik, dan `FLAG_SECURE` tidak diubah.
+
+#### Dampak Pengguna / Operator
+- Pengguna dan QA dapat membaca catatan perubahan, status rilis, keterbatasan, dan bukti uji langsung dari APK secara offline tanpa mengirim token atau identitas pribadi.
+
+#### Keterbatasan & Masalah Diketahui
+- Temuan validasi diagnostik masih terbuka: **F-01** (`endpointStates`), **F-02** (`remote-access/denied`), **F-03** (`state`/`reason` per-endpoint), **F-04** (`stale`/`ageSeconds`), dan **F-05** (field informatif server).
+- Commit `0d96a4e` di `origin/fork/dev` belum digabungkan ke basis `feat/android-diagnostics-branding-v1.1` (`6fe0f63d7c7c25d84562c0a429df53d5a22fb0f1`).
+- Verifikasi emulator C08 dan QA perangkat fisik pada kandidat ini berstatus `BLOCKED` / `NOT RUN` di lingkungan VM tanpa `/dev/kvm`.
+
+#### Rujukan & Pre-release Sebelumnya
+- Basis branch: `feat/android-diagnostics-branding-v1.1` @ `6fe0f63d7c7c25d84562c0a429df53d5a22fb0f1`
+- Riwayat pre-release terpasang dalam manifest offline: `branding-v1.1-r2-qa-2d4991b` (`2d4991b411bbb7fe1efa19ce167e2135381774c2`, SHA-256 `6bba22beebfef9d5a8c792feaab693e5a31a93ac137911d6ab9055e8f48c3453`) dan `g7-acceptance-cdbbb63a` (`cdbbb63a1efb3522a1854b06e104e43bcb955677`).
+- Hash SHA-256 APK kandidat baru dicatat di luar arsip (`SHA256SUMS.txt` / GitHub Release) saat artifact tersedia.
+
 ### Added
 
 - **Copy a session's ID from its details.** The details panel now has a **Copy session ID**

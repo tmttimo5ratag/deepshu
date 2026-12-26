@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="patch_history_button">Что нового</string>
+    <string name="patch_history_title">Что нового</string>
+    <string name="patch_history_close">Закрыть</string>
+    <string name="patch_history_installed_meta">Установлена %1$s (%2$d) · %3$s</string>
+    <string name="patch_history_offline_badge">Офлайн · Локально</string>
+    <string name="patch_history_installed_badge">Установлена %1$s (%2$d)</string>
+    <string name="patch_history_not_installed_badge">Не установлена</string>
+    <string name="patch_history_current_section">Заметки установленной версии</string>
+    <string name="patch_history_other_section_notice">Заметки ниже относятся к другим версиям или сборкам, а не к установленному APK.</string>
+    <string name="patch_history_show_other_versions">Показать историю других версий (%1$d)</string>
+    <string name="patch_history_hide_other_versions">Скрыть историю других версий (%1$d)</string>
+    <string name="patch_history_added">Добавлено</string>
+    <string name="patch_history_fixed">Исправлено</string>
+    <string name="patch_history_changed">Изменено</string>
+    <string name="patch_history_impact">Влияние</string>
+    <string name="patch_history_known_issues">Известные проблемы и ограничения</string>
+    <string name="patch_history_show_details">Показать тесты и доказательства</string>
+    <string name="patch_history_hide_details">Скрыть тесты и доказательства</string>
+    <string name="patch_history_tests">Результаты тестов</string>
+    <string name="patch_history_tests_passed">Пройдено</string>
+    <string name="patch_history_tests_failed">Ошибки</string>
+    <string name="patch_history_tests_not_run">Не запускались</string>
+    <string name="patch_history_tests_blocked">Заблокировано</string>
+    <string name="patch_history_tests_none">Результаты тестов не записаны.</string>
+    <string name="patch_history_evidence">Ссылки и доказательства</string>
+    <string name="patch_history_artifacts">Артефакты</string>
+    <string name="patch_history_stage_committed">Зафиксировано</string>
+    <string name="patch_history_stage_pushed">Отправлено</string>
+    <string name="patch_history_stage_tested">Протестировано</string>
+    <string name="patch_history_stage_released">Выпущено</string>
+    <string name="patch_history_empty_title">Нет локальных заметок для этой версии</string>
+    <string name="patch_history_empty_body">Офлайн-заметки для версии %1$s (%2$d) отсутствуют.</string>
+    <string name="patch_history_unavailable_title">Заметки недоступны</string>
+    <string name="patch_history_unavailable_body">Локальный файл заметок не найден в версии %1$s (%2$d).</string>
+    <string name="patch_history_invalid_title">Не удалось прочитать заметки</string>
+    <string name="patch_history_invalid_body">Локальные данные заметок некорректны: %1$s</string>
+    <string name="patch_history_github_hint">Необязательная ссылка на публичные релизы GitHub без передачи токенов.</string>
+    <string name="patch_history_open_github">Открыть GitHub Releases</string>
+</resources>
