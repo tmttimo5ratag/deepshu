@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.labteto.dshmobile.connection.ConnectionPhase
@@ -18,7 +20,7 @@ import org.junit.Test
 import java.io.File
 
 /**
- * C08 — F05-R.1 minimal visual-evidence capture.
+ * C08 — F05-R.1 visual-evidence capture with a target-content check for the drawer.
  *
  * Corrects the R2 assumption that OS launcher screenshots are categorically
  * impossible: `UiAutomation.takeScreenshot()` captures the **whole device
@@ -29,8 +31,8 @@ import java.io.File
  * already pulls to the host (the active `run-as cat files/sheets` loop in
  * `.github/scripts/android-instrumented-tests.sh`). No workflow or
  * `build.gradle.kts` change is required — the existing pull picks up any new
- * PNG in `files/sheets`. This is **evidence capture, not a behavioural
- * assertion**: a flaky capture never fails the acceptance run, and the existing
+ * PNG in `files/sheets`. The drawer capture asserts its DSHU label and varied target pixels;
+ * the launcher and mascot captures remain best-effort. The existing
  * 274-test contract is untouched (these are additional, separately-tracked
  * visual tests).
  *
@@ -98,7 +100,10 @@ class BrandVisualEvidenceTest {
         }
         // DrawerBrandRow is static (no infinite animation): waitForIdle is safe.
         compose.waitForIdle()
-        captureDisplay("04-drawer-dshu")
+        // Prove the target wordmark is in the rendered Compose tree before saving evidence.
+        // A non-black pixel check alone accepts an all-white display as a valid screenshot.
+        compose.onNodeWithText("DSHU").assertIsDisplayed()
+        captureDisplay("04-drawer-dshu", requireTargetPixels = true)
     }
 
     /**
@@ -140,27 +145,38 @@ class BrandVisualEvidenceTest {
     }
 
     /** Best-effort whole-display capture to `files/sheets/`; never throws, never fails the run. */
-    private fun captureDisplay(name: String) {
+    private fun captureDisplay(name: String, requireTargetPixels: Boolean = false) {
         try {
             val shot = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
-            if (shot != null && shot.hasVisibleContent()) {
+            val usable = shot != null && shot.width > 0 && shot.height > 0 &&
+                (!requireTargetPixels || shot.hasVariedTopContent())
+            if (shot != null && usable) {
                 val dir = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "sheets").apply { mkdirs() }
                 File(dir, "$name.png").outputStream().use { shot.compress(Bitmap.CompressFormat.PNG, 100, it) }
             }
             shot?.recycle()
+            if (requireTargetPixels && !usable) {
+                throw AssertionError("Drawer screenshot did not contain varied pixels in the target area")
+            }
         } catch (_: Throwable) {
+            if (requireTargetPixels) throw AssertionError("Drawer screenshot capture failed")
             // evidence only — a flaky capture must not fail the acceptance run
         }
     }
 
-    private fun Bitmap.hasVisibleContent(): Boolean {
+    /** The drawer row is at the top of this component screen; reject a flat white/black capture. */
+    private fun Bitmap.hasVariedTopContent(): Boolean {
         if (width <= 0 || height <= 0) return false
-        val steps = 5
-        for (yi in 0 until steps) {
-            val y = ((yi + 0.5f) * height / steps).toInt().coerceIn(0, height - 1)
-            for (xi in 0 until steps) {
-                val x = ((xi + 0.5f) * width / steps).toInt().coerceIn(0, width - 1)
-                if ((getPixel(x, y) and 0x00FFFFFF) != 0) return true
+        val colors = HashSet<Int>()
+        val stepsX = 48
+        val stepsY = 24
+        val targetHeight = (height / 3).coerceAtLeast(1)
+        for (yi in 0 until stepsY) {
+            val y = ((yi + 0.5f) * targetHeight / stepsY).toInt().coerceIn(0, targetHeight - 1)
+            for (xi in 0 until stepsX) {
+                val x = ((xi + 0.5f) * width / stepsX).toInt().coerceIn(0, width - 1)
+                colors += getPixel(x, y) and 0x00FFFFFF
+                if (colors.size >= 4) return true
             }
         }
         return false
