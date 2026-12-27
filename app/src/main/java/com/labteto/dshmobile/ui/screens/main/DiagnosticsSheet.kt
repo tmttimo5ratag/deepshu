@@ -509,6 +509,14 @@ internal fun DiagnosticsServer(
             Text("Diagnostik · " + (mode ?: "Belum diketahui"), color = DsTheme.colors.labelPrimary)
             if (sync.isNotEmpty()) Text("Sinkronisasi sesi · $sync", color = DsTheme.colors.labelPrimary)
             Text("Pemantauan saja. Data diambil saat diminta.", color = DsTheme.colors.labelPrimary)
+            snapshot?.serverFacts?.takeIf(List<Pair<String, String>>::isNotEmpty)?.let { facts ->
+                Column(Modifier.fillMaxWidth()) {
+                    Text("Fakta server", style = MaterialTheme.typography.bodySmall, color = DsTheme.colors.labelTertiary)
+                    facts.forEach { (key, value) ->
+                        Text("$key · $value", style = MaterialTheme.typography.bodySmall, color = DsTheme.colors.labelPrimary)
+                    }
+                }
+            }
             OutlinedButton(
                 enabled = !loading && repository.current(),
                 onClick = {

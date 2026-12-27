@@ -27,6 +27,22 @@ internal val TELEMETRY_ALLOWLIST: Set<String> = setOf(
     "session/orchestrationStatus",
 )
 
+/**
+ * Informative server fields rendered on the Server card (F-05). This is a strict whitelist:
+ * only these keys are ever surfaced from the `host/diagnosticCapabilities` body, so nothing else
+ * on the host — credentials, paths, tokens — can reach the UI.
+ */
+internal val SERVER_FACT_LABELS: Map<String, String> = linkedMapOf(
+    "role" to "Peran",
+    "isWorker" to "Mode worker",
+    "monitoringOnly" to "Hanya pemantauan",
+    "spanCount" to "Span",
+    "eventCount" to "Event",
+    "status" to "Status",
+)
+
+internal const val MAX_SERVER_FACT_LENGTH = 80
+
 internal fun JsonObject.field(key: String) = (this[key] as? JsonPrimitive)?.contentOrNull
 internal fun JsonObject.facts() = this["fields"] as? JsonObject ?: JsonObject(emptyMap())
 
@@ -405,6 +421,7 @@ internal sealed class TelemetryEndpointResult {
 internal data class TelemetrySnapshotResult(
     val capabilitiesError: DiagnosticError? = null,
     val capabilitiesConfirmedEmpty: Boolean = false,
+    val serverFacts: List<Pair<String, String>> = emptyList(),
     val endpoints: Map<String, TelemetryEndpointResult> = emptyMap(),
 )
 
@@ -545,9 +562,11 @@ internal class DiagnosticsRepository(
         val supported = capsBody.optionalEndpoints()
         val states = capsBody.endpointStatesMap()
         val hasNonUnsupportedState = states.values.any { it != "unsupported" }
+        val serverFacts = capsBody.informativeServerFacts()
         if (supported.isEmpty() && !hasNonUnsupportedState) {
             return TelemetrySnapshotResult(
                 capabilitiesConfirmedEmpty = true,
+                serverFacts = serverFacts,
                 endpoints = TELEMETRY_ALLOWLIST.associateWith { TelemetryEndpointResult.Unsupported },
             )
         }
@@ -574,7 +593,7 @@ internal class DiagnosticsRepository(
             }
         }
         if (!current()) return TelemetrySnapshotResult(capabilitiesError = hostChanged)
-        return TelemetrySnapshotResult(endpoints = results)
+        return TelemetrySnapshotResult(serverFacts = serverFacts, endpoints = results)
     }
 
     suspend fun query(session: String, op: String, arg: String): DiagnosticReply {
@@ -660,6 +679,24 @@ internal fun JsonObject.endpointStatesMap(): Map<String, String> {
     for (endpoint in TELEMETRY_ALLOWLIST) {
         val value = raw.field(endpoint)?.trim()?.lowercase(Locale.US) ?: continue
         if (value in KNOWN_CAPABILITY_STATES) out[endpoint] = value
+    }
+    return out
+}
+
+/**
+ * F-05: informatif server fields read from the `host/diagnosticCapabilities` body.
+ *
+ * Values may be strings, numbers, or booleans; `field()` renders each as a short string. The
+ * `fields` object wins, with the body root as fallback (some hosts keep the facts nested under
+ * `fields`). Only [SERVER_FACT_LABELS] keys are ever read, so no secret can leak.
+ */
+internal fun JsonObject.informativeServerFacts(): List<Pair<String, String>> {
+    val fields = facts()
+    val out = ArrayList<Pair<String, String>>(SERVER_FACT_LABELS.size)
+    for ((key, label) in SERVER_FACT_LABELS) {
+        val raw = (fields.field(key) ?: field(key))?.trim()?.takeIf { it.isNotEmpty() } ?: continue
+        val formatted = sanitizeSingleLine(raw, MAX_SERVER_FACT_LENGTH) ?: continue
+        out += label to formatted
     }
     return out
 }

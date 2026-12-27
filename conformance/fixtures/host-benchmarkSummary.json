@@ -1,0 +1,96 @@
+{
+  "_meta": {
+    "label": "SYNTHETIC-FIXTURE-A06",
+    "endpoint": "host/benchmarkSummary",
+    "service": "SHU performance report (F-03/F-06, tab Laporan performa)",
+    "basis": "DiagnosticsConformanceTest.kt (bench-summary.json + F-06 zero-pairs) + DiagnosticsModel.kt (telemetryRows host/benchmarkSummary)",
+    "purpose": "Payload benchmark untuk integrasi Android <-> backend R3; tanpa sessionId (host/*).",
+    "generated": "2026-12-28",
+    "author": "Worker B (A06)"
+  },
+  "payload": {
+    "state": "ok",
+    "commit": "synthetic-a06",
+    "timestamp": "2026-12-27T00:00:00Z",
+    "classification": "paired-shu-trace",
+    "pairs": 1,
+    "pairedP95Ms": 42,
+    "signedPeakDeltaBytes": 0,
+    "verdict": "within-budget"
+  },
+  "_expect": {
+    "expectedStatus": "loaded",
+    "reason": "state 'ok' -> Loaded; baris: Commit, Waktu, Kelas, Pasangan, Selisih P95 (ms), Selisih RSS, Hasil. Footnote UI: 'P95 berpasangan mengukur selisih antarperlakuan, bukan waktu respons chat.'",
+    "privacy": "Payload backend TIDAK boleh membocorkan secretPath / jalur absolut file (selalu disanitasi).",
+    "alternates": {
+      "error": "pairs <= 0 -> state 'error' + reason 'benchmark-pairs-invalid' (F-06)",
+      "unavailable": "reason 'benchmark-summary-not-configured' -> Unavailable",
+      "stale": "classification '(stale)' atau state 'stale' -> Loaded(stale)"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "bench-error-zero-pairs",
+      "name": "F-06: pasangan benchmark tidak valid (pairs <= 0)",
+      "payload": {
+        "state": "error",
+        "reason": "benchmark-pairs-invalid",
+        "commit": "f06-e2e-zero-pairs",
+        "pairs": 0
+      },
+      "_expect": {
+        "expectedStatus": "failed",
+        "reasonLocalized": "Artefak laporan performa pada host tidak valid atau gagal dibaca."
+      }
+    },
+    {
+      "id": "bench-negative-pairs",
+      "name": "Pasangan negatif (pairs: -2)",
+      "payload": {
+        "state": "error",
+        "reason": "benchmark-pairs-invalid",
+        "commit": "f06-e2e-negative",
+        "classification": "paired-shu-trace",
+        "pairs": -2,
+        "pairedP95Ms": 5.0,
+        "signedPeakDeltaBytes": 128
+      },
+      "_expect": {
+        "expectedStatus": "failed",
+        "reasonLocalized": "Artefak laporan performa pada host tidak valid atau gagal dibaca."
+      }
+    },
+    {
+      "id": "bench-unconfigured",
+      "name": "Benchmark tidak dikonfigurasi",
+      "payload": {
+        "state": "unavailable",
+        "reason": "benchmark-summary-not-configured"
+      },
+      "_expect": {
+        "expectedStatus": "unavailable",
+        "reasonLocalized": "Laporan performa belum dikonfigurasi pada host."
+      }
+    },
+    {
+      "id": "bench-stale",
+      "name": "Benchmark kedaluwarsa",
+      "payload": {
+        "state": "stale",
+        "stale": true,
+        "ageSeconds": 1800,
+        "commit": "synthetic-a06",
+        "timestamp": "2026-12-26T19:30:00Z",
+        "classification": "paired-shu-trace",
+        "pairs": 2,
+        "pairedP95Ms": 41,
+        "signedPeakDeltaBytes": -16,
+        "verdict": "within-budget"
+      },
+      "_expect": {
+        "expectedStatus": "loaded",
+        "staleLabel": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "_meta": {
+    "label": "SYNTHETIC-FIXTURE-A06",
+    "endpoint": "session/traceSummary",
+    "service": "SHU Trace summary (F-01..F-04/F-06, tab SHU Trace)",
+    "basis": "DiagnosticsConformanceTest.kt (trace ok/empty/disabled/unavailable) + DiagnosticsModel.kt (telemetryRows session/traceSummary)",
+    "purpose": "Payload trace untuk integrasi Android <-> backend R3; WAJIB substitusi <SESSION_ID> dengan sesi aktif saat eksekusi (forTarget check).",
+    "generated": "2026-12-28",
+    "author": "Worker B (A06)"
+  },
+  "payload": {
+    "state": "ok",
+    "sessionId": "<SESSION_ID>",
+    "traceId": "trace-a06-0001",
+    "eventId": "event-a06-0001",
+    "phase": "execute",
+    "durationMs": 180
+  },
+  "_expect": {
+    "expectedStatus": "loaded",
+    "reason": "state 'ok' -> Loaded; baris: Trace, Event, Fase, Durasi (ms).",
+    "allowableStates": [
+      "empty",
+      "disabled",
+      "unavailable",
+      "ok"
+    ],
+    "alternates": {
+      "empty": "state 'empty' -> Empty ('Data belum tersedia untuk target ini.')",
+      "unavailable": "state 'unavailable' (sesi tidak terverifikasi) -> Unavailable",
+      "disabled": "state 'disabled' -> Disabled"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "trace-empty",
+      "name": "Sesi valid tanpa event",
+      "payload": {
+        "state": "empty",
+        "sessionId": "<SESSION_ID>",
+        "traceId": "",
+        "eventId": ""
+      },
+      "_expect": {
+        "expectedStatus": "empty",
+        "reason": "Tidak ada baris -> TelemetryEndpointResult.Empty."
+      }
+    },
+    {
+      "id": "trace-disabled",
+      "name": "Trace nonaktif (kill-switch)",
+      "payload": {
+        "state": "disabled",
+        "reason": "telemetry-disabled",
+        "sessionId": "<SESSION_ID>"
+      },
+      "_expect": {
+        "expectedStatus": "disabled",
+        "reasonLocalized": "Telemetri dinonaktifkan oleh operator host."
+      }
+    },
+    {
+      "id": "trace-unverified-session",
+      "name": "Sesi tidak terverifikasi (tidak boleh memalsukan trace)",
+      "payload": {
+        "state": "unavailable",
+        "reason": "session-observation-failed",
+        "sessionId": "00000000-0000-4000-8000-000000000001"
+      },
+      "_expect": {
+        "expectedStatus": "unavailable",
+        "reasonLocalized": "Gagal membaca metadata sesi pada host."
+      }
+    },
+    {
+      "id": "trace-subagent-event",
+      "name": "Event subagent (fase agent work)",
+      "payload": {
+        "state": "ok",
+        "sessionId": "<SESSION_ID>",
+        "traceId": "trace-a06-agent-1",
+        "eventId": "event-a06-agent-1",
+        "phase": "agent:work",
+        "durationMs": 1250
+      },
+      "_expect": {
+        "expectedStatus": "loaded",
+        "reason": "Mendukung snapshot transkrip subagent (MainScreen subagentRequest) — fase 'agent:work' dirender di baris Fase."
+      }
+    }
+  ]
+}

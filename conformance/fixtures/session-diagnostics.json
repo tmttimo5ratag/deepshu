@@ -1,0 +1,54 @@
+{
+  "_meta": {
+    "label": "SYNTHETIC-FIXTURE-A06",
+    "endpoint": "session/diagnostics",
+    "service": "Legacy diagnostics RPC continuity (tab Diagnostics/History)",
+    "basis": "DiagnosticsConformanceTest.kt (diag bundle Ok) + DiagnosticsModel.kt (query/DiagnosticReply, KNOWN_DIAGNOSTIC_MODES)",
+    "purpose": "Payload konsistensi RPC `session/diagnostics` (operation bundle/detail) untuk integrasi Android <-> backend R3; substitusi <SESSION_ID> dengan sesi aktif.",
+    "generated": "2026-12-28",
+    "author": "Worker B (A06)"
+  },
+  "payload": {
+    "sessionId": "<SESSION_ID>",
+    "mode": "inspect",
+    "operation": "bundle",
+    "fields": {
+      "rows": [
+        {
+          "kind": "dispatch",
+          "outcome": "http_response",
+          "facts": {
+            "provider": "deepshu",
+            "latencyMs": 2100,
+            "tool": "web_search"
+          }
+        },
+        {
+          "kind": "runtime",
+          "outcome": "ok",
+          "facts": {
+            "tool": "web_fetch",
+            "status": "done"
+          }
+        }
+      ]
+    }
+  },
+  "_expect": {
+    "expectedStatus": "loaded",
+    "reason": "ResponseMode 'inspect' termasuk KNOWN_DIAGNOSTIC_MODES -> DiagnosticReply(data) dirender di History DiagnosticsSheet; mode 'metadata'/'inspect' aktif, 'off' nonaktif.",
+    "modes": [
+      "off",
+      "metadata",
+      "inspect",
+      "disabled",
+      "unavailable",
+      "capacity"
+    ],
+    "privacy": "Screenshot Diagnostics dihormati: allowDiagnosticsScreenshots && !privacyMode (default protected false); layar API key selalu terkunci FLAG_SECURE.",
+    "alternates": {
+      "detail-mode-optional": "Untuk operation 'detail', mode (responseMode) boleh null; untuk op lain wajib ada, jika tidak -> MALFORMED_RESPONSE.",
+      "unknown-mode": "mode di luar KNOWN_DIAGNOSTIC_MODES -> MALFORMED_RESPONSE"
+    }
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "_meta": {
+    "label": "SYNTHETIC-FIXTURE-A06",
+    "endpoint": "host/diagnosticCapabilities",
+    "service": "diagnostic telemetry capabilities (F-01)",
+    "basis": "DiagnosticsConformanceTest.kt + DiagnosticsModel.kt (optionalEndpoints/endpointStatesMap/KNOWN_CAPABILITY_STATES)",
+    "purpose": "Fixture wire-contract untuk integrasi Android <-> backend R3; substitusi <SESSION_ID> saat eksekusi live.",
+    "generated": "2026-12-28",
+    "author": "Worker B (A06)"
+  },
+  "payload": {
+    "version": 1,
+    "monitoringOnly": true,
+    "endpoints": [
+      "host/healthSnapshot",
+      "host/benchmarkSummary",
+      "session/traceSummary",
+      "session/orchestrationStatus"
+    ],
+    "endpointStates": {
+      "host/healthSnapshot": "available",
+      "host/benchmarkSummary": "available",
+      "session/traceSummary": "available",
+      "session/orchestrationStatus": "available"
+    }
+  },
+  "_expect": {
+    "expectedStatus": "loaded",
+    "reason": "Semua endpoint dari TELEMETRY_ALLOWLIST ada di `endpoints` dan berstatus available; app membaca tiap endpoint (ok) -> TelemetryEndpointResult.Loaded.",
+    "capabilitiesConfirmedEmpty": false,
+    "alternates": {
+      "disabled": "endpoints: [] + endpointStates semua 'disabled' -> tiap endpoint Disabled; DSHU_DIAGNOSTICS_TELEMETRY=0",
+      "unavailable": "endpoints: [] + endpointStates semua 'unavailable' -> tiap endpoint Unavailable",
+      "unsupported": "endpoint tidak di-listing dalam `endpoints` dan tanpa endpointStates -> Unsupported",
+      "error": "endpointStates[x] = 'error' -> Failed",
+      "stale": "endpointStates[x] = 'stale' -> diturunkan ke status Loaded(stale) atau Failed tergantung payload"
+    },
+    "notes": "Konformansi backend meng-Assert `caps.version.intOrNull == 1`, jadi `version` dikirim sebagai angka 1, bukan string (string \"1\" tetap lolos cek teks app `field(\"version\") != \"1\"`)."
+  },
+  "scenarios": [
+    {
+      "id": "caps-disabled",
+      "name": "Telemetry kill-switch (DSHU_DIAGNOSTICS_TELEMETRY=0)",
+      "payload": {
+        "version": 1,
+        "monitoringOnly": true,
+        "endpoints": [],
+        "endpointStates": {
+          "host/healthSnapshot": "disabled",
+          "host/benchmarkSummary": "disabled",
+          "session/traceSummary": "disabled",
+          "session/orchestrationStatus": "disabled"
+        }
+      },
+      "_expect": {
+        "expectedStatus": [
+          "Disabled",
+          "Disabled",
+          "Disabled",
+          "Disabled"
+        ],
+        "capabilitiesConfirmedEmpty": false
+      }
+    },
+    {
+      "id": "caps-unavailable",
+      "name": "Host tidak dikonfigurasi (legacy-like / empty paths)",
+      "payload": {
+        "version": 1,
+        "monitoringOnly": true,
+        "endpoints": [],
+        "endpointStates": {
+          "host/healthSnapshot": "unavailable",
+          "host/benchmarkSummary": "unavailable"
+        }
+      },
+      "_expect": {
+        "expectedStatus": {
+          "host/healthSnapshot": "Unavailable",
+          "host/benchmarkSummary": "Unavailable",
+          "session/traceSummary": "Unsupported",
+          "session/orchestrationStatus": "Unsupported"
+        }
+      }
+    },
+    {
+      "id": "caps-partial",
+      "name": "Dukungan sebagian (satu endpoint saja)",
+      "payload": {
+        "version": 1,
+        "monitoringOnly": true,
+        "endpoints": [
+          "host/healthSnapshot"
+        ],
+        "endpointStates": {
+          "host/healthSnapshot": "available"
+        }
+      },
+      "_expect": {
+        "expectedStatus": {
+          "host/healthSnapshot": "Loaded",
+          "host/benchmarkSummary": "Unsupported",
+          "session/traceSummary": "Unsupported",
+          "session/orchestrationStatus": "Unsupported"
+        }
+      }
+    }
+  ]
+}

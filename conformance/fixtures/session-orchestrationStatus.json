@@ -1,0 +1,70 @@
+{
+  "_meta": {
+    "label": "SYNTHETIC-FIXTURE-A06",
+    "endpoint": "session/orchestrationStatus",
+    "service": "SHU orchestration status (F-01..F-04, tab Orkestrasi)",
+    "basis": "DiagnosticsConformanceTest.kt (orch ok / session-not-found) + DiagnosticsModel.kt (telemetryRows session/orchestrationStatus)",
+    "purpose": "Payload orkestrasi untuk integrasi Android <-> backend R3; WAJIB substitusi <SESSION_ID> dengan sesi aktif saat eksekusi (forTarget check).",
+    "generated": "2026-12-28",
+    "author": "Worker B (A06)"
+  },
+  "payload": {
+    "state": "ok",
+    "sessionId": "<SESSION_ID>",
+    "mode": "autonomous",
+    "activeWorkers": 2,
+    "limit": 4,
+    "reasonCode": "budget_ok",
+    "sampledAt": "2026-12-27T00:00:00Z"
+  },
+  "_expect": {
+    "expectedStatus": "loaded",
+    "reason": "state 'ok' -> Loaded; baris: Mode, Worker aktif, Batas, Kode keputusan, Waktu sampel. `sessionId` harus sama dengan sesi aktif, jika tidak endpoint ditolak (MALFORMED_RESPONSE / forTarget false).",
+    "alternates": {
+      "unavailable-session-not-found": "state 'unavailable' + reason 'session-not-found' -> Unavailable (sesi tidak dikenal, tidak pernah dibuat)",
+      "disabled": "state 'disabled' -> Disabled",
+      "error": "state 'error' + reason sanitized -> Failed"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "orch-session-not-found",
+      "name": "Sesi tidak dikenal (mis. 00000000-0000-4000-8000-000000000000)",
+      "payload": {
+        "state": "unavailable",
+        "reason": "session-not-found",
+        "sessionId": "00000000-0000-4000-8000-000000000000"
+      },
+      "_expect": {
+        "expectedStatus": "unavailable",
+        "reasonLocalized": "Sesi tidak ditemukan pada host."
+      }
+    },
+    {
+      "id": "orch-disabled",
+      "name": "Orkestrasi nonaktif (kill-switch)",
+      "payload": {
+        "state": "disabled",
+        "reason": "telemetry-disabled",
+        "sessionId": "<SESSION_ID>"
+      },
+      "_expect": {
+        "expectedStatus": "disabled",
+        "reasonLocalized": "Telemetri dinonaktifkan oleh operator host."
+      }
+    },
+    {
+      "id": "orch-denied",
+      "name": "F-02: remote-access denied",
+      "payload": {
+        "state": "unavailable",
+        "reasonCode": "remote-access/denied",
+        "sessionId": "<SESSION_ID>"
+      },
+      "_expect": {
+        "expectedStatus": "failed",
+        "reason": "RPC error remote-access/denied dipetakan ke DiagnosticErrorKind.ACCESS_DENIED tanpa membocorkan error.message (kode internal, bukan teks mentah)."
+      }
+    }
+  ]
+}

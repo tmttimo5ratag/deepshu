@@ -1,0 +1,92 @@
+{
+  "_meta": {
+    "label": "SYNTHETIC-FIXTURE-A06",
+    "endpoint": "host/healthSnapshot",
+    "service": "SHU Guardian state (F-01/F-04, tab Guardian)",
+    "basis": "DiagnosticsConformanceTest.kt (guardian-state.json) + DiagnosticsModel.kt (telemetryRows host/healthSnapshot)",
+    "purpose": "Payload Guardian untuk integrasi Android <-> backend R3; substitusi <SESSION_ID> tidak berlaku (host/*, tanpa sessionId).",
+    "generated": "2026-12-28",
+    "author": "Worker B (A06)"
+  },
+  "payload": {
+    "state": "ok",
+    "status": "CRITICAL",
+    "monitoringOnly": true,
+    "sampledAt": "2026-12-27T00:00:00Z",
+    "availableMemoryBytes": 536870912,
+    "memoryPsiSomeAvg10": 1.25,
+    "memoryPsiFullAvg10": 0.0,
+    "oomKillDelta": 0,
+    "periodSeconds": 60
+  },
+  "_expect": {
+    "expectedStatus": "loaded",
+    "reason": "state 'ok' -> TelemetryEndpointResult.Loaded; baris: Waktu sampel, Guardian (status), RAM tersedia 512.00 MiB, PSI sebagian/penuh, OOM, Interval (s).",
+    "staleLabel": false,
+    "privacy": "Respons TIDAK boleh memuat jalur absolut file guardian (disanitasi oleh backend).",
+    "alternates": {
+      "stale": "state 'stale' + stale:true + ageSeconds >= batas (DSHU_GUARDIAN_MAX_AGE_SEC) -> Loaded(stale) dengan label 'Kedaluwarsa' dan baris 'Umur data · N dtk'",
+      "unavailable": "state 'unavailable' + reason 'guardian-not-configured' -> Unavailable",
+      "error": "reason 'guardian-state-invalid-json' / 'guardian-state-read-failed' -> Failed (teks disanitasi, allowlist ID)"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "health-stale",
+      "name": "Stale Guardian (timestamp lampau > stale_threshold_sec)",
+      "payload": {
+        "state": "stale",
+        "status": "WARNING",
+        "monitoringOnly": true,
+        "stale": true,
+        "ageSeconds": 3600,
+        "sampledAt": "2026-12-26T23:00:00Z",
+        "availableMemoryBytes": 1073741824,
+        "memoryPsiSomeAvg10": 2.1,
+        "memoryPsiFullAvg10": 0.4,
+        "oomKillDelta": 1,
+        "periodSeconds": 60
+      },
+      "_expect": {
+        "expectedStatus": "loaded",
+        "staleLabel": true,
+        "rows": [
+          "Kesegaran · Data kedaluwarsa (stale)",
+          "Umur data · 3600 dtk",
+          "Waktu sampel · 2026-12-26T23:00:00Z",
+          "Guardian · WARNING",
+          "RAM tersedia · 1024.00 MiB",
+          "PSI sebagian (%) · 2.1",
+          "PSI penuh (%) · 0.4",
+          "OOM · 1",
+          "Interval (s) · 60"
+        ]
+      }
+    },
+    {
+      "id": "health-unconfigured",
+      "name": "Guardian tidak dikonfigurasi",
+      "payload": {
+        "state": "unavailable",
+        "reason": "guardian-not-configured",
+        "monitoringOnly": true
+      },
+      "_expect": {
+        "expectedStatus": "unavailable",
+        "reasonLocalized": "SHU Guardian belum dikonfigurasi pada host."
+      }
+    },
+    {
+      "id": "health-disabled",
+      "name": "Guardian nonaktif (telemetry kill-switch)",
+      "payload": {
+        "state": "disabled",
+        "reason": "telemetry-disabled"
+      },
+      "_expect": {
+        "expectedStatus": "disabled",
+        "reasonLocalized": "Telemetri dinonaktifkan oleh operator host."
+      }
+    }
+  ]
+}

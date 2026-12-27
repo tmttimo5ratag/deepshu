@@ -59,6 +59,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.labteto.dshmobile.R
 import com.labteto.dshmobile.core.session.ConversationSnapshot
 import com.labteto.dshmobile.core.session.ChatNode
+import com.labteto.dshmobile.core.session.AssistantMessageNode
+import com.labteto.dshmobile.core.session.ToolCallNode
+import com.labteto.dshmobile.core.session.ToolResultNode
+import com.labteto.dshmobile.core.session.UserMessageNode
 import com.labteto.dshmobile.core.wire.dto.SubagentListEntry
 import com.labteto.dshmobile.core.wire.dto.subagentCreatedAt
 import com.labteto.dshmobile.core.wire.dto.subagentSummary
@@ -527,15 +531,37 @@ internal fun SubagentTranscriptList(
     itemContent: @Composable (ChatNode) -> Unit,
 ) {
     key(childId) {
+        // Stable keys are mandatory for a transcript that keeps a streaming placeholder pinned at the
+        // tail: `subagentTranscriptItemKey` reuses the attempt identity of provisional rows so they
+        // never "teleport" during a response stream. `contentType` gives LazyColumn a coarse layout
+        // class (stream/user/tool/event) so recycling a scrolled row never measures a fully different
+        // card shape — that is what removes most of the scroll jank on low-end devices.
         LazyColumn(
             modifier = modifier.fillMaxWidth().heightIn(max = 320.dp),
             state = listState ?: rememberLazyListState(),
             verticalArrangement = Arrangement.spacedBy(DsSpacing.tiny),
         ) {
-            items(nodes, key = ::subagentTranscriptItemKey) { node -> itemContent(node) }
+            items(
+                nodes,
+                key = ::subagentTranscriptItemKey,
+                contentType = ::subagentTranscriptContentType,
+            ) { node -> itemContent(node) }
         }
     }
 }
+
+/**
+ * Coarse layout class for the transcript [LazyColumn]. It mirrors the shape of
+ * [subagentTranscriptItemKey] so provisional streaming rows never share a measured layout with
+ * durable event rows, which keeps item recycling stable while a response streams.
+ */
+internal fun subagentTranscriptContentType(node: ChatNode): String =
+    if (node is AssistantMessageNode && node.streaming) "stream"
+    else when (node) {
+        is UserMessageNode -> "user"
+        is ToolCallNode, is ToolResultNode -> "tool"
+        else -> "event"
+    }
 
 /**
  * The follow-up box of design 16: one rounded input with its send disc, and a stop beside it while
