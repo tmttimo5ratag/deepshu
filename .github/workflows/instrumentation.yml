@@ -79,7 +79,7 @@ jobs:
         run: |
           for attempt in 1 2 3; do
             echo "=== dependency warm-up attempt $attempt ==="
-            if ./gradlew :app:assembleGithubDebugAndroidTest --no-daemon; then
+            if ./gradlew :app:assembleGithubDebugAndroidTest :app:assembleGithubQa --no-daemon; then
               echo "DEPENDENCIES_WARM=ok attempt=$attempt"
               exit 0
             fi
@@ -250,6 +250,8 @@ jobs:
               'com.labteto.dshmobile.ui.screens.main.CredentialClipboardAcceptanceTest',
               'com.labteto.dshmobile.ui.screens.main.SheetScreenshotTest',
               'com.labteto.dshmobile.ui.screens.main.HoldGestureTest',
+              'com.labteto.dshmobile.ui.screens.main.DiagnosticsScreenshotPrivacyTest',
+              'com.labteto.dshmobile.ui.screens.settings.PatchHistoryScreenTest',
           }
           missing = required - classes
           if missing:

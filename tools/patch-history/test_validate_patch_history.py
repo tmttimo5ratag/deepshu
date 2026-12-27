@@ -135,6 +135,12 @@ class ValidatePatchHistoryTest(unittest.TestCase):
         self.assertTrue(any("Status: STABLE" in e for e in changelog_errors))
         self.assertTrue(any("buildId aktif" in e for e in changelog_errors))
 
+    def test_rejects_invalid_application_ids(self) -> None:
+        bad = json.loads(json.dumps(VALID_SAMPLE))
+        bad["entries"][0]["applicationIds"] = [""]
+        errors = v.validate_catalog(json.dumps(bad))
+        self.assertTrue(any("applicationIds" in e for e in errors))
+
     def test_repo_asset_and_gradle_and_changelog_pass(self) -> None:
         repo_root = Path(__file__).resolve().parents[2]
         asset = repo_root / "app/src/main/assets/patch_history.json"

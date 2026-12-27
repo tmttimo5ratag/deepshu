@@ -142,12 +142,14 @@ class BrandVisualEvidenceTest {
             captureDisplay("03-os-launcher-display")
 
             // Open the launcher All Apps drawer to expose the installed DeepSHU icon entry.
+            // Start at 70% height (above the API 35 gesture nav pill) and wait for launcher animation.
+            Thread.sleep(700L)
             val dm = instrumentation.targetContext.resources.displayMetrics
             val midX = (dm.widthPixels / 2).coerceAtLeast(1)
-            val startY = ((dm.heightPixels * 0.85f).toInt()).coerceAtLeast(10)
-            val endY = ((dm.heightPixels * 0.22f).toInt()).coerceAtLeast(10)
-            uiAutomation.executeShellCommand("input swipe $midX $startY $midX $endY 300").close()
-            Thread.sleep(900L)
+            val startY = ((dm.heightPixels * 0.70f).toInt()).coerceAtLeast(10)
+            val endY = ((dm.heightPixels * 0.18f).toInt()).coerceAtLeast(10)
+            uiAutomation.executeShellCommand("input swipe $midX $startY $midX $endY 450").close()
+            Thread.sleep(1200L)
             captureDisplay("03b-os-launcher-apps")
         } catch (_: Throwable) {
             // evidence only — never fail the acceptance run on a flaky OS capture

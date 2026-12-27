@@ -26,6 +26,7 @@ data class PatchHistoryEntry(
     val versionCode: Int? = null,
     val buildId: String = "",
     val distributions: List<String> = emptyList(),
+    val applicationIds: List<String> = emptyList(),
     val commitSha: String = "",
     val candidateLabel: String = "",
     val date: String,
@@ -51,6 +52,7 @@ data class InstalledBuildIdentity(
     val buildId: String = "",
     val gitCommit: String = "",
     val worktreeState: String = WORKTREE_UNKNOWN,
+    val applicationId: String = "",
 ) {
     companion object {
         const val WORKTREE_CLEAN = "clean"
@@ -312,6 +314,14 @@ object PatchHistoryParser {
         if (installedDist.isEmpty()) return MatchOutcome.NOT_MATCHED
         val entryDists = entry.distributions.map { it.trim().lowercase() }.filter { it.isNotEmpty() }
         if (installedDist !in entryDists) return MatchOutcome.NOT_MATCHED
+
+        val entryAppIds = entry.applicationIds.map { it.trim() }.filter { it.isNotEmpty() }
+        if (entryAppIds.isNotEmpty()) {
+            val installedAppId = identity.applicationId.trim()
+            if (installedAppId.isEmpty() || installedAppId !in entryAppIds) {
+                return MatchOutcome.NOT_MATCHED
+            }
+        }
 
         val installedBuildId = identity.buildId.trim()
         val entryBuildId = entry.buildId.trim()

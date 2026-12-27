@@ -5,7 +5,24 @@ All notable changes to DeepSHU are documented here. Format based on
 
 ## [Unreleased]
 
-### [0.25.0] - 2026-12-27 | `fix/qa-physical-icon-privacy-buildid` (`deepshu-0.25.0-qa-fixes-icon-privacy-buildid`) | Status: QA | Tahap: pushed
+### [0.25.0] - 2026-12-27 | `feat/qa-sidebyside-apk-and-e2e` (`deepshu-0.25.0-qa-sidebyside-20261227`) | Status: QA | Tahap: pushed
+
+**Komponen**: `deepshu-apk` (`versionName`: `0.25.0`, `versionCode`: `2500`, `buildId`: `deepshu-0.25.0-qa-sidebyside-20261227`, `applicationIds`: `com.deepshu.mobile.qa`, `distributions`: `github`, `play`)
+**Ringkasan**: Menambahkan varian APK QA berdampingan (`com.deepshu.mobile.qa` / **DeepSHU QA**), mengoreksi klaim ikon pada **"Yang Baru"** agar selaras dengan bukti nyata, dan menyiapkan verifikasi E2E terisolasi tanpa menyentuh aplikasi/data lama.
+
+#### Ditambahkan
+- BuildType `qa` (`com.deepshu.mobile.qa`, nama tampilan **DeepSHU QA**, skema `dshmobile-qa`) agar instalasi QA berjalan berdampingan dengan `com.deepshu.mobile` dan `com.deepshu.mobile.debug`.
+- Pencocokan opsional `applicationIds` pada `PatchHistoryModel` serta badge `applicationId` di `PatchHistoryScreen`.
+- Tes `QaSideBySideVariantTest` dan pembaruan capture All Apps drawer / pemasangan berdampingan pada suite instrumentasi.
+
+#### Diperbaiki
+- **Koreksi Klaim Ikon di "Yang Baru"**: Menegaskan bahwa resource ikon telah diperbaiki (< 7 KB, bebas `STRING_TOO_LARGE` pada `aapt2`) dan diverifikasi di level resource/APK, sedangkan tampilan aktual pada launcher Samsung A17 5G dan pratinjau file manager MT Manager tetap berstatus `NOT RUN` menunggu QA fisik.
+
+#### Keterbatasan & Masalah Diketahui
+- Status identitas pada APK terpasang tampil sebagai `CANDIDATE_UNVERIFIED` karena `commitSha` pada aset lokal dibiarkan kosong demi mencegah self-reference; bukti commit & hash APK dicatat di handoff eksternal.
+- QA fisik Samsung A17 5G, E2E UI penuh APK↔backend pada emulator/device, F-05 [LOW], F-07 [MEDIUM], pesan runtime update source, dan laporan lag scroll subagent tetap terbuka / `NOT RUN`.
+
+### [0.25.0] - 2026-12-27 | `fix/qa-physical-icon-privacy-buildid` (`deepshu-0.25.0-qa-fixes-icon-privacy-buildid`) | Status: PARTIAL | Tahap: tested
 
 **Komponen**: `deepshu-apk` (`versionName`: `0.25.0`, `versionCode`: `2500`, `buildId`: `deepshu-0.25.0-qa-fixes-icon-privacy-buildid`, `distributions`: `github`, `play`)
 **Ringkasan**: Memperbaiki temuan QA fisik Samsung A17 5G dan audit Luna: ikon APK/launcher (`STRING_TOO_LARGE`), pengaturan privasi & screenshot Diagnostik, serta pembuktian konservatif identitas build di **"Yang Baru"**.

@@ -79,6 +79,7 @@ fun PatchHistoryDialog(
         buildId = BuildConfig.BUILD_CANDIDATE_ID,
         gitCommit = BuildConfig.GIT_COMMIT,
         worktreeState = BuildConfig.GIT_WORKTREE_STATE,
+        applicationId = BuildConfig.APPLICATION_ID,
     ),
     rawJsonOverride: String? = null,
 ) {
@@ -136,6 +137,9 @@ fun PatchHistoryDialog(
                         ),
                         selected = true,
                     )
+                    if (installedIdentity.applicationId.isNotBlank()) {
+                        DsPill(text = installedIdentity.applicationId)
+                    }
                     if (installedIdentity.buildId.isNotBlank()) {
                         DsPill(text = installedIdentity.buildId)
                     }

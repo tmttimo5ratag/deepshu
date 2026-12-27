@@ -143,6 +143,12 @@ class DiagnosticsScreenshotPrivacyTest {
         try {
             assertNotNull("Allowed Diagnostics screen should produce non-null screenshot", bitmap)
             assertTrue("Allowed Diagnostics screenshot should have varied non-blank pixels", bitmap != null && bitmap.hasVariedContent())
+            if (bitmap != null) {
+                val outDir = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "sheets").apply { mkdirs() }
+                File(outDir, "06-diagnostics-allowed.png").outputStream().use {
+                    bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+                }
+            }
         } finally {
             bitmap?.recycle()
         }

@@ -6,6 +6,74 @@
   "releasesUrl": "https://github.com/tmttimo5ratag/deepshu/releases",
   "entries": [
     {
+      "id": "deepshu-0.25.0-qa-sidebyside-20261227",
+      "component": "deepshu-apk",
+      "version": "0.25.0",
+      "versionCode": 2500,
+      "buildId": "deepshu-0.25.0-qa-sidebyside-20261227",
+      "distributions": [
+        "github",
+        "play"
+      ],
+      "applicationIds": [
+        "com.deepshu.mobile.qa"
+      ],
+      "commitSha": "",
+      "candidateLabel": "feat/qa-sidebyside-apk-and-e2e",
+      "date": "2026-12-27",
+      "status": "QA",
+      "stage": "pushed",
+      "summary": "Varian APK QA berdampingan (com.deepshu.mobile.qa / DeepSHU QA), koreksi klaim status ikon pada \"Yang Baru\", dan persiapan E2E UI terisolasi tanpa mengubah aplikasi atau data lama.",
+      "summaryEn": "Side-by-side QA APK variant (com.deepshu.mobile.qa / DeepSHU QA), corrected conservative icon verification claims in \"What's New\", and isolated UI/protocol E2E prep without touching existing app data.",
+      "added": [
+        "BuildType qa (com.deepshu.mobile.qa, label DeepSHU QA, skema tautan dshmobile-qa) agar pemasangan QA berjalan berdampingan dengan com.deepshu.mobile dan com.deepshu.mobile.debug tanpa uninstall.",
+        "Pencocokan opsional applicationIds dan badge applicationId pada layar \"Yang Baru\" supaya APK QA tidak tertukar dengan entri APK produksi/debug lama.",
+        "Tes QaSideBySideVariantTest serta perluasan verifikasi manifest, provider authority, dan skrip E2E/CI."
+      ],
+      "fixed": [
+        "Klaim ikon \"Yang Baru\": Menyatakan jujur bahwa resource ikon (ic_launcher_foreground.xml, ic_launcher_monochrome.xml, ic_notification_small.xml) telah diperbaiki (< 7 KB, 0 STRING_TOO_LARGE di aapt2) dan diperiksa pada level resource/APK, sedangkan tampilan aktual di launcher Samsung A17 5G dan pratinjau file manager MT Manager tetap NOT RUN menunggu QA fisik."
+      ],
+      "changed": [
+        "Seluruh perbaikan F-01–F-04, F-06, privasi/screenshot Diagnostik, branding v1.1 (paus putih latar gelap, rantai putus, gembok merah), pembuktian konservatif CANDIDATE_UNVERIFIED, dan session/diagnostics tetap dipertahankan."
+      ],
+      "impact": "APK QA com.deepshu.mobile.qa (DeepSHU QA) dapat dipasang berdampingan tanpa menyentuh data aplikasi lama; status ikon, E2E UI, dan QA fisik tercatat jujur sesuai bukti nyata tanpa klaim berlebihan.",
+      "knownIssues": [
+        "Tampilan ikon aktual pada launcher Samsung A17 5G / One UI dan pratinjau MT Manager / My Files masih berstatus NOT RUN menunggu QA fisik.",
+        "E2E UI penuh APK<->backend pada perangkat/emulator terhadap backend kandidat berstatus NOT RUN / BLOCKED bila tidak ada emulator KVM lokal atau perangkat fisik terhubung; protocol/conformance E2E memakai fixture SYNTHETIC-FIXTURE.",
+        "F-05 [LOW], F-07 [MEDIUM], pesan runtime update source pada This phone, serta lag scroll subagent terdahulu tetap terbuka / NOT VERIFIED di luar ruang lingkup perubahan runtime."
+      ],
+      "tests": {
+        "passed": [
+          "test_vector_drawable_validator.py (8/8)",
+          "test_validate_patch_history.py (12/12) + validate_patch_history.py --check-gradle --check-changelog",
+          "testGithubDebugUnitTest, testPlayDebugUnitTest, testGithubQaUnitTest (56 targeted tests: QaSideBySideVariantTest, PatchHistoryModelTest, PatchHistoryStringsTest, LauncherIconResourceTest, DiagnosticsPrivacyPolicyTest, ModelKeyRulesTest, DiagnosticsDashboardTest)",
+          "lintGithubQa + assembleGithubQa (com.deepshu.mobile.qa / DeepSHU QA, aapt2 0 STRING_TOO_LARGE, apksigner v2 verified)",
+          "conformance:test (DiagnosticsConformanceTest 3/3 + EndpointCatalogueConformanceTest 2/2 vs 8d34742d)"
+        ],
+        "failed": [],
+        "notRun": [
+          "QA perangkat fisik Samsung A17 5G (ikon One UI/App Drawer, pratinjau MT Manager, kombinasi screenshot Diagnostik, offline Yang Baru, 4 kartu UI E2E)."
+        ],
+        "blocked": [
+          "Emulator Android lokal tanpa /dev/kvm pada VM devbox."
+        ]
+      },
+      "evidence": {
+        "branch": "feat/qa-sidebyside-apk-and-e2e",
+        "baseCommit": "52a76f0ae1c55af25b5ce6a78da5dad84c41ca03",
+        "commits": [
+          "52a76f0ae1c55af25b5ce6a78da5dad84c41ca03"
+        ],
+        "ciRuns": [],
+        "issues": [
+          "F-05",
+          "F-07"
+        ],
+        "note": "Kandidat buildId ini belum mengunci commitSha di file aset (CANDIDATE_UNVERIFIED) agar terhindar dari self-reference; pembuktian asal build & SHA-256 APK final dicatat di manifest handoff eksternal."
+      },
+      "artifacts": []
+    },
+    {
       "id": "deepshu-0.25.0-qa-fixes-icon-privacy-buildid",
       "component": "deepshu-apk",
       "version": "0.25.0",
@@ -15,64 +83,79 @@
         "github",
         "play"
       ],
-      "commitSha": "",
+      "commitSha": "52a76f0ae1c55af25b5ce6a78da5dad84c41ca03",
       "candidateLabel": "fix/qa-physical-icon-privacy-buildid",
       "date": "2026-12-27",
-      "status": "QA",
-      "stage": "pushed",
-      "summary": "Memperbaiki ikon APK dan launcher (VectorDrawable bebas STRING_TOO_LARGE), pengaturan privasi & tangkapan layar Diagnostik, pembuktian konservatif identitas build di \"Yang Baru\", dan persiapan E2E terisolasi.",
-      "summaryEn": "Fixes APK and launcher icons (VectorDrawable below AAPT2 STRING_TOO_LARGE cap), adds explicit Diagnostics screenshot/privacy settings, hardens conservative build-identity verification in \"What's New\", and prepares isolated Android-backend E2E.",
+      "status": "PARTIAL",
+      "stage": "tested",
+      "summary": "Memperbaiki resource ikon APK/launcher (VectorDrawable bebas STRING_TOO_LARGE), pengaturan privasi & tangkapan layar Diagnostik, pembuktian konservatif identitas build di \"Yang Baru\", dan persiapan E2E terisolasi.",
+      "summaryEn": "Fixes APK and launcher icon resources (VectorDrawable below AAPT2 STRING_TOO_LARGE cap), adds explicit Diagnostics screenshot/privacy settings, hardens conservative build-identity verification in \"What's New\", and prepares isolated Android-backend E2E.",
       "added": [
         "Pengaturan Pengaturan > Privasi & Tangkapan Layar (privacyMode dan allowDiagnosticsScreenshots) dengan default terlindungi (false).",
         "Status CANDIDATE_UNVERIFIED pada layar \"Yang Baru\" saat label kandidat cocok tetapi commit manifes belum dikunci, GIT_COMMIT kosong, atau worktreeState unknown.",
         "Tes LauncherIconResourceTest, DiagnosticsPrivacyPolicyTest, dan DiagnosticsScreenshotPrivacyTest untuk mengawal ikon APK, FLAG_SECURE jendela Diagnostik, serta identitas build."
       ],
       "fixed": [
-        "Ikon APK & Launcher (QA Samsung A17 5G): Menyederhanakan path VectorDrawable pada ic_launcher_foreground.xml, ic_launcher_monochrome.xml, dan ic_notification_small.xml dari 48-60 KB ke ~5-6.6 KB agar bebas AAPT2 STRING_TOO_LARGE.",
+        "Resource ikon APK & Launcher: Menyederhanakan path VectorDrawable pada ic_launcher_foreground.xml, ic_launcher_monochrome.xml, dan ic_notification_small.xml dari 48-60 KB ke ~5-6.6 KB agar bebas AAPT2 STRING_TOO_LARGE.",
         "Screenshot Diagnostik: Menghormati kombinasi allowDiagnosticsScreenshots && !privacyMode di bottom sheet dan fullscreen Diagnostik (debug & release), sementara layar API key selalu terkunci.",
         "Identitas Build \"Yang Baru\" (Temuan Luna): Jalur commitSha kosong + GIT_COMMIT kosong atau worktreeState unknown tidak pernah lagi menampilkan status VERIFIED."
       ],
       "changed": [
         "Pengujian F-01–F-04, F-06, Patch History 12 bahasa, branding paus putih + rantai putus + gembok merah, dan session/diagnostics tetap dipertahankan."
       ],
-      "impact": "Ikon DeepSHU v1.1 tampil utuh di launcher maupun pratinjau APK, pengguna dapat mengontrol izin tangkapan layar Diagnostik sesuai mode privasi, dan label VERIFIED hanya muncul jika commit benar-benar terbukti.",
+      "impact": "Resource/APK ikon bebas STRING_TOO_LARGE dan preview vektor terverifikasi, sementara tampilan launcher Samsung & pratinjau file manager tetap menunggu QA fisik (audit Luna: PARTIAL).",
       "knownIssues": [
+        "Audit independen Luna (LUNA-QA-FIXES-AUDIT-20261227.zip): PARTIAL karena visual launcher/app drawer & MT Manager belum diuji fisik dan E2E UI penuh belum dijalankan.",
         "F-05 [LOW] dan F-07 [MEDIUM] tetap terbuka di luar cakupan perbaikan QA ini.",
-        "Pesan runtime update source pada tab This phone dan laporan lag scroll subagent terdahulu diklasifikasikan sebagai temuan terpisah (NOT VERIFIED tanpa reproduksi host live).",
-        "QA perangkat fisik Samsung A17 5G pada kandidat ini belum dijalankan (NOT RUN)."
+        "Pesan runtime update source pada tab This phone dan laporan lag scroll subagent terdahulu diklasifikasikan sebagai temuan terpisah (NOT VERIFIED tanpa reproduksi host live)."
       ],
       "tests": {
         "passed": [
           "test_vector_drawable_validator.py (8/8)",
           "test_validate_patch_history.py (11/11) + validate_patch_history.py --check-gradle --check-changelog",
-          "testGithubDebugUnitTest & testPlayDebugUnitTest (PatchHistoryModelTest, PatchHistoryStringsTest, LauncherIconResourceTest, DiagnosticsPrivacyPolicyTest, ModelKeyRulesTest, DiagnosticsDashboardTest)",
-          "lintGithubDebug & lintPlayDebug",
-          "assembleGithubDebug + aapt2 dump xmltree (0 STRING_TOO_LARGE)",
-          "conformance:test (DiagnosticsConformanceTest 3/3 + EndpointCatalogueConformanceTest 2/2 vs fix/qa-e2e-prep)"
+          "fork-build CI 52089801051 (githubDebug 1295 tests 0 fail / 4 skipped; playDebug 995 tests 0 fail / 4 skipped; lintGithubDebug & lintPlayDebug)",
+          "patch-history-check CI 52089826423",
+          "Instrumentation CI 52089803864 (298/298 passed, API 35 KVM)",
+          "conformance:test (DiagnosticsConformanceTest 3/3 + EndpointCatalogueConformanceTest 2/2 vs fix/qa-e2e-prep 8d34742d)"
         ],
         "failed": [],
         "notRun": [
-          "QA perangkat fisik Samsung A17 5G dan pratinjau file manager MT Manager pada APK kandidat baru.",
-          "Reproduksi runtime update source / subagent scroll lag pada host live."
+          "QA perangkat fisik Samsung A17 5G dan pratinjau file manager MT Manager pada APK kandidat ini."
         ],
         "blocked": [
-          "Emulator Android penuh lokal di VM devbox tanpa /dev/kvm (ditutup lewat runner KVM CI Instrumentation)."
+          "Full UI E2E APK<->backend pada audit Luna dan emulator KVM lokal devbox."
         ]
       },
       "evidence": {
         "branch": "fix/qa-physical-icon-privacy-buildid",
         "baseCommit": "ffa1295d4904601f8052ebc84006b174f96b9fbd",
         "commits": [
-          "ffa1295d4904601f8052ebc84006b174f96b9fbd"
+          "ffa1295d4904601f8052ebc84006b174f96b9fbd",
+          "52a76f0ae1c55af25b5ce6a78da5dad84c41ca03"
         ],
-        "ciRuns": [],
+        "ciRuns": [
+          "52089801051",
+          "52089826423",
+          "52089803864"
+        ],
         "issues": [
           "F-05",
           "F-07"
         ],
-        "note": "Kandidat perbaikan QA fisik sebelum audit independen Luna. Hash SHA-256 APK final dicatat di luar APK."
+        "note": "Riwayat historis kandidat 52a76f0a (audit Luna PARTIAL, SHA256 ZIP audit f6acbc17...)."
       },
-      "artifacts": []
+      "artifacts": [
+        {
+          "name": "app-github-debug.apk",
+          "target": "com.deepshu.mobile.debug (githubDebug)",
+          "sha256": "4cfeb23a8e304a57a6428cc9ab8b993464e1581c30a87d42c2502e07bcd0c470"
+        },
+        {
+          "name": "app-github-release-unsigned.apk",
+          "target": "com.deepshu.mobile (githubRelease unsigned)",
+          "sha256": "34e92eaf7365c103a1f11d12f8dccf576fc56727c033b4d7bd87c707299b9d7d"
+        }
+      ]
     },
     {
       "id": "deepshu-0.25.0-integrated-f01-f04-patch-history",

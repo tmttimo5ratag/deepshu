@@ -118,6 +118,11 @@ def validate_catalog(
             if invalid_dists:
                 errors.append(f"{prefix}.distributions memuat flavor tidak dikenal: {sorted(invalid_dists)}")
 
+        app_ids = entry.get("applicationIds")
+        if app_ids is not None:
+            if not isinstance(app_ids, list) or not all(isinstance(a, str) and a.strip() for a in app_ids):
+                errors.append(f"{prefix}.applicationIds jika ada wajib berupa array string package ID non-kosong.")
+
         commit_sha = entry.get("commitSha", "")
         if commit_sha:
             if not isinstance(commit_sha, str) or not COMMIT_SHA_RE.match(commit_sha):

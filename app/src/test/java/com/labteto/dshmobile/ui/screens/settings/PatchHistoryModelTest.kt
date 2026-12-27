@@ -25,6 +25,7 @@ class PatchHistoryModelTest {
         buildId: String = BuildConfig.BUILD_CANDIDATE_ID,
         gitCommit: String = BuildConfig.GIT_COMMIT,
         worktreeState: String = InstalledBuildIdentity.WORKTREE_CLEAN,
+        applicationId: String = "com.deepshu.mobile.qa",
     ) = InstalledBuildIdentity(
         versionName = BuildConfig.VERSION_NAME,
         versionCode = BuildConfig.VERSION_CODE,
@@ -32,6 +33,7 @@ class PatchHistoryModelTest {
         buildId = buildId,
         gitCommit = gitCommit,
         worktreeState = worktreeState,
+        applicationId = applicationId,
     )
 
     @Test
@@ -44,17 +46,24 @@ class PatchHistoryModelTest {
                     distribution = flavor,
                     gitCommit = "0123456789abcdef0123456789abcdef01234567",
                     worktreeState = InstalledBuildIdentity.WORKTREE_CLEAN,
+                    applicationId = "com.deepshu.mobile.qa",
                 ),
             ) as PatchHistoryLoadState.Loaded
             assertEquals(PatchHistoryIdentityStatus.CANDIDATE_UNVERIFIED, unpinnedCandidate.identityStatus)
             assertEquals(
-                listOf("deepshu-0.25.0-qa-fixes-icon-privacy-buildid"),
+                listOf("deepshu-0.25.0-qa-sidebyside-20261227"),
                 unpinnedCandidate.currentEntries.map { it.id },
+            )
+            val current = unpinnedCandidate.currentEntries.single()
+            assertFalse(
+                "Entri QA aktif tidak boleh mengklaim tampilan launcher sudah lolos tanpa bukti fisik",
+                current.impact.contains("tampil utuh di launcher", ignoreCase = true),
             )
             assertTrue(
                 "Entri kandidat 0.25.0 lain harus masuk otherEntries",
                 unpinnedCandidate.otherEntries.map { it.id }.containsAll(
                     listOf(
+                        "deepshu-0.25.0-qa-fixes-icon-privacy-buildid",
                         "deepshu-0.25.0-integrated-f01-f04-patch-history",
                         "deepshu-0.25.0-patch-history-v1",
                         "deepshu-0.25.0-branding-v1.1-r2-qa",
@@ -66,18 +75,34 @@ class PatchHistoryModelTest {
             assertNotNull(unpinnedCandidate.releasesUrl)
             assertTrue(unpinnedCandidate.releasesUrl!!.startsWith("https://github.com/"))
 
+            // Legacy APK package IDs (com.deepshu.mobile / .debug) must NOT match QA-only entry.
+            for (legacyPkg in listOf("com.deepshu.mobile", "com.deepshu.mobile.debug", "")) {
+                val legacyAttempt = PatchHistoryParser.loadFromJson(
+                    rawJson = raw,
+                    installedIdentity = activeBuildIdentity(
+                        distribution = flavor,
+                        gitCommit = "0123456789abcdef0123456789abcdef01234567",
+                        worktreeState = InstalledBuildIdentity.WORKTREE_CLEAN,
+                        applicationId = legacyPkg,
+                    ),
+                ) as PatchHistoryLoadState.Loaded
+                assertEquals(PatchHistoryIdentityStatus.NO_MATCH, legacyAttempt.identityStatus)
+                assertTrue(legacyAttempt.currentEntries.isEmpty())
+            }
+
             val pinnedVerified = PatchHistoryParser.loadFromJson(
                 rawJson = raw,
                 installedIdentity = activeBuildIdentity(
                     distribution = flavor,
-                    buildId = "deepshu-0.25.0-integrated-f01-f04-patch-history",
-                    gitCommit = "ffa1295d4904601f8052ebc84006b174f96b9fbd",
+                    buildId = "deepshu-0.25.0-qa-fixes-icon-privacy-buildid",
+                    gitCommit = "52a76f0ae1c55af25b5ce6a78da5dad84c41ca03",
                     worktreeState = InstalledBuildIdentity.WORKTREE_CLEAN,
+                    applicationId = "com.deepshu.mobile.debug",
                 ),
             ) as PatchHistoryLoadState.Loaded
             assertEquals(PatchHistoryIdentityStatus.VERIFIED, pinnedVerified.identityStatus)
             assertEquals(
-                listOf("deepshu-0.25.0-integrated-f01-f04-patch-history"),
+                listOf("deepshu-0.25.0-qa-fixes-icon-privacy-buildid"),
                 pinnedVerified.currentEntries.map { it.id },
             )
         }
@@ -201,7 +226,7 @@ class PatchHistoryModelTest {
 
         assertEquals(PatchHistoryIdentityStatus.NO_MATCH, playMismatch.identityStatus)
         assertTrue(playMismatch.currentEntries.isEmpty())
-        assertEquals(5, playMismatch.otherEntries.size)
+        assertEquals(6, playMismatch.otherEntries.size)
     }
 
     @Test
@@ -219,7 +244,7 @@ class PatchHistoryModelTest {
 
         assertEquals(PatchHistoryIdentityStatus.UNAVAILABLE, loaded.identityStatus)
         assertTrue("currentEntries wajib kosong saat identitas tidak tersedia", loaded.currentEntries.isEmpty())
-        assertEquals(5, loaded.otherEntries.size)
+        assertEquals(6, loaded.otherEntries.size)
 
         // Bahkan jika gitCommit ada namun buildId kosong (env tanpa BUILD_CANDIDATE_ID) -> tetap UNAVAILABLE
         val gitOnlyNoBuildId = PatchHistoryParser.loadFromJson(
@@ -311,7 +336,7 @@ class PatchHistoryModelTest {
 
         assertEquals(PatchHistoryIdentityStatus.MODIFIED_WORKTREE, dirtyState.identityStatus)
         assertEquals(
-            listOf("deepshu-0.25.0-qa-fixes-icon-privacy-buildid"),
+            listOf("deepshu-0.25.0-qa-sidebyside-20261227"),
             dirtyState.currentEntries.map { it.id },
         )
     }

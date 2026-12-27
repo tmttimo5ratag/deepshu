@@ -94,9 +94,11 @@ class DshNotifications @Inject constructor(
     ) {
         if (!canPost()) return
         val open = Intent(context, MainActivity::class.java).apply {
+            `package` = context.packageName
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             if (sessionId != null) {
-                data = android.net.Uri.parse("dshmobile://host/current/session/$sessionId")
+                val scheme = if (context.packageName.endsWith(".qa")) "dshmobile-qa" else "dshmobile"
+                data = android.net.Uri.parse("$scheme://host/current/session/$sessionId")
                 putExtra(EXTRA_SESSION_ID, sessionId)
             }
         }

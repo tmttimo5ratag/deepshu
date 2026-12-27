@@ -55,6 +55,9 @@ jobs:
       - name: App unit tests (playDebug)
         run: ./gradlew :app:testPlayDebugUnitTest --no-daemon
 
+      - name: App unit tests (githubQa)
+        run: ./gradlew :app:testGithubQaUnitTest --no-daemon
+
       - name: Compile androidTest sources (instrumentation gate)
         # SheetScreenshotTest and HoldGestureTest never ran in CI: no workflow referenced androidTest
         # at all, so an androidTest source that does not compile shipped unnoticed. A device is not
@@ -76,6 +79,7 @@ jobs:
               'mock-harness:test': 'mock-harness/build/test-results/test',
               'app:testGithubDebugUnitTest': 'app/build/test-results/testGithubDebugUnitTest',
               'app:testPlayDebugUnitTest': 'app/build/test-results/testPlayDebugUnitTest',
+              'app:testGithubQaUnitTest': 'app/build/test-results/testGithubQaUnitTest',
           }
           grand = {'tests': 0, 'failures': 0, 'errors': 0, 'skipped': 0}
           for name, root in roots.items():
@@ -101,11 +105,10 @@ jobs:
           print('TOTAL tests=%d failures=%d errors=%d skipped=%d' % (grand['tests'], grand['failures'], grand['errors'], grand['skipped']))
           PY
 
-      - name: Lint (both distributions)
+      - name: Lint (all target variants)
         # The repo already pins MissingTranslation/ImpliedQuantity to error in app/build.gradle.kts,
-        # so lint is a real gate here, not a style report. Both flavours are linted because the
-        # github and play distributions differ in manifest and updater code.
-        run: ./gradlew :app:lintGithubDebug :app:lintPlayDebug --no-daemon
+        # so lint is a real gate here, not a style report. Lint debug distributions and the qa variant.
+        run: ./gradlew :app:lintGithubDebug :app:lintPlayDebug :app:lintGithubQa --no-daemon
 
       - name: Fail when lint did not actually run
         # Same anti-false-green rule as the test gate: lint that produced no report is not a pass.
@@ -116,6 +119,7 @@ jobs:
           roots = {
               'lintGithubDebug': 'app/build/reports/lint-results-githubDebug.xml',
               'lintPlayDebug': 'app/build/reports/lint-results-playDebug.xml',
+              'lintGithubQa': 'app/build/reports/lint-results-githubQa.xml',
           }
           for name, path in roots.items():
               if not glob.glob(path):
@@ -125,6 +129,9 @@ jobs:
 
       - name: Build github debug APK
         run: ./gradlew :app:assembleGithubDebug --no-daemon
+
+      - name: Build github QA side-by-side signed APK
+        run: ./gradlew :app:assembleGithubQa --no-daemon
 
       - name: Build github release APK (unsigned, no signing, no secrets)
         run: ./gradlew :app:assembleGithubRelease --no-daemon
@@ -143,6 +150,7 @@ jobs:
           name: deepshu-build
           path: |
             app/build/outputs/apk/github/debug/app-github-debug.apk
+            app/build/outputs/apk/github/qa/app-github-qa.apk
             app/build/outputs/apk/github/release/app-github-release-unsigned.apk
             ${{ runner.temp }}/SHA256SUMS.txt
             app/build/reports/tests/**
@@ -150,6 +158,8 @@ jobs:
             app/build/reports/lint-results-githubDebug.xml
             app/build/reports/lint-results-playDebug.html
             app/build/reports/lint-results-playDebug.xml
+            app/build/reports/lint-results-githubQa.html
+            app/build/reports/lint-results-githubQa.xml
           if-no-files-found: warn
 
   # Conformance is NOT run on regular CI: it needs a prebuilt harness checkout

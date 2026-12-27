@@ -169,7 +169,7 @@
                 <data
                     android:host="host"
                     android:pathPrefix="/"
-                    android:scheme="dshmobile" />
+                    android:scheme="${dshDeepLinkScheme}" />
             </intent-filter>
         </activity>
 

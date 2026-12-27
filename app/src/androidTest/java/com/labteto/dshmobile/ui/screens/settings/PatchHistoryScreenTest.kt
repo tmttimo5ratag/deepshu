@@ -270,4 +270,55 @@ class PatchHistoryScreenTest {
 
         compose.onNodeWithText(str(R.string.patch_history_invalid_title)).assertIsDisplayed()
     }
+
+    @Test
+    fun qaApplicationIdBadgeAndConservativeIdentityRenderCleanly() {
+        val qaCatalog = """
+            {
+              "schemaVersion": 1,
+              "component": "deepshu-apk",
+              "entries": [
+                {
+                  "id": "qa-cand",
+                  "component": "deepshu-apk",
+                  "version": "0.25.0",
+                  "versionCode": 2500,
+                  "buildId": "deepshu-0.25.0-qa-sidebyside-20261227",
+                  "distributions": ["github"],
+                  "applicationIds": ["com.deepshu.mobile.qa"],
+                  "commitSha": "",
+                  "date": "2026-12-27",
+                  "status": "QA",
+                  "stage": "pushed",
+                  "summary": "Ringkasan QA berdampingan.",
+                  "summaryEn": "Side-by-side QA summary."
+                }
+              ]
+            }
+        """.trimIndent()
+
+        compose.setContent {
+            DshTheme {
+                PatchHistoryDialog(
+                    onDismiss = {},
+                    installedIdentity = InstalledBuildIdentity(
+                        versionName = "0.25.0",
+                        versionCode = 2500,
+                        distribution = "github",
+                        buildId = "deepshu-0.25.0-qa-sidebyside-20261227",
+                        gitCommit = "0123456789abcdef0123456789abcdef01234567",
+                        worktreeState = InstalledBuildIdentity.WORKTREE_CLEAN,
+                        applicationId = "com.deepshu.mobile.qa",
+                    ),
+                    rawJsonOverride = qaCatalog,
+                )
+            }
+        }
+        compose.waitForIdle()
+
+        compose.onNodeWithText("com.deepshu.mobile.qa").assertIsDisplayed()
+        compose.onNodeWithText(str(R.string.patch_history_identity_candidate_title)).assertIsDisplayed()
+        compose.onNodeWithText(str(R.string.patch_history_identity_verified)).assertDoesNotExist()
+        compose.onNodeWithText(expectedSummary("Ringkasan QA berdampingan.", "Side-by-side QA summary.")).assertIsDisplayed()
+    }
 }

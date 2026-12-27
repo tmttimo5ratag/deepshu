@@ -168,6 +168,81 @@ cat "$C08_REPORT"
 # A MISSING/EMPTY/INVALID result above is reported, not a job failure and not a
 # visual-acceptance pass: the suite exit code below is untouched.
 
+echo "=== side-by-side QA install & All Apps launcher drawer check ==="
+SIDEBYSIDE_LOG="$EVIDENCE/side-by-side-install.txt"
+SIDEBYSIDE_RC=0
+QA_APK="app/build/outputs/apk/github/qa/app-github-qa.apk"
+{
+    echo "qa_apk=$QA_APK"
+    if [ ! -f "$QA_APK" ]; then
+        ./gradlew :app:assembleGithubQa --no-daemon || SIDEBYSIDE_RC=$?
+    fi
+    echo "--- pre-install packages ---"
+    adb shell pm list packages com.deepshu || true
+
+    # Write a sentinel inside the already-installed debug app's private storage to prove
+    # side-by-side QA installation neither overwrites nor clears existing app data.
+    adb shell run-as "$APP_ID" sh -c 'mkdir -p files && printf "LEGACY_DEBUG_INTACT" > files/.sidebyside_sentinel'
+    echo "--- installing app-github-qa.apk alongside $APP_ID (without uninstalling debug) ---"
+    adb install -r "$QA_APK" || SIDEBYSIDE_RC=$?
+
+    echo "--- post-install packages ---"
+    PKGS="$(adb shell pm list packages com.deepshu | tr -d '\r')"
+    echo "$PKGS"
+    echo "$PKGS" | grep -q "^package:com.deepshu.mobile.debug$" || SIDEBYSIDE_RC=1
+    echo "$PKGS" | grep -q "^package:com.deepshu.mobile.qa$" || SIDEBYSIDE_RC=1
+
+    # Launch both apps sequentially and verify separate sandboxes.
+    adb shell am start -W -n "com.deepshu.mobile.debug/com.labteto.dshmobile.MainActivity" || SIDEBYSIDE_RC=$?
+    sleep 1
+    adb shell am start -W -n "com.deepshu.mobile.qa/com.labteto.dshmobile.MainActivity" || SIDEBYSIDE_RC=$?
+    sleep 2
+    adb exec-out screencap -p > "$EVIDENCE/sheets/07-qa-sidebyside-running.png" 2>/dev/null || true
+
+    adb shell run-as com.deepshu.mobile.qa sh -c 'mkdir -p files && printf "QA_SANDBOX_ISOLATED" > files/.qa_sentinel' || SIDEBYSIDE_RC=$?
+    DEBUG_SENTINEL="$(adb shell run-as com.deepshu.mobile.debug cat files/.sidebyside_sentinel 2>/dev/null | tr -d '\r')"
+    DEBUG_SEES_QA="$(adb shell run-as com.deepshu.mobile.debug cat files/.qa_sentinel 2>/dev/null || echo ABSENT)"
+    QA_SEES_DEBUG="$(adb shell run-as com.deepshu.mobile.qa cat files/.sidebyside_sentinel 2>/dev/null || echo ABSENT)"
+    echo "debug_sentinel=$DEBUG_SENTINEL"
+    echo "debug_sees_qa=$DEBUG_SEES_QA"
+    echo "qa_sees_debug=$QA_SEES_DEBUG"
+    [ "$DEBUG_SENTINEL" = "LEGACY_DEBUG_INTACT" ] || SIDEBYSIDE_RC=1
+    echo "$DEBUG_SEES_QA" | grep -q "ABSENT" || SIDEBYSIDE_RC=1
+    echo "$QA_SEES_DEBUG" | grep -q "ABSENT" || SIDEBYSIDE_RC=1
+
+    # Capture Pixel Launcher All Apps drawer confirming DeepSHU QA icon entry is present.
+    adb shell input keyevent KEYCODE_HOME
+    sleep 2
+    WM_OUT="$(adb shell wm size | tr -d '\r' | sed -n 's/.*Physical size: \([0-9]*\)x\([0-9]*\).*/\1 \2/p' | head -n 1)"
+    W="${WM_OUT%% *}"; H="${WM_OUT##* }"
+    W="${W:-1080}"; H="${H:-2400}"
+    MID_X=$((W / 2))
+    Y_START=$((H * 70 / 100))
+    Y_END=$((H * 15 / 100))
+    adb shell input swipe "$MID_X" "$Y_START" "$MID_X" "$Y_END" 450
+    sleep 2
+    FOUND_QA="false"
+    for scroll in 1 2 3; do
+        DUMP="$(adb exec-out uiautomator dump /dev/tty 2>/dev/null || true)"
+        if echo "$DUMP" | grep -qE "DeepSHU QA|DeepSHU"; then
+            FOUND_QA="true"
+            echo "$DUMP" | tr '<' '\n' | grep -E "DeepSHU|com\.deepshu" | head -n 20 > "$EVIDENCE/launcher-drawer-nodes.txt" || true
+            break
+        fi
+        if [ "$scroll" -eq 1 ]; then
+            adb shell input keyevent 284 || true
+            sleep 1
+        fi
+        adb shell input swipe "$MID_X" "$((H * 65 / 100))" "$MID_X" "$((H * 30 / 100))" 400
+        sleep 1
+    done
+    echo "launcher_drawer_found=$FOUND_QA"
+    adb exec-out screencap -p > "$EVIDENCE/sheets/03b-os-launcher-apps-qa.png" 2>/dev/null || true
+    echo "SIDEBYSIDE_EXIT=$SIDEBYSIDE_RC"
+} > "$SIDEBYSIDE_LOG" 2>&1
+cat "$SIDEBYSIDE_LOG"
+echo "SIDEBYSIDE_EXIT=$SIDEBYSIDE_RC" > "$EVIDENCE/sidebyside-exit.txt"
+
 echo "=== post-run device state ==="
 adb logcat -d -v threadtime > "$EVIDENCE/logcat.txt" 2>&1 || true
 adb logcat -d -v threadtime '*:E' > "$EVIDENCE/logcat-errors.txt" 2>&1 || true
@@ -177,9 +252,10 @@ ls -l "$EVIDENCE"
 
 # Hand the real rc back to the workflow: the verify step turns either one into a failed
 # job (unless the XML is clean AND both rcs are 0), so nothing is hidden by this script.
-if [ "$QWF_REPEAT_RC" -ne 0 ] || [ "$PRIORITY_RC" -ne 0 ] || [ "$FULL_RC" -ne 0 ]; then
-    echo "INSTRUMENTATION_EXIT=$(( QWF_REPEAT_RC != 0 ? QWF_REPEAT_RC : ( PRIORITY_RC != 0 ? PRIORITY_RC : FULL_RC ) ))"
-    exit "$(( QWF_REPEAT_RC != 0 ? QWF_REPEAT_RC : ( PRIORITY_RC != 0 ? PRIORITY_RC : FULL_RC ) ))"
+if [ "$QWF_REPEAT_RC" -ne 0 ] || [ "$PRIORITY_RC" -ne 0 ] || [ "$FULL_RC" -ne 0 ] || [ "$SIDEBYSIDE_RC" -ne 0 ]; then
+    FINAL_RC=$(( QWF_REPEAT_RC != 0 ? QWF_REPEAT_RC : ( PRIORITY_RC != 0 ? PRIORITY_RC : ( FULL_RC != 0 ? FULL_RC : SIDEBYSIDE_RC ) ) ))
+    echo "INSTRUMENTATION_EXIT=$FINAL_RC"
+    exit "$FINAL_RC"
 fi
 echo "INSTRUMENTATION_EXIT=0"
 exit 0

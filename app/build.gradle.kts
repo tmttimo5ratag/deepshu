@@ -46,7 +46,7 @@ val dshGitCommit: String = System.getenv("DSH_GIT_COMMIT")?.trim()?.lowercase()
     ?: gitMetadataOutput("rev-parse", "HEAD")?.lowercase()?.takeIf { gitSha40Regex.matches(it) }
     ?: ""
 
-val dshDefaultBuildCandidateId = "deepshu-0.25.0-qa-fixes-icon-privacy-buildid"
+val dshDefaultBuildCandidateId = "deepshu-0.25.0-qa-sidebyside-20261227"
 val dshBuildCandidateId: String = System.getenv("DSH_BUILD_CANDIDATE_ID")?.trim()
     ?: (findProperty("dshBuildCandidateId") as? String)?.trim()
     ?: if (dshVersionName == dshDefaultVersionName && dshGitCommit.isNotEmpty()) dshDefaultBuildCandidateId else ""
@@ -72,6 +72,7 @@ android {
         buildConfigField("String", "BUILD_CANDIDATE_ID", "\"${escapeBuildConfigString(dshBuildCandidateId)}\"")
         buildConfigField("String", "GIT_COMMIT", "\"${escapeBuildConfigString(dshGitCommit)}\"")
         buildConfigField("String", "GIT_WORKTREE_STATE", "\"${escapeBuildConfigString(dshGitWorktreeState)}\"")
+        manifestPlaceholders["dshDeepLinkScheme"] = "dshmobile"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
     }
@@ -100,16 +101,6 @@ android {
         }
     }
 
-    buildTypes {
-        debug {
-            applicationIdSuffix = ".debug"
-        }
-        release {
-            isMinifyEnabled = false
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-        }
-    }
-
     // Optional release signing: provide DSH_KEYSTORE / DSH_KEYSTORE_PASSWORD /
     // DSH_KEY_ALIAS / DSH_KEY_PASSWORD (env vars, e.g. from GitHub secrets).
     // Signing activates only when the keystore file actually exists, so a
@@ -123,8 +114,32 @@ android {
                 keyAlias = System.getenv("DSH_KEY_ALIAS")
                 keyPassword = System.getenv("DSH_KEY_PASSWORD")
             }
-            buildTypes.getByName("release") {
-                signingConfig = signingConfigs.getByName("release")
+        }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+        }
+        // Isolated side-by-side QA variant (`com.deepshu.mobile.qa`, display name "DeepSHU QA") so
+        // physical-device testing never requires uninstalling or overwriting `com.deepshu.mobile` or
+        // `com.deepshu.mobile.debug`. Signed with release keystore when provided, else debug keystore.
+        create("qa") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".qa"
+            matchingFallbacks += listOf("debug")
+            manifestPlaceholders["dshDeepLinkScheme"] = "dshmobile-qa"
+            val releaseSigning = signingConfigs.findByName("release")
+            if (releaseSigning != null) {
+                signingConfig = releaseSigning
+            }
+        }
+        release {
+            isMinifyEnabled = false
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            val releaseSigning = signingConfigs.findByName("release")
+            if (releaseSigning != null) {
+                signingConfig = releaseSigning
             }
         }
     }
@@ -292,4 +307,6 @@ dependencies {
     androidTestImplementation(libs.androidx.window.testing)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+    "qaImplementation"(libs.androidx.compose.ui.tooling)
+    "qaImplementation"(libs.androidx.compose.ui.test.manifest)
 }
