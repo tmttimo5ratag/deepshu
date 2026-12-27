@@ -182,7 +182,8 @@ QA_APK="app/build/outputs/apk/github/qa/app-github-qa.apk"
 
     # Write a sentinel inside the already-installed debug app's private storage to prove
     # side-by-side QA installation neither overwrites nor clears existing app data.
-    adb shell run-as "$APP_ID" sh -c 'mkdir -p files && printf "LEGACY_DEBUG_INTACT" > files/.sidebyside_sentinel'
+    adb shell "run-as $APP_ID mkdir -p files" || SIDEBYSIDE_RC=$?
+    adb shell "run-as $APP_ID sh -c 'printf LEGACY_DEBUG_INTACT > files/.sidebyside_sentinel'" || SIDEBYSIDE_RC=$?
     echo "--- installing app-github-qa.apk alongside $APP_ID (without uninstalling debug) ---"
     adb install -r "$QA_APK" || SIDEBYSIDE_RC=$?
 
@@ -199,14 +200,18 @@ QA_APK="app/build/outputs/apk/github/qa/app-github-qa.apk"
     sleep 2
     adb exec-out screencap -p > "$EVIDENCE/sheets/07-qa-sidebyside-running.png" 2>/dev/null || true
 
-    adb shell run-as com.deepshu.mobile.qa sh -c 'mkdir -p files && printf "QA_SANDBOX_ISOLATED" > files/.qa_sentinel' || SIDEBYSIDE_RC=$?
+    adb shell "run-as com.deepshu.mobile.qa mkdir -p files" || SIDEBYSIDE_RC=$?
+    adb shell "run-as com.deepshu.mobile.qa sh -c 'printf QA_SANDBOX_ISOLATED > files/.qa_sentinel'" || SIDEBYSIDE_RC=$?
     DEBUG_SENTINEL="$(adb shell run-as com.deepshu.mobile.debug cat files/.sidebyside_sentinel 2>/dev/null | tr -d '\r')"
+    QA_SENTINEL="$(adb shell run-as com.deepshu.mobile.qa cat files/.qa_sentinel 2>/dev/null | tr -d '\r')"
     DEBUG_SEES_QA="$(adb shell run-as com.deepshu.mobile.debug cat files/.qa_sentinel 2>/dev/null || echo ABSENT)"
     QA_SEES_DEBUG="$(adb shell run-as com.deepshu.mobile.qa cat files/.sidebyside_sentinel 2>/dev/null || echo ABSENT)"
     echo "debug_sentinel=$DEBUG_SENTINEL"
+    echo "qa_sentinel=$QA_SENTINEL"
     echo "debug_sees_qa=$DEBUG_SEES_QA"
     echo "qa_sees_debug=$QA_SEES_DEBUG"
     [ "$DEBUG_SENTINEL" = "LEGACY_DEBUG_INTACT" ] || SIDEBYSIDE_RC=1
+    [ "$QA_SENTINEL" = "QA_SANDBOX_ISOLATED" ] || SIDEBYSIDE_RC=1
     echo "$DEBUG_SEES_QA" | grep -q "ABSENT" || SIDEBYSIDE_RC=1
     echo "$QA_SEES_DEBUG" | grep -q "ABSENT" || SIDEBYSIDE_RC=1
 
