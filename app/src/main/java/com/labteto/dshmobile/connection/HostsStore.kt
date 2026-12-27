@@ -66,6 +66,8 @@ class HostsStore @Inject constructor(
         val DICTATION_LANGUAGE = stringPreferencesKey("dictation_language")
         val DICTATION_NOTICE_SEEN = booleanPreferencesKey("dictation_notice_seen")
         val BALANCE_CURRENCY = stringPreferencesKey("balance_currency")
+        val PRIVACY_MODE = booleanPreferencesKey("privacy_mode")
+        val ALLOW_DIAGNOSTICS_SCREENSHOTS = booleanPreferencesKey("allow_diagnostics_screenshots")
     }
 
     private val hostsSerializer = ListSerializer(HostConfig.serializer())
@@ -117,6 +119,8 @@ class HostsStore @Inject constructor(
             dictationLanguage = prefs[Keys.DICTATION_LANGUAGE],
             dictationNoticeSeen = prefs[Keys.DICTATION_NOTICE_SEEN] ?: false,
             balanceCurrency = BalanceCurrency.normalize(prefs[Keys.BALANCE_CURRENCY]),
+            privacyMode = prefs[Keys.PRIVACY_MODE] ?: false,
+            allowDiagnosticsScreenshots = prefs[Keys.ALLOW_DIAGNOSTICS_SCREENSHOTS] ?: false,
         )
     }
 
@@ -330,6 +334,8 @@ class HostsStore @Inject constructor(
             next.dictationLanguage?.let { prefs[Keys.DICTATION_LANGUAGE] = it } ?: prefs.remove(Keys.DICTATION_LANGUAGE)
             prefs[Keys.DICTATION_NOTICE_SEEN] = next.dictationNoticeSeen
             prefs[Keys.BALANCE_CURRENCY] = BalanceCurrency.normalize(next.balanceCurrency)
+            prefs[Keys.PRIVACY_MODE] = next.privacyMode
+            prefs[Keys.ALLOW_DIAGNOSTICS_SCREENSHOTS] = next.allowDiagnosticsScreenshots
             next.localeOverride?.let { prefs[Keys.LOCALE] = it } ?: prefs.remove(Keys.LOCALE)
         }
     }

@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalDensity
 import com.labteto.dshmobile.ui.adaptive.ListControl
 import com.labteto.dshmobile.ui.adaptive.TabletopSplit
 import com.labteto.dshmobile.connection.AppSettings
+import com.labteto.dshmobile.connection.allowsDiagnosticsScreenshots
 import com.labteto.dshmobile.ui.media.sampleSizeFor
 import com.labteto.dshmobile.ui.rememberHostsStore
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -757,6 +758,8 @@ fun ChatScreen(
     diagnosticsId?.let { target ->
         androidx.compose.runtime.key(hostKey, currentSessionId, target) {
             DiagnosticsSheet(store, hostKey, target, target == currentSessionId && currentSubagent == null,
+                allowCapture = appSettings.allowsDiagnosticsScreenshots(),
+                privacyMode = appSettings.privacyMode,
                 onTarget = { next -> diagnosticsId = next },
                 onDismiss = { diagnosticsId = null },
                 onDraft = { proposal ->

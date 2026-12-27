@@ -153,10 +153,14 @@ def validate_vector_drawable(source: str | Path) -> tuple[bool, dict]:
 
     fills = []
     empty = []
+    oversize = []
+    max_path_chars = 32000
     for i, p in enumerate(paths):
         data = (p.get(ANDROID + "pathData") or "").strip()
         if not data:
             empty.append(i)
+        elif len(data) >= max_path_chars:
+            oversize.append((i, len(data)))
         fill = p.get(ANDROID + "fillColor")
         if not fill:
             info["errors"].append(f"path {i} has no android:fillColor")
@@ -164,6 +168,8 @@ def validate_vector_drawable(source: str | Path) -> tuple[bool, dict]:
             fills.append(fill)
     if empty:
         info["errors"].append(f"empty android:pathData at path index {empty}")
+    if oversize:
+        info["errors"].append(f"oversize android:pathData (>= {max_path_chars} chars, risks AAPT2 STRING_TOO_LARGE) at {oversize}")
 
     info["fills"] = sorted(set(fills))
     info["max_path_data_chars"] = max(len((p.get(ANDROID + "pathData") or "")) for p in paths)

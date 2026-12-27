@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_settings_title">गोपनीयता और स्क्रीनशॉट</string>
+    <string name="privacy_mode_title">गोपनीयता मोड</string>
+    <string name="privacy_mode_hint">ऐप में स्क्रीनशॉट, स्क्रीन रिकॉर्डिंग और रीसेंट पूर्वावलोकन ब्लॉक करता है। API कुंजी स्क्रीन हमेशा सुरक्षित रहती हैं।</string>
+    <string name="privacy_diag_screenshots_title">डायग्नोस्टिक्स स्क्रीनशॉट की अनुमति दें</string>
+    <string name="privacy_diag_screenshots_hint">गोपनीयता मोड बंद होने पर डायग्नोस्टिक्स स्क्रीनशॉट की अनुमति देता है। डिफ़ॉल्ट रूप से बंद।</string>
+    <string name="privacy_diag_screenshots_overridden_hint">गोपनीयता मोड चालू होने से ओवरराइड: डायग्नोस्टिक्स स्क्रीनशॉट ब्लॉक रहेंगे।</string>
+</resources>

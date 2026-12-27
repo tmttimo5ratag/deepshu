@@ -127,4 +127,22 @@ data class AppSettings(
      * it is off the app asks nobody for exchange rates. Per device.
      */
     val balanceCurrency: String = BalanceCurrency.OFF,
+    /**
+     * Privacy Mode: blocks screenshots, screen recordings and Recents previews across app windows
+     * (including Diagnostics and "Yang Baru"). Secret-entry screens remain protected regardless.
+     */
+    val privacyMode: Boolean = false,
+    /**
+     * Allows screenshots and screen recordings on the Diagnostics bottom sheet and fullscreen page
+     * when [privacyMode] is false. Off by default so diagnostics telemetry stays private unless
+     * explicitly permitted by the user.
+     */
+    val allowDiagnosticsScreenshots: Boolean = false,
 )
+
+/**
+ * Whether Diagnostics windows may be captured under the current user privacy configuration.
+ * Secrets (API keys, private clone tokens) remain protected separately regardless of this flag.
+ */
+fun AppSettings.allowsDiagnosticsScreenshots(): Boolean =
+    allowDiagnosticsScreenshots && !privacyMode

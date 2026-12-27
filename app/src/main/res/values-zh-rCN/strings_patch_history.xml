@@ -50,4 +50,7 @@
     <string name="patch_history_identity_dirty_title">本地构建包含未提交改动</string>
     <string name="patch_history_identity_dirty_body">此 APK 基于候选 %1$s 的已修改工作区 (dirty) 编译而成，实际内容可能与下方记录存在差异。</string>
     <string name="patch_history_build_meta">构建 ID: %1$s · 发行渠道: %2$s</string>
+    <string name="patch_history_identity_candidate_badge">候选标签匹配（提交未完整验证）</string>
+    <string name="patch_history_identity_candidate_title">候选标签匹配: 构建提交身份尚未完整验证</string>
+    <string name="patch_history_identity_candidate_body">版本 %1$s (%2$d)、%3$s 分发版及候选 ID (%4$s) 一致，但无法完整证明所属提交（APK 提交：%5$s，工作区：%6$s，清单未锁定提交）。</string>
 </resources>

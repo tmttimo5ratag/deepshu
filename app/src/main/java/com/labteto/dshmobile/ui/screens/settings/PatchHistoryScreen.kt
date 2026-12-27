@@ -71,6 +71,7 @@ private fun readPatchHistoryAsset(context: Context): String? = try {
 @Composable
 fun PatchHistoryDialog(
     onDismiss: () -> Unit,
+    protect: Boolean = false,
     installedIdentity: InstalledBuildIdentity = InstalledBuildIdentity(
         versionName = BuildConfig.VERSION_NAME,
         versionCode = BuildConfig.VERSION_CODE,
@@ -95,6 +96,9 @@ fun PatchHistoryDialog(
     var showOtherVersions by rememberSaveable { mutableStateOf(false) }
 
     DsFullScreenDialog(onDismissRequest = onDismiss) {
+        if (protect) {
+            com.labteto.dshmobile.ui.components.SecureContent()
+        }
         DsTopBar(
             title = stringResource(R.string.patch_history_title),
             subtitle = stringResource(
@@ -152,6 +156,10 @@ fun PatchHistoryDialog(
                             PatchHistoryIdentityStatus.VERIFIED -> DsPill(
                                 text = stringResource(R.string.patch_history_identity_verified),
                                 selected = true,
+                            )
+                            PatchHistoryIdentityStatus.CANDIDATE_UNVERIFIED -> DsPill(
+                                text = stringResource(R.string.patch_history_identity_candidate_badge),
+                                warn = true,
                             )
                             PatchHistoryIdentityStatus.MODIFIED_WORKTREE -> DsPill(
                                 text = stringResource(R.string.patch_history_identity_dirty_badge),
@@ -237,6 +245,35 @@ fun PatchHistoryDialog(
                                     state.installedIdentity.distribution,
                                 ),
                             )
+                        }
+
+                        PatchHistoryIdentityStatus.CANDIDATE_UNVERIFIED -> {
+                            item {
+                                val shortCommit = state.installedIdentity.gitCommit.trim().take(7).ifBlank { "-" }
+                                val worktreeLabel = state.installedIdentity.worktreeState.trim().ifBlank {
+                                    InstalledBuildIdentity.WORKTREE_UNKNOWN
+                                }
+                                StatusMessageCard(
+                                    title = stringResource(R.string.patch_history_identity_candidate_title),
+                                    body = stringResource(
+                                        R.string.patch_history_identity_candidate_body,
+                                        state.installedVersionName,
+                                        state.installedVersionCode,
+                                        state.installedIdentity.distribution,
+                                        state.installedIdentity.buildId.ifBlank { "-" },
+                                        shortCommit,
+                                        worktreeLabel,
+                                    ),
+                                )
+                            }
+                            items(state.currentEntries, key = { it.id }) { entry ->
+                                PatchHistoryEntryCard(
+                                    entry = entry,
+                                    languageTag = languageTag,
+                                    isInstalledBuild = true,
+                                    isModifiedWorktree = false,
+                                )
+                            }
                         }
 
                         PatchHistoryIdentityStatus.MODIFIED_WORKTREE -> {

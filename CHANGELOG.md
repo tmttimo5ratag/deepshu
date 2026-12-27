@@ -5,7 +5,25 @@ All notable changes to DeepSHU are documented here. Format based on
 
 ## [Unreleased]
 
-### [0.25.0] - 2026-12-26 | `feat/integrate-f01-f04-patch-history-build-id` (`deepshu-0.25.0-integrated-f01-f04-patch-history`) | Status: QA | Tahap: pushed
+### [0.25.0] - 2026-12-27 | `fix/qa-physical-icon-privacy-buildid` (`deepshu-0.25.0-qa-fixes-icon-privacy-buildid`) | Status: QA | Tahap: pushed
+
+**Komponen**: `deepshu-apk` (`versionName`: `0.25.0`, `versionCode`: `2500`, `buildId`: `deepshu-0.25.0-qa-fixes-icon-privacy-buildid`, `distributions`: `github`, `play`)
+**Ringkasan**: Memperbaiki temuan QA fisik Samsung A17 5G dan audit Luna: ikon APK/launcher (`STRING_TOO_LARGE`), pengaturan privasi & screenshot Diagnostik, serta pembuktian konservatif identitas build di **"Yang Baru"**.
+
+#### Ditambahkan
+- Pengaturan **Privasi & Tangkapan Layar** (`privacyMode`, `allowDiagnosticsScreenshots`) di Pengaturan (12 bahasa) beserta status perlindungan langsung di jendela Diagnostik.
+- Status `CANDIDATE_UNVERIFIED` pada `PatchHistoryModel` / `PatchHistoryScreen` bila `commitSha`, `GIT_COMMIT`, atau `worktreeState=clean` belum lengkap.
+- Pengujian `LauncherIconResourceTest`, `DiagnosticsPrivacyPolicyTest`, dan `DiagnosticsScreenshotPrivacyTest`.
+
+#### Diperbaiki
+- **Ikon APK & Launcher**: Menyederhanakan `ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml`, dan `ic_notification_small.xml` (< 7 KB) agar bebas `STRING_TOO_LARGE` di `aapt2 link`.
+- **Screenshot Diagnostik**: Bottom sheet & fullscreen `DiagnosticsSheet` mengizinkan screenshot hanya saat `allowDiagnosticsScreenshots && !privacyMode`; layar rahasia/API key tetap terkunci `FLAG_SECURE`.
+- **Identitas Build**: Menutup jalur false-`VERIFIED` saat `commitSha` kosong atau `GIT_COMMIT` kosong/`unknown`.
+
+#### Keterbatasan & Masalah Diketahui
+- F-05 [LOW], F-07 [MEDIUM], pesan runtime update source pada *This phone*, laporan lag scroll subagent sebelumnya, dan QA fisik kandidat ini berstatus terbuka / `NOT RUN`.
+
+### [0.25.0] - 2026-12-26 | `feat/integrate-f01-f04-patch-history-build-id` (`deepshu-0.25.0-integrated-f01-f04-patch-history`) | Status: QA | Tahap: tested
 
 **Komponen**: `deepshu-apk` (`versionName`: `0.25.0`, `versionCode`: `2500`, `buildId`: `deepshu-0.25.0-integrated-f01-f04-patch-history`, `distributions`: `github`, `play`)
 **Ringkasan**: Menyatukan perbaikan diagnostik Android **F-01–F-04** (`5437a06c`) dengan fitur offline **"Yang Baru"** (`9a19223f`) serta memperbaiki pencocokan identitas build agar entri kandidat berbeda tidak pernah diklaim sebagai APK terpasang.

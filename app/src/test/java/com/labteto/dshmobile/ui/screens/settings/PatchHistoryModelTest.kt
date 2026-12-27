@@ -35,100 +35,155 @@ class PatchHistoryModelTest {
     )
 
     @Test
-    fun `asset offline cocok tepat satu entri dengan BuildConfig aktif untuk github dan play`() {
+    fun `asset offline cocok unik dengan buildId aktif sebagai CANDIDATE_UNVERIFIED sebelum commitSha dikunci dan VERIFIED bila commitSha cocok`() {
         val raw = readBundledAsset()
         for (flavor in listOf("github", "play")) {
-            val state = PatchHistoryParser.loadFromJson(
+            val unpinnedCandidate = PatchHistoryParser.loadFromJson(
                 rawJson = raw,
                 installedIdentity = activeBuildIdentity(
                     distribution = flavor,
-                    gitCommit = "",
+                    gitCommit = "0123456789abcdef0123456789abcdef01234567",
+                    worktreeState = InstalledBuildIdentity.WORKTREE_CLEAN,
                 ),
-            )
-            assertTrue("Harus Loaded untuk $flavor, aktual: $state", state is PatchHistoryLoadState.Loaded)
-            val loaded = state as PatchHistoryLoadState.Loaded
-            assertEquals(PatchHistoryIdentityStatus.VERIFIED, loaded.identityStatus)
+            ) as PatchHistoryLoadState.Loaded
+            assertEquals(PatchHistoryIdentityStatus.CANDIDATE_UNVERIFIED, unpinnedCandidate.identityStatus)
             assertEquals(
-                listOf("deepshu-0.25.0-integrated-f01-f04-patch-history"),
-                loaded.currentEntries.map { it.id },
+                listOf("deepshu-0.25.0-qa-fixes-icon-privacy-buildid"),
+                unpinnedCandidate.currentEntries.map { it.id },
             )
             assertTrue(
                 "Entri kandidat 0.25.0 lain harus masuk otherEntries",
-                loaded.otherEntries.map { it.id }.containsAll(
+                unpinnedCandidate.otherEntries.map { it.id }.containsAll(
                     listOf(
+                        "deepshu-0.25.0-integrated-f01-f04-patch-history",
                         "deepshu-0.25.0-patch-history-v1",
                         "deepshu-0.25.0-branding-v1.1-r2-qa",
                         "deepshu-0.25.0-g7-acceptance-cdbbb63a",
                     ),
                 ),
             )
-            assertEquals("CHANGELOG.md", loaded.sourceOfTruth)
-            assertNotNull(loaded.releasesUrl)
-            assertTrue(loaded.releasesUrl!!.startsWith("https://github.com/"))
+            assertEquals("CHANGELOG.md", unpinnedCandidate.sourceOfTruth)
+            assertNotNull(unpinnedCandidate.releasesUrl)
+            assertTrue(unpinnedCandidate.releasesUrl!!.startsWith("https://github.com/"))
+
+            val pinnedVerified = PatchHistoryParser.loadFromJson(
+                rawJson = raw,
+                installedIdentity = activeBuildIdentity(
+                    distribution = flavor,
+                    buildId = "deepshu-0.25.0-integrated-f01-f04-patch-history",
+                    gitCommit = "ffa1295d4904601f8052ebc84006b174f96b9fbd",
+                    worktreeState = InstalledBuildIdentity.WORKTREE_CLEAN,
+                ),
+            ) as PatchHistoryLoadState.Loaded
+            assertEquals(PatchHistoryIdentityStatus.VERIFIED, pinnedVerified.identityStatus)
+            assertEquals(
+                listOf("deepshu-0.25.0-integrated-f01-f04-patch-history"),
+                pinnedVerified.currentEntries.map { it.id },
+            )
         }
     }
 
     @Test
-    fun `tiga entri dengan versionName dan versionCode sama dibedakan oleh buildId`() {
-        val sample = """
+    fun `jalur temuan Luna tidak pernah mempromosikan VERIFIED bila metadata commit tidak lengkap atau worktree unknown`() {
+        val sampleWithAndWithoutCommit = """
             {
               "schemaVersion": 1,
               "component": "deepshu-apk",
               "entries": [
                 {
-                  "id": "cand-a",
+                  "id": "cand-unpinned",
                   "component": "deepshu-apk",
                   "version": "0.25.0",
                   "versionCode": 2500,
-                  "buildId": "build-cand-a",
+                  "buildId": "build-unpinned",
                   "distributions": ["github", "play"],
-                  "date": "2026-12-24",
-                  "status": "PARTIAL",
+                  "commitSha": "",
+                  "date": "2026-12-27",
+                  "status": "QA",
                   "stage": "pushed",
-                  "summary": "Kandidat A."
+                  "summary": "Kandidat tanpa commitSha."
                 },
                 {
-                  "id": "cand-b",
+                  "id": "cand-pinned",
                   "component": "deepshu-apk",
                   "version": "0.25.0",
                   "versionCode": 2500,
-                  "buildId": "build-cand-b",
+                  "buildId": "build-pinned",
                   "distributions": ["github", "play"],
+                  "commitSha": "abcdef0123456789abcdef0123456789abcdef01",
                   "date": "2026-12-26",
                   "status": "QA",
                   "stage": "tested",
-                  "summary": "Kandidat B yang benar-benar terpasang."
+                  "summary": "Kandidat dengan commitSha terpin."
                 },
                 {
-                  "id": "cand-c",
+                  "id": "cand-other",
                   "component": "deepshu-apk",
                   "version": "0.25.0",
                   "versionCode": 2500,
-                  "buildId": "build-cand-c",
+                  "buildId": "build-other",
                   "distributions": ["github"],
-                  "date": "2026-12-26",
-                  "status": "QA",
-                  "stage": "committed",
-                  "summary": "Kandidat C."
+                  "date": "2026-12-24",
+                  "status": "PARTIAL",
+                  "stage": "pushed",
+                  "summary": "Kandidat ketiga."
                 }
               ]
             }
         """.trimIndent()
 
-        val loaded = PatchHistoryParser.loadFromJson(
-            rawJson = sample,
-            installedIdentity = InstalledBuildIdentity(
-                versionName = "0.25.0",
-                versionCode = 2500,
-                distribution = "github",
-                buildId = "build-cand-b",
-                worktreeState = InstalledBuildIdentity.WORKTREE_CLEAN,
-            ),
+        // 1. commitSha kosong + buildId cocok + GIT_COMMIT kosong + worktree clean -> TIDAK VERIFIED
+        val noGitCommit = PatchHistoryParser.loadFromJson(
+            sampleWithAndWithoutCommit,
+            InstalledBuildIdentity("0.25.0", 2500, "github", "build-unpinned", "", InstalledBuildIdentity.WORKTREE_CLEAN),
         ) as PatchHistoryLoadState.Loaded
+        assertEquals(PatchHistoryIdentityStatus.CANDIDATE_UNVERIFIED, noGitCommit.identityStatus)
+        assertEquals(listOf("cand-unpinned"), noGitCommit.currentEntries.map { it.id })
+        assertEquals(listOf("cand-pinned", "cand-other"), noGitCommit.otherEntries.map { it.id })
 
-        assertEquals(PatchHistoryIdentityStatus.VERIFIED, loaded.identityStatus)
-        assertEquals(listOf("cand-b"), loaded.currentEntries.map { it.id })
-        assertEquals(listOf("cand-a", "cand-c"), loaded.otherEntries.map { it.id })
+        // 2. commitSha kosong + buildId cocok + GIT_COMMIT ada + worktree unknown -> TIDAK VERIFIED
+        val unknownWorktree = PatchHistoryParser.loadFromJson(
+            sampleWithAndWithoutCommit,
+            InstalledBuildIdentity("0.25.0", 2500, "play", "build-unpinned", "abcdef0123456789abcdef0123456789abcdef01", InstalledBuildIdentity.WORKTREE_UNKNOWN),
+        ) as PatchHistoryLoadState.Loaded
+        assertEquals(PatchHistoryIdentityStatus.CANDIDATE_UNVERIFIED, unknownWorktree.identityStatus)
+
+        // 3. commitSha kosong + buildId cocok + GIT_COMMIT ada + worktree clean -> tetap CANDIDATE_UNVERIFIED
+        val unpinnedClean = PatchHistoryParser.loadFromJson(
+            sampleWithAndWithoutCommit,
+            InstalledBuildIdentity("0.25.0", 2500, "github", "build-unpinned", "abcdef0123456789abcdef0123456789abcdef01", InstalledBuildIdentity.WORKTREE_CLEAN),
+        ) as PatchHistoryLoadState.Loaded
+        assertEquals(PatchHistoryIdentityStatus.CANDIDATE_UNVERIFIED, unpinnedClean.identityStatus)
+
+        // 4. commitSha terpin + GIT_COMMIT kosong -> TIDAK VERIFIED (CANDIDATE_UNVERIFIED)
+        val pinnedMissingBinaryGit = PatchHistoryParser.loadFromJson(
+            sampleWithAndWithoutCommit,
+            InstalledBuildIdentity("0.25.0", 2500, "github", "build-pinned", "", InstalledBuildIdentity.WORKTREE_CLEAN),
+        ) as PatchHistoryLoadState.Loaded
+        assertEquals(PatchHistoryIdentityStatus.CANDIDATE_UNVERIFIED, pinnedMissingBinaryGit.identityStatus)
+
+        // 5. commitSha terpin + GIT_COMMIT berbeda -> AMBIGUOUS dan currentEntries kosong
+        val pinnedDifferentCommit = PatchHistoryParser.loadFromJson(
+            sampleWithAndWithoutCommit,
+            InstalledBuildIdentity("0.25.0", 2500, "github", "build-pinned", "9999999999999999999999999999999999999999", InstalledBuildIdentity.WORKTREE_CLEAN),
+        ) as PatchHistoryLoadState.Loaded
+        assertEquals(PatchHistoryIdentityStatus.AMBIGUOUS, pinnedDifferentCommit.identityStatus)
+        assertTrue(pinnedDifferentCommit.currentEntries.isEmpty())
+
+        // 6. commitSha terpin + GIT_COMMIT cocok + worktree dirty -> MODIFIED_WORKTREE
+        val pinnedDirty = PatchHistoryParser.loadFromJson(
+            sampleWithAndWithoutCommit,
+            InstalledBuildIdentity("0.25.0", 2500, "github", "build-pinned", "abcdef0123456789abcdef0123456789abcdef01", InstalledBuildIdentity.WORKTREE_DIRTY),
+        ) as PatchHistoryLoadState.Loaded
+        assertEquals(PatchHistoryIdentityStatus.MODIFIED_WORKTREE, pinnedDirty.identityStatus)
+
+        // 7. Hanya commitSha cocok + GIT_COMMIT cocok + worktree clean -> VERIFIED
+        val fullVerified = PatchHistoryParser.loadFromJson(
+            sampleWithAndWithoutCommit,
+            InstalledBuildIdentity("0.25.0", 2500, "github", "build-pinned", "abcdef0123456789abcdef0123456789abcdef01", InstalledBuildIdentity.WORKTREE_CLEAN),
+        ) as PatchHistoryLoadState.Loaded
+        assertEquals(PatchHistoryIdentityStatus.VERIFIED, fullVerified.identityStatus)
+        assertEquals(listOf("cand-pinned"), fullVerified.currentEntries.map { it.id })
     }
 
     @Test
@@ -146,7 +201,7 @@ class PatchHistoryModelTest {
 
         assertEquals(PatchHistoryIdentityStatus.NO_MATCH, playMismatch.identityStatus)
         assertTrue(playMismatch.currentEntries.isEmpty())
-        assertEquals(4, playMismatch.otherEntries.size)
+        assertEquals(5, playMismatch.otherEntries.size)
     }
 
     @Test
@@ -164,7 +219,22 @@ class PatchHistoryModelTest {
 
         assertEquals(PatchHistoryIdentityStatus.UNAVAILABLE, loaded.identityStatus)
         assertTrue("currentEntries wajib kosong saat identitas tidak tersedia", loaded.currentEntries.isEmpty())
-        assertEquals(4, loaded.otherEntries.size)
+        assertEquals(5, loaded.otherEntries.size)
+
+        // Bahkan jika gitCommit ada namun buildId kosong (env tanpa BUILD_CANDIDATE_ID) -> tetap UNAVAILABLE
+        val gitOnlyNoBuildId = PatchHistoryParser.loadFromJson(
+            rawJson = readBundledAsset(),
+            installedIdentity = InstalledBuildIdentity(
+                versionName = "0.25.0",
+                versionCode = 2500,
+                distribution = "github",
+                buildId = "",
+                gitCommit = "ffa1295d4904601f8052ebc84006b174f96b9fbd",
+                worktreeState = InstalledBuildIdentity.WORKTREE_CLEAN,
+            ),
+        ) as PatchHistoryLoadState.Loaded
+        assertEquals(PatchHistoryIdentityStatus.UNAVAILABLE, gitOnlyNoBuildId.identityStatus)
+        assertTrue(gitOnlyNoBuildId.currentEntries.isEmpty())
     }
 
     @Test
@@ -241,7 +311,7 @@ class PatchHistoryModelTest {
 
         assertEquals(PatchHistoryIdentityStatus.MODIFIED_WORKTREE, dirtyState.identityStatus)
         assertEquals(
-            listOf("deepshu-0.25.0-integrated-f01-f04-patch-history"),
+            listOf("deepshu-0.25.0-qa-fixes-icon-privacy-buildid"),
             dirtyState.currentEntries.map { it.id },
         )
     }

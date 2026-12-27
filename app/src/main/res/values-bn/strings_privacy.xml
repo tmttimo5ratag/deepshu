@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_settings_title">গোপনীয়তা ও স্ক্রিনশট</string>
+    <string name="privacy_mode_title">গোপনীয়তা মোড</string>
+    <string name="privacy_mode_hint">পুরো অ্যাপে স্ক্রিনশট, স্ক্রিন রেকর্ডিং ও রিসেন্ট প্রিভিউ ব্লক করে। API কী স্ক্রিন সবসময় সুরক্ষিত থাকে।</string>
+    <string name="privacy_diag_screenshots_title">ডায়াগনস্টিকস স্ক্রিনশটের অনুমতি দিন</string>
+    <string name="privacy_diag_screenshots_hint">গোপনীয়তা মোড বন্ধ থাকলে ডায়াগনস্টিকস স্ক্রিনশট নেওয়ার অনুমতি দেয়। ডিফল্টভাবে বন্ধ।</string>
+    <string name="privacy_diag_screenshots_overridden_hint">গোপনীয়তা মোড চালু থাকায় অগ্রাহ্য হয়েছে: ডায়াগনস্টিকস স্ক্রিনশট ব্লক থাকবে।</string>
+</resources>

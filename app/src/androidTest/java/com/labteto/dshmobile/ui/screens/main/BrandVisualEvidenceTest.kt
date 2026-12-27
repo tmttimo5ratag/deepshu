@@ -133,13 +133,22 @@ class BrandVisualEvidenceTest {
     @Test
     fun osLauncherDisplayBestEffort() {
         try {
+            val instrumentation = InstrumentationRegistry.getInstrumentation()
+            val uiAutomation = instrumentation.uiAutomation
             // UiAutomation.performGlobalAction(ACTION_GLOBAL_HOME): navigate to the
             // home screen (launcher) so the whole display can be captured below.
-            // 1 == AccessibilityGlobalAction.ACTION_GLOBAL_HOME (system constant;
-            // the class itself is @SystemApi and not exposed in the compileSdk jar).
-            InstrumentationRegistry.getInstrumentation().uiAutomation.performGlobalAction(1)
+            uiAutomation.performGlobalAction(1)
             Thread.sleep(800L)
             captureDisplay("03-os-launcher-display")
+
+            // Open the launcher All Apps drawer to expose the installed DeepSHU icon entry.
+            val dm = instrumentation.targetContext.resources.displayMetrics
+            val midX = (dm.widthPixels / 2).coerceAtLeast(1)
+            val startY = ((dm.heightPixels * 0.85f).toInt()).coerceAtLeast(10)
+            val endY = ((dm.heightPixels * 0.22f).toInt()).coerceAtLeast(10)
+            uiAutomation.executeShellCommand("input swipe $midX $startY $midX $endY 300").close()
+            Thread.sleep(900L)
+            captureDisplay("03b-os-launcher-apps")
         } catch (_: Throwable) {
             // evidence only — never fail the acceptance run on a flaky OS capture
         }

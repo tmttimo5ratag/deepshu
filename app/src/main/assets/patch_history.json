@@ -6,6 +6,75 @@
   "releasesUrl": "https://github.com/tmttimo5ratag/deepshu/releases",
   "entries": [
     {
+      "id": "deepshu-0.25.0-qa-fixes-icon-privacy-buildid",
+      "component": "deepshu-apk",
+      "version": "0.25.0",
+      "versionCode": 2500,
+      "buildId": "deepshu-0.25.0-qa-fixes-icon-privacy-buildid",
+      "distributions": [
+        "github",
+        "play"
+      ],
+      "commitSha": "",
+      "candidateLabel": "fix/qa-physical-icon-privacy-buildid",
+      "date": "2026-12-27",
+      "status": "QA",
+      "stage": "pushed",
+      "summary": "Memperbaiki ikon APK dan launcher (VectorDrawable bebas STRING_TOO_LARGE), pengaturan privasi & tangkapan layar Diagnostik, pembuktian konservatif identitas build di \"Yang Baru\", dan persiapan E2E terisolasi.",
+      "summaryEn": "Fixes APK and launcher icons (VectorDrawable below AAPT2 STRING_TOO_LARGE cap), adds explicit Diagnostics screenshot/privacy settings, hardens conservative build-identity verification in \"What's New\", and prepares isolated Android-backend E2E.",
+      "added": [
+        "Pengaturan Pengaturan > Privasi & Tangkapan Layar (privacyMode dan allowDiagnosticsScreenshots) dengan default terlindungi (false).",
+        "Status CANDIDATE_UNVERIFIED pada layar \"Yang Baru\" saat label kandidat cocok tetapi commit manifes belum dikunci, GIT_COMMIT kosong, atau worktreeState unknown.",
+        "Tes LauncherIconResourceTest, DiagnosticsPrivacyPolicyTest, dan DiagnosticsScreenshotPrivacyTest untuk mengawal ikon APK, FLAG_SECURE jendela Diagnostik, serta identitas build."
+      ],
+      "fixed": [
+        "Ikon APK & Launcher (QA Samsung A17 5G): Menyederhanakan path VectorDrawable pada ic_launcher_foreground.xml, ic_launcher_monochrome.xml, dan ic_notification_small.xml dari 48-60 KB ke ~5-6.6 KB agar bebas AAPT2 STRING_TOO_LARGE.",
+        "Screenshot Diagnostik: Menghormati kombinasi allowDiagnosticsScreenshots && !privacyMode di bottom sheet dan fullscreen Diagnostik (debug & release), sementara layar API key selalu terkunci.",
+        "Identitas Build \"Yang Baru\" (Temuan Luna): Jalur commitSha kosong + GIT_COMMIT kosong atau worktreeState unknown tidak pernah lagi menampilkan status VERIFIED."
+      ],
+      "changed": [
+        "Pengujian F-01–F-04, F-06, Patch History 12 bahasa, branding paus putih + rantai putus + gembok merah, dan session/diagnostics tetap dipertahankan."
+      ],
+      "impact": "Ikon DeepSHU v1.1 tampil utuh di launcher maupun pratinjau APK, pengguna dapat mengontrol izin tangkapan layar Diagnostik sesuai mode privasi, dan label VERIFIED hanya muncul jika commit benar-benar terbukti.",
+      "knownIssues": [
+        "F-05 [LOW] dan F-07 [MEDIUM] tetap terbuka di luar cakupan perbaikan QA ini.",
+        "Pesan runtime update source pada tab This phone dan laporan lag scroll subagent terdahulu diklasifikasikan sebagai temuan terpisah (NOT VERIFIED tanpa reproduksi host live).",
+        "QA perangkat fisik Samsung A17 5G pada kandidat ini belum dijalankan (NOT RUN)."
+      ],
+      "tests": {
+        "passed": [
+          "test_vector_drawable_validator.py (8/8)",
+          "test_validate_patch_history.py (11/11) + validate_patch_history.py --check-gradle --check-changelog",
+          "testGithubDebugUnitTest & testPlayDebugUnitTest (PatchHistoryModelTest, PatchHistoryStringsTest, LauncherIconResourceTest, DiagnosticsPrivacyPolicyTest, ModelKeyRulesTest, DiagnosticsDashboardTest)",
+          "lintGithubDebug & lintPlayDebug",
+          "assembleGithubDebug + aapt2 dump xmltree (0 STRING_TOO_LARGE)",
+          "conformance:test (DiagnosticsConformanceTest 3/3 + EndpointCatalogueConformanceTest 2/2 vs fix/qa-e2e-prep)"
+        ],
+        "failed": [],
+        "notRun": [
+          "QA perangkat fisik Samsung A17 5G dan pratinjau file manager MT Manager pada APK kandidat baru.",
+          "Reproduksi runtime update source / subagent scroll lag pada host live."
+        ],
+        "blocked": [
+          "Emulator Android penuh lokal di VM devbox tanpa /dev/kvm (ditutup lewat runner KVM CI Instrumentation)."
+        ]
+      },
+      "evidence": {
+        "branch": "fix/qa-physical-icon-privacy-buildid",
+        "baseCommit": "ffa1295d4904601f8052ebc84006b174f96b9fbd",
+        "commits": [
+          "ffa1295d4904601f8052ebc84006b174f96b9fbd"
+        ],
+        "ciRuns": [],
+        "issues": [
+          "F-05",
+          "F-07"
+        ],
+        "note": "Kandidat perbaikan QA fisik sebelum audit independen Luna. Hash SHA-256 APK final dicatat di luar APK."
+      },
+      "artifacts": []
+    },
+    {
       "id": "deepshu-0.25.0-integrated-f01-f04-patch-history",
       "component": "deepshu-apk",
       "version": "0.25.0",
@@ -15,11 +84,11 @@
         "github",
         "play"
       ],
-      "commitSha": "",
+      "commitSha": "ffa1295d4904601f8052ebc84006b174f96b9fbd",
       "candidateLabel": "feat/integrate-f01-f04-patch-history-build-id",
       "date": "2026-12-26",
       "status": "QA",
-      "stage": "pushed",
+      "stage": "tested",
       "summary": "Menyatukan perbaikan diagnostik F-01–F-04 dengan fitur offline \"Yang Baru\" serta memperbaiki pencocokan identitas build agar catatan kandidat lain tidak pernah diklaim sebagai APK yang terpasang.",
       "summaryEn": "Integrates Android diagnostics fixes F-01–F-04 with the offline \"What's New\" screen and enforces build-identity matching so notes from other candidates are never shown as the installed APK.",
       "added": [
@@ -38,37 +107,35 @@
         "Label kartu non-terpasang diperjelas menjadi \"Bukan build terpasang\" dan tiap kartu menampilkan buildId serta distribusi targetnya.",
         "Validator tools/patch-history/validate_patch_history.py kini memeriksa keunikan buildId, distributions, kesesuaian dengan app/build.gradle.kts, dan konsistensi status/stage."
       ],
-      "impact": "Panel diagnostik Server membedakan kondisi host secara akurat, sementara layar \"Yang Baru\" hanya menampilkan catatan yang benar-benar cocok dengan identitas build APK terpasang.",
+      "impact": "Panel diagnostik Server membedakan kondisi host secara akurat; QA perangkat menemukan ikon vector STRING_TOO_LARGE, pembatasan screenshot Diagnostik, dan jalur VERIFIED tanpa commitSha (diperbaiki di kandidat berikutnya).",
       "knownIssues": [
-        "F-05 [LOW]: Field informatif isWorker/role, spanCount/eventCount/status, dan monitoringOnly belum ditampilkan pada kartu Server.",
-        "Divergensi origin/fork/dev: commit 0d96a4e (pembuangan draf diagnostik batal), a99666b, dan 61092f4 belum digabungkan ke kandidat integrasi ini.",
-        "Baseline instrumentation run 52004478428 pada SHA 5437a06c GAGAL (13/291) akibat ANR dialog sistem com.android.launcher3 sebelum tes dimulai; DiagnosticsSheetTest 5/5 lulus.",
-        "C08 visual emulator lokal tidak tersedia dan QA perangkat fisik belum dijalankan (NOT VERIFIED / NOT RUN)."
+        "QA Samsung A17 5G: Ikon launcher dan pratinjau APK fallback ke ikon Android default akibat pathData > 32KB (STRING_TOO_LARGE); diperbaiki di fix/qa-physical-icon-privacy-buildid.",
+        "QA Samsung A17 5G: Screenshot layar Diagnostik ditolak tanpa opsi pengaturan; diperbaiki di fix/qa-physical-icon-privacy-buildid.",
+        "Audit Luna: jalur commitSha kosong + GIT_COMMIT kosong/unknown masih dapat mencapai VERIFIED; diperbaiki di fix/qa-physical-icon-privacy-buildid."
       ],
       "tests": {
         "passed": [
-          "tools/patch-history unittest (11/11) & validate_patch_history.py --check-gradle --check-changelog",
-          ":app:testGithubDebugUnitTest & :app:testPlayDebugUnitTest (DiagnosticsDashboardTest 34/34, PatchHistoryModelTest 12/12, PatchHistoryStringsTest 2/2)",
-          ":app:lintGithubDebug & :app:lintPlayDebug",
-          ":app:compileGithubDebugAndroidTestKotlin & :app:compilePlayDebugAndroidTestKotlin",
-          ":conformance:test E2E terisolasi (:core <-> live dsh web: DiagnosticsConformanceTest 2/2 + EndpointCatalogueConformanceTest 2/2)"
+          "fork-build run 52070865269 (ffa1295d): 4698 unit test (0 gagal, 11 skip), lint githubDebug & playDebug, 2 APK.",
+          "Instrumentation run 52070867422 (ffa1295d): 296/296 FULL androidTest PASS (DiagnosticsSheetTest 5/5, PatchHistoryScreenTest 5/5).",
+          "patch-history-check run 52070833252 (ffa1295d): SUCCESS.",
+          ":conformance:test E2E terisolasi (:core <-> live dsh web): 4/4 PASS."
         ],
         "failed": [],
-        "notRun": [
-          "QA perangkat fisik untuk kandidat integrasi feat/integrate-f01-f04-patch-history-build-id."
-        ],
-        "blocked": [
-          "Emulator dan pengujian UI APK lokal di VM devbox terblokir tanpa /dev/kvm, AVD, atau perangkat ADB (pengujian instrumentation UI mengandalkan runner CI Android)."
-        ]
+        "notRun": [],
+        "blocked": []
       },
       "evidence": {
         "branch": "feat/integrate-f01-f04-patch-history-build-id",
         "baseCommit": "9a19223fb6cb6597b1631107d158ef410cb7da6b",
         "commits": [
-          "9a19223fb6cb6597b1631107d158ef410cb7da6b",
-          "5437a06ceb61598b58070255159f69cc394752df"
+          "78275023e18cc67e8d472027e415539f098beeba",
+          "ffa1295d4904601f8052ebc84006b174f96b9fbd"
         ],
-        "ciRuns": [],
+        "ciRuns": [
+          "52070833252",
+          "52070865269",
+          "52070867422"
+        ],
         "issues": [
           "F-01",
           "F-02",
@@ -77,9 +144,20 @@
           "F-05",
           "F-10"
         ],
-        "note": "Kandidat integrasi QA sebelum audit independen Luna. Hash SHA-256 APK final dicatat di luar APK (SHA256SUMS.txt) agar bebas self-reference."
+        "note": "Kandidat historis integrasi sebelum perbaikan temuan QA Samsung A17 5G dan audit Luna."
       },
-      "artifacts": []
+      "artifacts": [
+        {
+          "name": "app-github-debug.apk",
+          "target": "com.deepshu.mobile.debug (githubDebug)",
+          "sha256": "be0427845db06c9519d2668c280024d7493e666cacc0f5db8ffd7eb1b042e26d"
+        },
+        {
+          "name": "app-github-release-unsigned.apk",
+          "target": "com.deepshu.mobile (githubRelease unsigned)",
+          "sha256": "17df63ed6e60c2e93b651e0b313d7e7d010bb9f1d61ad7c6312659795f070277"
+        }
+      ]
     },
     {
       "id": "deepshu-0.25.0-patch-history-v1",

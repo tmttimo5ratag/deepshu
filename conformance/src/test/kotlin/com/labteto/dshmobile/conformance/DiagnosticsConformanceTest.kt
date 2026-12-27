@@ -188,6 +188,103 @@ class DiagnosticsConformanceTest {
         }
     }
 
+    @Test
+    fun `unconfigured, stale and invalid-pair states surface explicit reasons without faking values`() = runBlocking {
+        assumeTrue("no built harness checkout; see HarnessProcess", HarnessProcess.available())
+
+        val tempDir = createTempDir("dsh-diag-stale-e2e")
+        val oldEpoch = Instant.now().minus(1, ChronoUnit.HOURS).epochSecond
+        val oldIso = Instant.ofEpochSecond(oldEpoch).truncatedTo(ChronoUnit.SECONDS).toString()
+        try {
+            val guardianFile = File(tempDir, "guardian-stale.json").apply {
+                writeText(
+                    """
+                    {
+                      "schema": "shu-adaptive-control/v1",
+                      "guardian_state": "WARNING",
+                      "monitoring_only": true,
+                      "timestamp": "$oldIso",
+                      "timestamp_epoch": $oldEpoch,
+                      "stale_threshold_sec": 60,
+                      "memory_available_bytes": 1073741824,
+                      "oom_kill_total": 1
+                    }
+                    """.trimIndent(),
+                )
+            }
+            val benchFile = File(tempDir, "bench-negative.json").apply {
+                writeText(
+                    """
+                    {
+                      "commit": "f06-e2e-negative",
+                      "timestamp": "$oldIso",
+                      "classification": "paired-shu-trace",
+                      "pairs": -2,
+                      "pairedP95Ms": 5.0,
+                      "signedPeakDeltaBytes": 128,
+                      "verdict": "within-budget"
+                    }
+                    """.trimIndent(),
+                )
+            }
+
+            // 1) Completely unconfigured host (legacy-like/empty paths) reports unavailable cleanly.
+            HarnessProcess.start().use { unconfiguredHarness ->
+                HarnessClient(unconfiguredHarness).use { client ->
+                    val caps = callObj(client, "host/diagnosticCapabilities", buildJsonObject {})
+                    assertEquals(true, caps["monitoringOnly"]?.jsonPrimitive?.booleanOrNull)
+                    val health = callObj(client, "host/healthSnapshot", buildJsonObject {})
+                    assertEquals("unavailable", health["state"]?.jsonPrimitive?.content)
+                    assertEquals("guardian-not-configured", health["reason"]?.jsonPrimitive?.content)
+                    val bench = callObj(client, "host/benchmarkSummary", buildJsonObject {})
+                    assertEquals("unavailable", bench["state"]?.jsonPrimitive?.content)
+                    assertEquals("benchmark-summary-not-configured", bench["reason"]?.jsonPrimitive?.content)
+                }
+            }
+
+            // 2) Stale Guardian + negative benchmark pairs over real HTTP.
+            HarnessProcess.start(
+                extraEnv = mapOf(
+                    "DSHU_GUARDIAN_STATE_FILE" to guardianFile.absolutePath,
+                    "DSHU_BENCHMARK_SUMMARY_FILE" to benchFile.absolutePath,
+                    "DSHU_BENCHMARK_MAX_AGE_SEC" to "60",
+                ),
+            ).use { harness ->
+                HarnessClient(harness).use { client ->
+                    val staleHealth = callObj(client, "host/healthSnapshot", buildJsonObject {})
+                    assertEquals("stale", staleHealth["state"]?.jsonPrimitive?.content)
+                    assertEquals(true, staleHealth["stale"]?.jsonPrimitive?.booleanOrNull)
+                    assertTrue((staleHealth["ageSeconds"]?.jsonPrimitive?.intOrNull ?: 0) >= 60)
+                    assertEquals(true, staleHealth["monitoringOnly"]?.jsonPrimitive?.booleanOrNull)
+
+                    val negBench = callObj(client, "host/benchmarkSummary", buildJsonObject {})
+                    assertEquals("error", negBench["state"]?.jsonPrimitive?.content)
+                    assertEquals("benchmark-pairs-invalid", negBench["reason"]?.jsonPrimitive?.content)
+
+                    // Missing / wrong session must never fabricate traces or orchestration state.
+                    val missingTrace = callObj(
+                        client,
+                        "session/traceSummary",
+                        buildJsonObject { put("sessionId", "00000000-0000-4000-8000-000000000001") },
+                    )
+                    assertTrue(
+                        "expected disabled or unavailable for unverified session trace, got $missingTrace",
+                        missingTrace["state"]?.jsonPrimitive?.content in setOf("disabled", "unavailable"),
+                    )
+                    val missingOrch = callObj(
+                        client,
+                        "session/orchestrationStatus",
+                        buildJsonObject { put("sessionId", "00000000-0000-4000-8000-000000000001") },
+                    )
+                    assertEquals("unavailable", missingOrch["state"]?.jsonPrimitive?.content)
+                    assertEquals("session-not-found", missingOrch["reason"]?.jsonPrimitive?.content)
+                }
+            }
+        } finally {
+            tempDir.deleteRecursively()
+        }
+    }
+
     private suspend fun callObj(client: HarnessClient, method: String, args: JsonObject): JsonObject {
         val result = client.api.call(method, args, JsonElement.serializer())
         assertTrue("$method returned error: $result", result is RpcResult.Ok)

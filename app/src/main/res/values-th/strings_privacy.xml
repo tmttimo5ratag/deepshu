@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_settings_title">ความเป็นส่วนตัวและภาพหน้าจอ</string>
+    <string name="privacy_mode_title">โหมดความเป็นส่วนตัว</string>
+    <string name="privacy_mode_hint">บล็อกการจับภาพหน้าจอ บันทึกหน้าจอ และภาพตัวอย่างล่าสุด หน้าจอคีย์ API จะได้รับการป้องกันเสมอ</string>
+    <string name="privacy_diag_screenshots_title">อนุญาตภาพหน้าจอการวินิจฉัย</string>
+    <string name="privacy_diag_screenshots_hint">อนุญาตให้จับภาพหน้าต่างการวินิจฉัยเมื่อปิดโหมดความเป็นส่วนตัว ปิดเป็นค่าเริ่มต้น</string>
+    <string name="privacy_diag_screenshots_overridden_hint">ถูกจำกัดขณะเปิดโหมดความเป็นส่วนตัว: การจับภาพการวินิจฉัยยังคงถูกบล็อก</string>
+</resources>

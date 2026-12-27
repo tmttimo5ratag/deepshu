@@ -50,4 +50,7 @@
     <string name="patch_history_identity_dirty_title">স্থানীয় বিল্ডে আনকমিটেড পরিবর্তন রয়েছে</string>
     <string name="patch_history_identity_dirty_body">এই APK %1$s প্রার্থীর ওপর পরিবর্তিত (dirty) ওয়ার্কিং ট্রি থেকে তৈরি। প্রকৃত আচরণ নিচের নোটের চেয়ে ভিন্ন হতে পারে।</string>
     <string name="patch_history_build_meta">বিল্ড আইডি: %1$s · ফ্লেভার: %2$s</string>
+    <string name="patch_history_identity_candidate_badge">ক্যান্ডিডেট মিলেছে (কমিট যাচাই হয়নি)</string>
+    <string name="patch_history_identity_candidate_title">ক্যান্ডিডেট লেবেল মিলেছে: কমিট পরিচয় সম্পূর্ণ যাচাই হয়নি</string>
+    <string name="patch_history_identity_candidate_body">সংস্করণ %1$s (%2$d), %3$s ডিস্ট্রিবিউশন এবং ক্যান্ডিডেট আইডি (%4$s) মিলেছে, কিন্তু সম্পূর্ণ কমিট প্রমাণ করা যায়নি (APK কমিট: %5$s, ওয়ার্কট্রি: %6$s)।</string>
 </resources>

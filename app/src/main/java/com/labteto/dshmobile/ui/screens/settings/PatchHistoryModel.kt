@@ -61,8 +61,10 @@ data class InstalledBuildIdentity(
 
 /** Status pembuktian identitas build terpasang terhadap entri di [PatchHistoryCatalog]. */
 enum class PatchHistoryIdentityStatus {
-    /** Tepat satu entri cocok dengan versi, versionCode, flavor, dan identitas build tanpa konflik. */
+    /** Tepat satu entri cocok dengan versi, versionCode, flavor, buildId, commitSha cocok, dan worktree clean. */
     VERIFIED,
+    /** Label kandidat & versi cocok unik, tetapi bukti commit belum lengkap (commitSha/GIT_COMMIT kosong atau worktree unknown). */
+    CANDIDATE_UNVERIFIED,
     /** Identitas kandidat cocok unik, tetapi APK dikompilasi dari working tree lokal yang berubah (dirty). */
     MODIFIED_WORKTREE,
     /** Identitas build saat kompilasi tidak tersedia atau tidak memadai untuk pembuktian. */
@@ -210,9 +212,9 @@ object PatchHistoryParser {
         val hasCoordinates = installedIdentity.versionName.isNotBlank() &&
             installedIdentity.versionCode > 0 &&
             installedIdentity.distribution.isNotBlank()
-        val hasProvenance = installedIdentity.buildId.isNotBlank() || installedIdentity.gitCommit.isNotBlank()
+        val hasBuildId = installedIdentity.buildId.isNotBlank()
 
-        if (!hasCoordinates || !hasProvenance) {
+        if (!hasCoordinates || !hasBuildId) {
             return PatchHistoryLoadState.Loaded(
                 installedIdentity = installedIdentity,
                 identityStatus = PatchHistoryIdentityStatus.UNAVAILABLE,
@@ -223,8 +225,15 @@ object PatchHistoryParser {
             )
         }
 
+        val matchingBuildEntries = catalog.entries.filter {
+            it.component.trim() == COMPONENT_NAME &&
+                it.version.trim() == installedIdentity.versionName.trim() &&
+                it.versionCode == installedIdentity.versionCode &&
+                it.buildId.trim().isNotEmpty() &&
+                it.buildId.trim() == installedIdentity.buildId.trim()
+        }
         val matched = mutableListOf<PatchHistoryEntry>()
-        var hasConflict = false
+        var hasConflict = matchingBuildEntries.size > 1
         for (entry in catalog.entries) {
             when (evaluateBuildMatch(entry, installedIdentity)) {
                 MatchOutcome.MATCHED -> matched.add(entry)
@@ -240,11 +249,7 @@ object PatchHistoryParser {
                 catalog.entries,
             )
             matched.isEmpty() -> Triple(
-                if (installedIdentity.buildId.isBlank()) {
-                    PatchHistoryIdentityStatus.UNAVAILABLE
-                } else {
-                    PatchHistoryIdentityStatus.NO_MATCH
-                },
+                PatchHistoryIdentityStatus.NO_MATCH,
                 emptyList(),
                 catalog.entries,
             )
@@ -258,8 +263,21 @@ object PatchHistoryParser {
             }
             else -> {
                 val winner = matched.single()
+                val installedCommit = installedIdentity.gitCommit.trim().lowercase()
+                val entryCommit = winner.commitSha.trim().lowercase()
+                val isClean = installedIdentity.worktreeState.trim()
+                    .equals(InstalledBuildIdentity.WORKTREE_CLEAN, ignoreCase = true)
+                val fullCommitVerified = isClean &&
+                    hexPrefixRegex.matches(installedCommit) &&
+                    hexPrefixRegex.matches(entryCommit) &&
+                    commitsMatch(installedCommit, entryCommit)
+                val resolvedStatus = if (fullCommitVerified) {
+                    PatchHistoryIdentityStatus.VERIFIED
+                } else {
+                    PatchHistoryIdentityStatus.CANDIDATE_UNVERIFIED
+                }
                 Triple(
-                    PatchHistoryIdentityStatus.VERIFIED,
+                    resolvedStatus,
                     listOf(winner),
                     catalog.entries.filterNot { it.id == winner.id },
                 )

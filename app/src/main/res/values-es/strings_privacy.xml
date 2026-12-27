@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_settings_title">Privacidad y capturas</string>
+    <string name="privacy_mode_title">Modo de privacidad</string>
+    <string name="privacy_mode_hint">Bloquea capturas, grabaciones y vistas previas recientes en toda la app. Las pantallas de claves API siempre están protegidas.</string>
+    <string name="privacy_diag_screenshots_title">Permitir capturas en Diagnóstico</string>
+    <string name="privacy_diag_screenshots_hint">Permite capturar las ventanas de Diagnóstico cuando el Modo de privacidad está desactivado. Desactivado por defecto.</string>
+    <string name="privacy_diag_screenshots_overridden_hint">Anulado mientras el Modo de privacidad está activo: las capturas de Diagnóstico siguen bloqueadas.</string>
+</resources>

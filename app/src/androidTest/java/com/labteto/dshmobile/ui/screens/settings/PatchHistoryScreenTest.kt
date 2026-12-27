@@ -55,6 +55,7 @@ class PatchHistoryScreenTest {
               "versionCode": 2500,
               "buildId": "build-cand-2",
               "distributions": ["github", "play"],
+              "commitSha": "0123456789abcdef0123456789abcdef01234567",
               "date": "2026-12-26",
               "status": "QA",
               "stage": "pushed",
@@ -116,6 +117,31 @@ class PatchHistoryScreenTest {
         compose.onNodeWithText(s1).assertIsDisplayed()
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(s3))
         compose.onNodeWithText(s3).assertIsDisplayed()
+    }
+
+    @Test
+    fun unpinnedOrUnknownMetadataShowsConservativeWarningInsteadOfVerified() {
+        compose.setContent {
+            DshTheme {
+                PatchHistoryDialog(
+                    onDismiss = {},
+                    installedIdentity = InstalledBuildIdentity(
+                        versionName = "0.25.0",
+                        versionCode = 2500,
+                        distribution = "github",
+                        buildId = "build-cand-1",
+                        gitCommit = "",
+                        worktreeState = InstalledBuildIdentity.WORKTREE_UNKNOWN,
+                    ),
+                    rawJsonOverride = threeSameVersionCatalog,
+                )
+            }
+        }
+        compose.waitForIdle()
+
+        compose.onNodeWithText(str(R.string.patch_history_identity_verified)).assertDoesNotExist()
+        compose.onNodeWithText(str(R.string.patch_history_identity_candidate_title)).assertIsDisplayed()
+        compose.onNodeWithText(expectedSummary("Ringkasan kandidat satu.", "Summary of candidate one.")).assertIsDisplayed()
     }
 
     @Test

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_settings_title">الخصوصية ولقطات الشاشة</string>
+    <string name="privacy_mode_title">وضع الخصوصية</string>
+    <string name="privacy_mode_hint">يحظر لقطات الشاشة وتسجيل الشاشة ومعاينة التطبيقات الحديثة. تبقى شاشات مفاتيح API محمية دائماً.</string>
+    <string name="privacy_diag_screenshots_title">السماح بلقطات شاشة التشخيص</string>
+    <string name="privacy_diag_screenshots_hint">يسمح بالتقاط شاشة نافذة التشخيص عند إيقاف وضع الخصوصية. معطل افتراضياً.</string>
+    <string name="privacy_diag_screenshots_overridden_hint">مقيد لأن وضع الخصوصية مفعل: تبقى لقطات التشخيص محظورة.</string>
+</resources>

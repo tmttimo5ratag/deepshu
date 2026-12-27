@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_settings_title">Confidentialité et captures</string>
+    <string name="privacy_mode_title">Mode confidentialité</string>
+    <string name="privacy_mode_hint">Bloque les captures, enregistrements et aperçus récents dans l\'application. Les écrans de clés API restent toujours protégés.</string>
+    <string name="privacy_diag_screenshots_title">Autoriser les captures du diagnostic</string>
+    <string name="privacy_diag_screenshots_hint">Autorise les captures d\'écran du diagnostic lorsque le mode confidentialité est désactivé. Désactivé par défaut.</string>
+    <string name="privacy_diag_screenshots_overridden_hint">Priorité au mode confidentialité actif : les captures du diagnostic restent bloquées.</string>
+</resources>

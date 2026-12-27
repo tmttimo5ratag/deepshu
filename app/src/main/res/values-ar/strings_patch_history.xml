@@ -50,4 +50,7 @@
     <string name="patch_history_identity_dirty_title">البناء المحلي يحتوي على تغييرات غير ملتزمة</string>
     <string name="patch_history_identity_dirty_body">تم بناء هذا APK من شجرة عمل معدلة (dirty) فوق المرشح %1$s. قد يختلف المحتوى الفعلي عن الملاحظات أدناه.</string>
     <string name="patch_history_build_meta">معرف البناء: %1$s · التوزيعات: %2$s</string>
+    <string name="patch_history_identity_candidate_badge">تطابق المرشح (الالتزام غير مؤكد)</string>
+    <string name="patch_history_identity_candidate_title">تطابق المرشح: هوية الالتزام غير موثقة بالكامل</string>
+    <string name="patch_history_identity_candidate_body">يتطابق الإصدار %1$s (%2$d) وتوزيعة %3$s ومعرف المرشح (%4$s)، لكن تعذر إثبات هوية الالتزام الكاملة (التزام APK: %5$s، حالة العمل: %6$s).</string>
 </resources>

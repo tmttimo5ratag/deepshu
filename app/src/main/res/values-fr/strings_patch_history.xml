@@ -50,4 +50,7 @@
     <string name="patch_history_identity_dirty_title">Compilation locale avec modifications non validées</string>
     <string name="patch_history_identity_dirty_body">Cet APK a été compilé depuis une arborescence modifiée (dirty) sur le candidat %1$s. Le binaire peut différer des notes ci-dessous.</string>
     <string name="patch_history_build_meta">ID de build : %1$s · Variantes : %2$s</string>
+    <string name="patch_history_identity_candidate_badge">Candidat concordant (commit non vérifié)</string>
+    <string name="patch_history_identity_candidate_title">Candidat concordant: identité du commit non vérifiée</string>
+    <string name="patch_history_identity_candidate_body">La version %1$s (%2$d), la variante %3$s et l\'ID (%4$s) correspondent, mais l\'identité complète du commit n\'est pas prouvée (commit APK : %5$s, arbre : %6$s).</string>
 </resources>

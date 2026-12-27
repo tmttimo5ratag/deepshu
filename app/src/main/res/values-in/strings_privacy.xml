@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_settings_title">Privasi &amp; Tangkapan Layar</string>
+    <string name="privacy_mode_title">Mode privasi</string>
+    <string name="privacy_mode_hint">Memblokir tangkapan layar, perekaman layar, dan pratinjau aplikasi baru ini. Layar API key selalu terlindungi.</string>
+    <string name="privacy_diag_screenshots_title">Izinkan tangkapan layar Diagnostik</string>
+    <string name="privacy_diag_screenshots_hint">Mengizinkan tangkapan layar pada jendela Diagnostik saat Mode privasi nonaktif. Nonaktif secara default.</string>
+    <string name="privacy_diag_screenshots_overridden_hint">Tertutup oleh Mode privasi aktif: tangkapan layar Diagnostik tetap diblokir.</string>
+</resources>

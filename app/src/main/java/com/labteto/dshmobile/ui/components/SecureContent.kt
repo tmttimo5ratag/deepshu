@@ -29,22 +29,51 @@ import java.io.File
  * Each flag is taken off again only if this call put it there. The page's views are also excluded
  * from autofill, so a key typed there is never offered to an autofill service to remember.
  *
- * Debug builds only: the flag can be switched off for evidence screenshots by creating the file
- * `files/debug-allow-capture` in the app's own storage (`adb shell run-as <package> touch ...`).
+ * Debug builds only: the flag can also be switched off for automated evidence screenshots by
+ * creating the file `files/debug-allow-capture` in the app's own storage.
  */
+internal fun shouldEnforceSecureWindow(
+    protect: Boolean,
+    isDebugBuild: Boolean = BuildConfig.DEBUG,
+    debugAllowCaptureFileExists: Boolean = false,
+): Boolean {
+    if (!protect) return false
+    if (isDebugBuild && debugAllowCaptureFileExists) return false
+    return true
+}
+
 @Composable
-fun SecureContent() {
+fun SecureContent(protect: Boolean = true) {
     val view = LocalView.current
     val context = LocalContext.current
-    DisposableEffect(view) {
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(view, protect, lifecycleOwner) {
         val windows = listOfNotNull(view.dsDialogWindow(), context.findActivity()?.window).distinct()
-        val allowCapture = BuildConfig.DEBUG && File(context.filesDir, "debug-allow-capture").exists()
-        val flagged = if (allowCapture) emptyList() else windows.filter { it.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0 }
+        val debugCapture = BuildConfig.DEBUG && File(context.filesDir, "debug-allow-capture").exists()
+        val enforce = shouldEnforceSecureWindow(
+            protect = protect,
+            isDebugBuild = BuildConfig.DEBUG,
+            debugAllowCaptureFileExists = debugCapture,
+        )
+        val flagged = if (!enforce) emptyList() else windows.filter { it.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0 }
         flagged.forEach { it.addFlags(WindowManager.LayoutParams.FLAG_SECURE) }
         val root = view.rootView
         val autofill = root.importantForAutofill
-        root.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        if (enforce) {
+            root.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        }
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME && enforce) {
+                windows.forEach { w ->
+                    if (w.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0) {
+                        w.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    }
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
             flagged.forEach { it.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
             root.importantForAutofill = autofill
         }

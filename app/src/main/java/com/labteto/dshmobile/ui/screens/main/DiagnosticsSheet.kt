@@ -68,6 +68,8 @@ internal fun DiagnosticsSheet(
     host: String,
     id: String,
     lead: Boolean,
+    allowCapture: Boolean = false,
+    privacyMode: Boolean = false,
     onTarget: (String) -> Unit,
     onDismiss: () -> Unit,
     onDraft: (String) -> Unit,
@@ -104,6 +106,8 @@ internal fun DiagnosticsSheet(
             parentSessionId = parent,
             hostName = connection.host?.name,
             connectionPhase = connection.phase.name,
+            allowCapture = allowCapture,
+            privacyMode = privacyMode,
             onTarget = onTarget,
             onDismiss = onDismiss,
             onDraft = onDraft,
@@ -122,6 +126,8 @@ internal fun DiagnosticsSheetBody(
     parentSessionId: String?,
     hostName: String?,
     connectionPhase: String,
+    allowCapture: Boolean = false,
+    privacyMode: Boolean = false,
     onTarget: (String) -> Unit,
     onDismiss: () -> Unit,
     onDraft: (String) -> Unit,
@@ -436,15 +442,22 @@ internal fun DiagnosticsSheetBody(
         }
     }
 
+    val effectiveAllowCapture = allowCapture && !privacyMode
+    val captureStatusText = when {
+        effectiveAllowCapture -> "Tangkapan layar · Diizinkan (Mode privasi nonaktif)"
+        privacyMode -> "Tangkapan layar · Diblokir (Mode privasi aktif)"
+        else -> "Tangkapan layar · Diblokir (nonaktif di Pengaturan)"
+    }
+
     if (state.expanded || state.detail != null) {
         fun back() {
             if (state.detail != null) controller.request(scope, "list", state.cursor)
             else controller.setExpanded(false)
         }
         DsFullScreenDialog(onDismissRequest = { back() }) {
-            // Preserves FLAG_SECURE in release (and debug unless files/debug-allow-capture is set)
-            // on both this diagnostics window and the activity behind it.
-            SecureContent()
+            // Applies FLAG_SECURE when Diagnostics screenshots are disabled or Privacy Mode is on
+            // (and in debug unless files/debug-allow-capture exists).
+            SecureContent(protect = !effectiveAllowCapture)
             Column(Modifier.fillMaxSize().imePadding().padding(horizontal = 16.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     TextButton(enabled = !state.pending, onClick = { back() }) {
@@ -453,17 +466,18 @@ internal fun DiagnosticsSheetBody(
                     TextButton(onClick = onDismiss) { Text("Tutup") }
                 }
                 Text(targetName, style = MaterialTheme.typography.titleMedium)
+                Text(captureStatusText, style = MaterialTheme.typography.bodySmall, color = DsTheme.colors.labelSecondary)
                 content()
             }
         }
     } else {
         DsBottomSheet(
             title = "Diagnostik",
-            subtitle = targetName,
+            subtitle = "$targetName · $captureStatusText",
             onDismiss = onDismiss,
             trailing = { TextButton(onClick = { controller.setExpanded(true) }) { Text("Perluas") } },
         ) {
-            SecureContent()
+            SecureContent(protect = !effectiveAllowCapture)
             Box(Modifier.heightIn(max = 540.dp)) { content() }
         }
     }

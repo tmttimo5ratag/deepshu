@@ -50,4 +50,7 @@
     <string name="patch_history_identity_dirty_title">В локальной сборке есть незафиксированные изменения</string>
     <string name="patch_history_identity_dirty_body">Этот APK собран из изменённого рабочего дерева (dirty) поверх кандидата %1$s. Поведение может отличаться от заметок ниже.</string>
     <string name="patch_history_build_meta">ID сборки: %1$s · Варианты: %2$s</string>
+    <string name="patch_history_identity_candidate_badge">Кандидат совпал (коммит не подтверждён)</string>
+    <string name="patch_history_identity_candidate_title">Кандидат совпал: коммит полностью не подтверждён</string>
+    <string name="patch_history_identity_candidate_body">Версия %1$s (%2$d), сборка %3$s и ID (%4$s) совпадают, но полную подлинность коммита доказать нельзя (коммит APK: %5$s, дерево: %6$s).</string>
 </resources>

@@ -404,6 +404,22 @@ fun SettingsScreen(onClose: () -> Unit, viewModel: SettingsViewModel = hiltViewM
                     ) { viewModel.set { it.copy(keepConnectedInBackground = !it.keepConnectedInBackground) } }
                 }
 
+                SettingsCard(stringResource(R.string.privacy_settings_title)) {
+                    ToggleRow(
+                        stringResource(R.string.privacy_mode_title),
+                        settings.privacyMode,
+                        stringResource(R.string.privacy_mode_hint),
+                    ) { viewModel.set { it.copy(privacyMode = !it.privacyMode) } }
+                    ToggleRow(
+                        stringResource(R.string.privacy_diag_screenshots_title),
+                        settings.allowDiagnosticsScreenshots,
+                        stringResource(
+                            if (settings.privacyMode) R.string.privacy_diag_screenshots_overridden_hint
+                            else R.string.privacy_diag_screenshots_hint,
+                        ),
+                    ) { viewModel.set { it.copy(allowDiagnosticsScreenshots = !it.allowDiagnosticsScreenshots) } }
+                }
+
                 SettingsCard(stringResource(R.string.settings_harness)) {
                     connectionState.description?.let { host ->
                         // Only the home directory survives from `host.describe`; the version and
@@ -501,7 +517,10 @@ fun SettingsScreen(onClose: () -> Unit, viewModel: SettingsViewModel = hiltViewM
     }
 
     if (patchHistoryOpen) {
-        PatchHistoryDialog(onDismiss = { patchHistoryOpen = false })
+        PatchHistoryDialog(
+            onDismiss = { patchHistoryOpen = false },
+            protect = settings.privacyMode,
+        )
     }
 
     if (pluginsOpen) {

@@ -50,4 +50,7 @@
     <string name="patch_history_identity_dirty_title">مقامی بلڈ میں غیر کمٹ شدہ تبدیلیاں ہیں</string>
     <string name="patch_history_identity_dirty_body">یہ APK امیدوار %1$s پر تبدیل شدہ (dirty) ورکنگ ٹری سے بنایا گیا ہے۔ اصل رویہ نیچے دیے گئے نوٹس سے مختلف ہو سکتا ہے۔</string>
     <string name="patch_history_build_meta">بلڈ آئی ڈی: %1$s · تقسیم: %2$s</string>
+    <string name="patch_history_identity_candidate_badge">کینڈیڈیٹ مماثل (کمٹ غیر تصدیق شدہ)</string>
+    <string name="patch_history_identity_candidate_title">کینڈیڈیٹ مماثل: کمٹ کی مکمل تصدیق نہیں ہو سکی</string>
+    <string name="patch_history_identity_candidate_body">ورژن %1$s (%2$d)، %3$s تقسیم اور کینڈیڈیٹ آئی ڈی (%4$s) مماثل ہیں، لیکن مکمل کمٹ شناخت ثابت نہیں ہوئی (APK کمٹ: %5$s، ورک ٹری: %6$s)۔</string>
 </resources>

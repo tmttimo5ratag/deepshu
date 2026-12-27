@@ -41,15 +41,15 @@ fun gitMetadataOutput(vararg args: String): String? = runCatching {
 }.getOrNull()
 
 val gitSha40Regex = Regex("^[0-9a-f]{40}$")
-val dshDefaultBuildCandidateId = "deepshu-0.25.0-integrated-f01-f04-patch-history"
-val dshBuildCandidateId: String = System.getenv("DSH_BUILD_CANDIDATE_ID")?.trim()
-    ?: (findProperty("dshBuildCandidateId") as? String)?.trim()
-    ?: if (dshVersionName == dshDefaultVersionName) dshDefaultBuildCandidateId else ""
-
 val dshGitCommit: String = System.getenv("DSH_GIT_COMMIT")?.trim()?.lowercase()
     ?.takeIf { gitSha40Regex.matches(it) }
     ?: gitMetadataOutput("rev-parse", "HEAD")?.lowercase()?.takeIf { gitSha40Regex.matches(it) }
     ?: ""
+
+val dshDefaultBuildCandidateId = "deepshu-0.25.0-qa-fixes-icon-privacy-buildid"
+val dshBuildCandidateId: String = System.getenv("DSH_BUILD_CANDIDATE_ID")?.trim()
+    ?: (findProperty("dshBuildCandidateId") as? String)?.trim()
+    ?: if (dshVersionName == dshDefaultVersionName && dshGitCommit.isNotEmpty()) dshDefaultBuildCandidateId else ""
 
 val dshGitWorktreeState: String = System.getenv("DSH_GIT_WORKTREE_STATE")?.trim()?.lowercase()
     ?.takeIf { it in setOf("clean", "dirty", "unknown") }

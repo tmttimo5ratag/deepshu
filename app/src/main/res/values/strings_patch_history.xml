@@ -50,4 +50,7 @@
     <string name="patch_history_identity_dirty_title">Local build has uncommitted changes</string>
     <string name="patch_history_identity_dirty_body">This APK was built from a dirty working tree on top of candidate %1$s. Binary behavior may differ from the candidate notes below.</string>
     <string name="patch_history_build_meta">Build ID: %1$s · Flavors: %2$s</string>
+    <string name="patch_history_identity_candidate_badge">Candidate match (commit unverified)</string>
+    <string name="patch_history_identity_candidate_title">Candidate matched: commit identity not fully verified</string>
+    <string name="patch_history_identity_candidate_body">Version %1$s (%2$d), %3$s flavor, and candidate ID (%4$s) match, but full commit identity cannot be proved (APK commit: %5$s, worktree: %6$s, manifest commit unpinned).</string>
 </resources>

@@ -176,6 +176,9 @@ fun AppRoot(viewModel: AppViewModel = hiltViewModel()) {
         CompositionLocalProvider(LocalUiAddonsHost provides uiAddons) {
         // The updater, on the GitHub distribution; on Google Play this is just its content.
         UpdatesHost(toast = toast.second, showSettings = showSettings) {
+        if (settings.privacyMode) {
+            com.labteto.dshmobile.ui.components.SecureContent()
+        }
         Box(Modifier.fillMaxSize().background(DsTheme.colors.bgBase)) {
             // One motion for every top-level change: the new screen settles in from slightly
             // smaller while the old one gets out of the way. Connecting used to cut straight from

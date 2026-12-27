@@ -50,4 +50,7 @@
     <string name="patch_history_identity_dirty_title">Build lokal memiliki perubahan belum di-commit</string>
     <string name="patch_history_identity_dirty_body">APK ini dikompilasi dari working tree lokal yang berubah (dirty) di atas kandidat %1$s. Isi biner dapat berbeda dari catatan kandidat di bawah.</string>
     <string name="patch_history_build_meta">ID Build: %1$s · Distribusi: %2$s</string>
+    <string name="patch_history_identity_candidate_badge">Kandidat cocok (commit belum terverifikasi)</string>
+    <string name="patch_history_identity_candidate_title">Label kandidat cocok: identitas commit belum terverifikasi penuh</string>
+    <string name="patch_history_identity_candidate_body">Versi %1$s (%2$d), distribusi %3$s, dan ID kandidat (%4$s) cocok, tetapi identitas commit penuh belum dapat dibuktikan (commit APK: %5$s, worktree: %6$s, commit manifes belum dikunci).</string>
 </resources>

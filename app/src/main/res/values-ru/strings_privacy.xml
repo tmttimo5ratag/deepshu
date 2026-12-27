@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_settings_title">Приватность и скриншоты</string>
+    <string name="privacy_mode_title">Режим приватности</string>
+    <string name="privacy_mode_hint">Блокирует скриншоты, запись экрана и превью в недавних. Экраны ключей API защищены всегда.</string>
+    <string name="privacy_diag_screenshots_title">Разрешить скриншоты Диагностики</string>
+    <string name="privacy_diag_screenshots_hint">Разрешает снимки окон Диагностики при выключенном режиме приватности. По умолчанию выключено.</string>
+    <string name="privacy_diag_screenshots_overridden_hint">Перекрыто активным режимом приватности: скриншоты Диагностики заблокированы.</string>
+</resources>

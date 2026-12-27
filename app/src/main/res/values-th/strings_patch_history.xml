@@ -50,4 +50,7 @@
     <string name="patch_history_identity_dirty_title">บิลด์ในเครื่องมีการแก้ไขที่ยังไม่คอมมิต</string>
     <string name="patch_history_identity_dirty_body">APK นี้ถูกคอมไพล์จาก working tree ที่ถูกแก้ไข (dirty) เหนือผู้สมัคร %1$s พฤติกรรมจริงอาจต่างจากบันทึกด้านล่าง</string>
     <string name="patch_history_build_meta">รหัสบิลด์: %1$s · รูปแบบ: %2$s</string>
+    <string name="patch_history_identity_candidate_badge">ผู้สมัครตรงกัน (ยังไม่ยืนยันคอมมิต)</string>
+    <string name="patch_history_identity_candidate_title">ป้ายผู้สมัครตรงกัน: ยังไม่ยืนยันคอมมิตครบถ้วน</string>
+    <string name="patch_history_identity_candidate_body">เวอร์ชัน %1$s (%2$d) รุ่น %3$s และรหัสผู้สมัคร (%4$s) ตรงกัน แต่ยังไม่สามารถพิสูจน์คอมมิตฉบับเต็มได้ (คอมมิต APK: %5$s, สถานะ: %6$s)</string>
 </resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_settings_title">رازداری اور اسکرین شاٹس</string>
+    <string name="privacy_mode_title">رازداری موڈ</string>
+    <string name="privacy_mode_hint">ایپ میں اسکرین شاٹس، اسکرین ریکارڈنگ اور حالیہ پیش نظارہ بلاک کرتا ہے۔ API کلید اسکرینیں ہمیشہ محفوظ رہتی ہیں۔</string>
+    <string name="privacy_diag_screenshots_title">تشخیص کے اسکرین شاٹس کی اجازت دیں</string>
+    <string name="privacy_diag_screenshots_hint">رازداری موڈ بند ہونے پر تشخیصی ونڈوز کے اسکرین شاٹس کی اجازت دیتا ہے۔ طے شدہ طور پر بند۔</string>
+    <string name="privacy_diag_screenshots_overridden_hint">رازداری موڈ آن ہونے کی وجہ سے منسوخ: تشخیصی اسکرین شاٹس بلاک رہیں گے۔</string>
+</resources>

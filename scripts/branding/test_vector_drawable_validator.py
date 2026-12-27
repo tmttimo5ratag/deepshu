@@ -75,6 +75,15 @@ class VectorDrawableValidatorTest(unittest.TestCase):
         self.assertTrue(ok, info)
         self.assertGreater(info["path_count"], 0)
 
+    def test_oversize_path_data_fails(self):
+        huge_path = "M0,0 " + ("L1,1 " * 6500) + "Z"
+        self.assertGreaterEqual(len(huge_path), 32000)
+        ok, info = validate_vector_drawable(vector(
+            f'  <path android:fillColor="#FFFFFF" android:pathData="{huge_path}" />'
+        ))
+        self.assertFalse(ok)
+        self.assertIn("STRING_TOO_LARGE", " ".join(info["errors"]))
+
 
 if __name__ == "__main__":
     unittest.main()

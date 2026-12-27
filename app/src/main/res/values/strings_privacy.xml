@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_settings_title">Privacy &amp; Screenshots</string>
+    <string name="privacy_mode_title">Privacy mode</string>
+    <string name="privacy_mode_hint">Blocks screenshots, screen recordings, and Recents previews across the app. API key screens are always protected.</string>
+    <string name="privacy_diag_screenshots_title">Allow Diagnostics screenshots</string>
+    <string name="privacy_diag_screenshots_hint">Lets Android capture Diagnostics windows when Privacy mode is off. Off by default.</string>
+    <string name="privacy_diag_screenshots_overridden_hint">Overridden while Privacy mode is on: Diagnostics screenshots remain blocked.</string>
+</resources>

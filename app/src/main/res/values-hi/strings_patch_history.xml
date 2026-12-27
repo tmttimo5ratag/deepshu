@@ -50,4 +50,7 @@
     <string name="patch_history_identity_dirty_title">स्थानीय बिल्ड में अनकमिटेड बदलाव हैं</string>
     <string name="patch_history_identity_dirty_body">यह APK %1$s उम्मीदवार के ऊपर संशोधित (dirty) वर्किंग ट्री से बनाया गया है। वास्तविक व्यवहार नीचे के नोट्स से भिन्न हो सकता है।</string>
     <string name="patch_history_build_meta">बिल्ड ID: %1$s · वितरण: %2$s</string>
+    <string name="patch_history_identity_candidate_badge">कैंडिडेट मेल (कमिट अपुष्ट)</string>
+    <string name="patch_history_identity_candidate_title">कैंडिडेट लेबल मेल: कमिट पहचान पूर्णतः सत्यापित नहीं</string>
+    <string name="patch_history_identity_candidate_body">संस्करण %1$s (%2$d), %3$s फ़्लेवर और कैंडिडेट आईडी (%4$s) मेल खाते हैं, पर पूर्ण कमिट पहचान सिद्ध नहीं हुई (APK कमिट: %5$s, वर्कट्री: %6$s)।</string>
 </resources>

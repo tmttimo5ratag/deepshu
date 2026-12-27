@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_settings_title">隐私与截图</string>
+    <string name="privacy_mode_title">隐私模式</string>
+    <string name="privacy_mode_hint">阻止应用内的截图、录屏以及最近任务预览。API 密钥页面始终受保护。</string>
+    <string name="privacy_diag_screenshots_title">允许诊断页面截图</string>
+    <string name="privacy_diag_screenshots_hint">关闭隐私模式时允许截取诊断窗口。默认关闭。</string>
+    <string name="privacy_diag_screenshots_overridden_hint">已被隐私模式覆盖：诊断页面截图仍处于阻止状态。</string>
+</resources>
