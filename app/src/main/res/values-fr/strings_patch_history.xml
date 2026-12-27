@@ -6,8 +6,8 @@
     <string name="patch_history_installed_meta">Installée %1$s (%2$d) · %3$s</string>
     <string name="patch_history_offline_badge">Hors ligne · Local</string>
     <string name="patch_history_installed_badge">Installée %1$s (%2$d)</string>
-    <string name="patch_history_not_installed_badge">Non installée</string>
-    <string name="patch_history_current_section">Notes de la version installée</string>
+    <string name="patch_history_not_installed_badge">Pas cette compilation</string>
+    <string name="patch_history_current_section">Notes de la compilation installée</string>
     <string name="patch_history_other_section_notice">Les notes ci-dessous concernent d\'autres versions ou compilations, pas cet APK.</string>
     <string name="patch_history_show_other_versions">Afficher l\'historique d\'autres versions (%1$d)</string>
     <string name="patch_history_hide_other_versions">Masquer l\'historique d\'autres versions (%1$d)</string>
@@ -30,12 +30,24 @@
     <string name="patch_history_stage_pushed">Poussé</string>
     <string name="patch_history_stage_tested">Testé</string>
     <string name="patch_history_stage_released">Publié</string>
-    <string name="patch_history_empty_title">Aucune note locale pour cette version</string>
-    <string name="patch_history_empty_body">Aucune note hors ligne n\'est enregistrée pour la version %1$s (%2$d).</string>
+    <string name="patch_history_empty_title">Aucune note locale pour cette compilation</string>
+    <string name="patch_history_empty_body">Aucune note hors ligne ne correspond à %1$s (%2$d) · %3$s.</string>
     <string name="patch_history_unavailable_title">Notes indisponibles</string>
     <string name="patch_history_unavailable_body">Le fichier local de notes est introuvable dans la version %1$s (%2$d).</string>
     <string name="patch_history_invalid_title">Lecture des notes impossible</string>
     <string name="patch_history_invalid_body">Les données locales de notes sont invalides : %1$s</string>
     <string name="patch_history_github_hint">Lien facultatif vers GitHub Releases public sans envoi de jeton ni d\'identité.</string>
     <string name="patch_history_open_github">Ouvrir GitHub Releases</string>
+    <string name="patch_history_identity_verified">Identité de compilation vérifiée</string>
+    <string name="patch_history_identity_dirty_badge">Compilation locale modifiée (dirty)</string>
+    <string name="patch_history_identity_unavailable_badge">Identité indisponible</string>
+    <string name="patch_history_identity_ambiguous_badge">Identité ambiguë</string>
+    <string name="patch_history_identity_unmatched_badge">Notes non appariées</string>
+    <string name="patch_history_identity_unavailable_title">Identité de compilation indisponible</string>
+    <string name="patch_history_identity_unavailable_body">L\'identité de compilation pour %1$s (%2$d) · %3$s est indisponible. Aucune note n\'est devinée ; consultez l\'historique ci-dessous.</string>
+    <string name="patch_history_identity_ambiguous_title">Identité ambiguë ou conflictuelle</string>
+    <string name="patch_history_identity_ambiguous_body">Plusieurs entrées ou conflits de métadonnées correspondent à %1$s (%2$d) · %3$s. Les autres candidats ne sont pas affichés comme cet APK.</string>
+    <string name="patch_history_identity_dirty_title">Compilation locale avec modifications non validées</string>
+    <string name="patch_history_identity_dirty_body">Cet APK a été compilé depuis une arborescence modifiée (dirty) sur le candidat %1$s. Le binaire peut différer des notes ci-dessous.</string>
+    <string name="patch_history_build_meta">ID de build : %1$s · Variantes : %2$s</string>
 </resources>

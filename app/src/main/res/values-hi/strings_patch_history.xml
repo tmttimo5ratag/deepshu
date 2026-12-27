@@ -6,8 +6,8 @@
     <string name="patch_history_installed_meta">इंस्टॉल %1$s (%2$d) · %3$s</string>
     <string name="patch_history_offline_badge">ऑफ़लाइन · स्थानीय</string>
     <string name="patch_history_installed_badge">इंस्टॉल %1$s (%2$d)</string>
-    <string name="patch_history_not_installed_badge">इंस्टॉल नहीं</string>
-    <string name="patch_history_current_section">इंस्टॉल संस्करण के नोट्स</string>
+    <string name="patch_history_not_installed_badge">यह बिल्ड नहीं</string>
+    <string name="patch_history_current_section">इंस्टॉल बिल्ड के नोट्स</string>
     <string name="patch_history_other_section_notice">नीचे दिए नोट्स अन्य संस्करणों या बिल्ड के हैं, इंस्टॉल APK के नहीं।</string>
     <string name="patch_history_show_other_versions">अन्य संस्करण इतिहास दिखाएँ (%1$d)</string>
     <string name="patch_history_hide_other_versions">अन्य संस्करण इतिहास छिपाएँ (%1$d)</string>
@@ -30,12 +30,24 @@
     <string name="patch_history_stage_pushed">पुश किया गया</string>
     <string name="patch_history_stage_tested">परीक्षित</string>
     <string name="patch_history_stage_released">रिलीज़</string>
-    <string name="patch_history_empty_title">इस संस्करण के लिए स्थानीय नोट्स नहीं</string>
-    <string name="patch_history_empty_body">संस्करण %1$s (%2$d) के लिए कोई ऑफ़लाइन नोट्स दर्ज नहीं हैं।</string>
+    <string name="patch_history_empty_title">इस बिल्ड के लिए स्थानीय नोट्स नहीं</string>
+    <string name="patch_history_empty_body">इंस्टॉल बिल्ड %1$s (%2$d) · %3$s के लिए कोई ऑफ़लाइन नोट्स मेल नहीं खाते।</string>
     <string name="patch_history_unavailable_title">नोट्स उपलब्ध नहीं</string>
     <string name="patch_history_unavailable_body">संस्करण %1$s (%2$d) में स्थानीय नोट्स फ़ाइल नहीं मिली।</string>
     <string name="patch_history_invalid_title">नोट्स पढ़े नहीं जा सके</string>
     <string name="patch_history_invalid_body">स्थानीय नोट्स डेटा अमान्य है: %1$s</string>
     <string name="patch_history_github_hint">सार्वजनिक GitHub रिलीज़ का वैकल्पिक लिंक। कोई टोकन या पहचान नहीं भेजी जाती।</string>
     <string name="patch_history_open_github">GitHub रिलीज़ खोलें</string>
+    <string name="patch_history_identity_verified">बिल्ड पहचान सत्यापित</string>
+    <string name="patch_history_identity_dirty_badge">स्थानीय संशोधित बिल्ड (dirty)</string>
+    <string name="patch_history_identity_unavailable_badge">पहचान उपलब्ध नहीं</string>
+    <string name="patch_history_identity_ambiguous_badge">पहचान अस्पष्ट</string>
+    <string name="patch_history_identity_unmatched_badge">बिल्ड नोट्स मेल नहीं खाए</string>
+    <string name="patch_history_identity_unavailable_title">बिल्ड पहचान उपलब्ध नहीं</string>
+    <string name="patch_history_identity_unavailable_body">%1$s (%2$d) · %3$s की कंपाइल पहचान उपलब्ध नहीं है। अनुमान से नोट्स नहीं दिखाए गए; संदर्भ के लिए नीचे अन्य बिल्ड देखें।</string>
+    <string name="patch_history_identity_ambiguous_title">बिल्ड पहचान अस्पष्ट या परस्पर विरोधी</string>
+    <string name="patch_history_identity_ambiguous_body">%1$s (%2$d) · %3$s के लिए एकाधिक प्रविष्टियाँ या मेटाडेटा टकराव मिला। अन्य उम्मीदवारों के नोट्स इस APK के रूप में नहीं दिखाए गए।</string>
+    <string name="patch_history_identity_dirty_title">स्थानीय बिल्ड में अनकमिटेड बदलाव हैं</string>
+    <string name="patch_history_identity_dirty_body">यह APK %1$s उम्मीदवार के ऊपर संशोधित (dirty) वर्किंग ट्री से बनाया गया है। वास्तविक व्यवहार नीचे के नोट्स से भिन्न हो सकता है।</string>
+    <string name="patch_history_build_meta">बिल्ड ID: %1$s · वितरण: %2$s</string>
 </resources>

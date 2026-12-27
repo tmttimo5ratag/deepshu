@@ -15,7 +15,9 @@ plugins {
  * upgrade at all. The code is derived from the name so it rises with semver on its own; the
  * fallback is what a local `assembleGithubRelease` (or `assemblePlayRelease`) builds.
  */
-val dshVersionName: String = System.getenv("DSH_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "0.25.0"
+val dshDefaultVersionName = "0.25.0"
+
+val dshVersionName: String = System.getenv("DSH_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: dshDefaultVersionName
 
 val dshVersionCode: Int = dshVersionName
     .substringBefore('-')
@@ -29,6 +31,34 @@ val dshVersionCode: Int = dshVersionName
     }
     .coerceAtLeast(1)
 
+fun gitMetadataOutput(vararg args: String): String? = runCatching {
+    val exec = providers.exec {
+        commandLine("git", *args)
+        workingDir = rootProject.projectDir
+        isIgnoreExitValue = true
+    }
+    if (exec.result.get().exitValue == 0) exec.standardOutput.asText.get().trim() else null
+}.getOrNull()
+
+val gitSha40Regex = Regex("^[0-9a-f]{40}$")
+val dshDefaultBuildCandidateId = "deepshu-0.25.0-integrated-f01-f04-patch-history"
+val dshBuildCandidateId: String = System.getenv("DSH_BUILD_CANDIDATE_ID")?.trim()
+    ?: (findProperty("dshBuildCandidateId") as? String)?.trim()
+    ?: if (dshVersionName == dshDefaultVersionName) dshDefaultBuildCandidateId else ""
+
+val dshGitCommit: String = System.getenv("DSH_GIT_COMMIT")?.trim()?.lowercase()
+    ?.takeIf { gitSha40Regex.matches(it) }
+    ?: gitMetadataOutput("rev-parse", "HEAD")?.lowercase()?.takeIf { gitSha40Regex.matches(it) }
+    ?: ""
+
+val dshGitWorktreeState: String = System.getenv("DSH_GIT_WORKTREE_STATE")?.trim()?.lowercase()
+    ?.takeIf { it in setOf("clean", "dirty", "unknown") }
+    ?: gitMetadataOutput("status", "--porcelain")?.let { if (it.isEmpty()) "clean" else "dirty" }
+    ?: "unknown"
+
+fun escapeBuildConfigString(value: String): String =
+    value.replace("\\", "\\\\").replace("\"", "\\\"")
+
 android {
     namespace = "com.labteto.dshmobile"
     compileSdk = 35
@@ -39,6 +69,9 @@ android {
         targetSdk = 35
         versionCode = dshVersionCode
         versionName = dshVersionName
+        buildConfigField("String", "BUILD_CANDIDATE_ID", "\"${escapeBuildConfigString(dshBuildCandidateId)}\"")
+        buildConfigField("String", "GIT_COMMIT", "\"${escapeBuildConfigString(dshGitCommit)}\"")
+        buildConfigField("String", "GIT_WORKTREE_STATE", "\"${escapeBuildConfigString(dshGitWorktreeState)}\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
     }

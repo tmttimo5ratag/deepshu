@@ -141,7 +141,12 @@ class HarnessProcess private constructor(
          * @param model a scriptable model server to point the harness at, or null to leave it with
          *   a fake key and no base URL — enough to boot and serve, but not to run a turn.
          */
-        fun start(model: MockModel? = null, patch: String? = null, tls: Boolean = false): HarnessProcess {
+        fun start(
+            model: MockModel? = null,
+            patch: String? = null,
+            tls: Boolean = false,
+            extraEnv: Map<String, String> = emptyMap(),
+        ): HarnessProcess {
             val root = requireNotNull(checkout()) { "no harness checkout; call available() first" }
             val node = requireNotNull(node()) { "node is not on PATH" }
             val port = freePort()
@@ -196,6 +201,7 @@ class HarnessProcess private constructor(
                 put("TSX_TSCONFIG_PATH", File(root, "tsconfig.json").absolutePath)
                 put("DEEPSEEK_API_KEY", model?.apiKey ?: "conformance-no-model")
                 if (model != null) put("DEEPSEEK_BASE_URL", model.baseUrl)
+                putAll(extraEnv)
             }
 
             val process = builder.start()

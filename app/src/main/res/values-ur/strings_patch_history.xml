@@ -6,8 +6,8 @@
     <string name="patch_history_installed_meta">انسٹال %1$s (%2$d) · %3$s</string>
     <string name="patch_history_offline_badge">آف لائن · مقامی</string>
     <string name="patch_history_installed_badge">انسٹال %1$s (%2$d)</string>
-    <string name="patch_history_not_installed_badge">انسٹال نہیں</string>
-    <string name="patch_history_current_section">انسٹال ورژن کے نوٹس</string>
+    <string name="patch_history_not_installed_badge">یہ بلڈ نہیں</string>
+    <string name="patch_history_current_section">انسٹال بلڈ کے نوٹس</string>
     <string name="patch_history_other_section_notice">نیچے دیے گئے نوٹس دوسرے ورژنز یا بلڈز کے ہیں، اس APK کے نہیں۔</string>
     <string name="patch_history_show_other_versions">دیگر ورژنز کی تاریخ دکھائیں (%1$d)</string>
     <string name="patch_history_hide_other_versions">دیگر ورژنز کی تاریخ چھپائیں (%1$d)</string>
@@ -30,12 +30,24 @@
     <string name="patch_history_stage_pushed">پش کیا گیا</string>
     <string name="patch_history_stage_tested">ٹیسٹ شدہ</string>
     <string name="patch_history_stage_released">جاری شدہ</string>
-    <string name="patch_history_empty_title">اس ورژن کے لیے مقامی نوٹس نہیں</string>
-    <string name="patch_history_empty_body">ورژن %1$s (%2$d) کے لیے آف لائن نوٹس موجود نہیں ہیں۔</string>
+    <string name="patch_history_empty_title">اس بلڈ کے لیے مقامی نوٹس نہیں</string>
+    <string name="patch_history_empty_body">انسٹال بلڈ %1$s (%2$d) · %3$s کے لیے کوئی آف لائن نوٹس مماثل نہیں ہیں۔</string>
     <string name="patch_history_unavailable_title">نوٹس دستیاب نہیں</string>
     <string name="patch_history_unavailable_body">ورژن %1$s (%2$d) میں مقامی نوٹس فائل نہیں ملی۔</string>
     <string name="patch_history_invalid_title">نوٹس نہیں پڑھے جا سکے</string>
     <string name="patch_history_invalid_body">مقامی نوٹس ڈیٹا درست نہیں: %1$s</string>
     <string name="patch_history_github_hint">عوامی GitHub ریلیزز کا اختیاری لنک بغیر کسی ٹوکن یا شناخت کے۔</string>
     <string name="patch_history_open_github">GitHub Releases کھولیں</string>
+    <string name="patch_history_identity_verified">بلڈ کی شناخت تصدیق شدہ</string>
+    <string name="patch_history_identity_dirty_badge">مقامی تبدیل شدہ بلڈ (dirty)</string>
+    <string name="patch_history_identity_unavailable_badge">شناخت دستیاب نہیں</string>
+    <string name="patch_history_identity_ambiguous_badge">مبہم شناخت</string>
+    <string name="patch_history_identity_unmatched_badge">بلڈ نوٹس غیر مماثل</string>
+    <string name="patch_history_identity_unavailable_title">بلڈ کی شناخت دستیاب نہیں</string>
+    <string name="patch_history_identity_unavailable_body">%1$s (%2$d) · %3$s کے لیے کمپائل شناخت دستیاب نہیں ہے۔ اندازے سے نوٹس نہیں دکھائے گئے؛ حوالہ کے لیے نیچے تاریخ دیکھیں۔</string>
+    <string name="patch_history_identity_ambiguous_title">بلڈ کی شناخت مبہم یا متصادم ہے</string>
+    <string name="patch_history_identity_ambiguous_body">%1$s (%2$d) · %3$s کے لیے متعدد اندراجات یا میٹا ڈیٹا تصادم ملا۔ دیگر امیدواروں کے نوٹس اس APK کے طور پر نہیں دکھائے گئے۔</string>
+    <string name="patch_history_identity_dirty_title">مقامی بلڈ میں غیر کمٹ شدہ تبدیلیاں ہیں</string>
+    <string name="patch_history_identity_dirty_body">یہ APK امیدوار %1$s پر تبدیل شدہ (dirty) ورکنگ ٹری سے بنایا گیا ہے۔ اصل رویہ نیچے دیے گئے نوٹس سے مختلف ہو سکتا ہے۔</string>
+    <string name="patch_history_build_meta">بلڈ آئی ڈی: %1$s · تقسیم: %2$s</string>
 </resources>

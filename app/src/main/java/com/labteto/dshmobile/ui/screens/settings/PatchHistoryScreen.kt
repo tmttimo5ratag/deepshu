@@ -71,9 +71,14 @@ private fun readPatchHistoryAsset(context: Context): String? = try {
 @Composable
 fun PatchHistoryDialog(
     onDismiss: () -> Unit,
-    installedVersionName: String = BuildConfig.VERSION_NAME,
-    installedVersionCode: Int = BuildConfig.VERSION_CODE,
-    distribution: String = BuildConfig.DISTRIBUTION,
+    installedIdentity: InstalledBuildIdentity = InstalledBuildIdentity(
+        versionName = BuildConfig.VERSION_NAME,
+        versionCode = BuildConfig.VERSION_CODE,
+        distribution = BuildConfig.DISTRIBUTION,
+        buildId = BuildConfig.BUILD_CANDIDATE_ID,
+        gitCommit = BuildConfig.GIT_COMMIT,
+        worktreeState = BuildConfig.GIT_WORKTREE_STATE,
+    ),
     rawJsonOverride: String? = null,
 ) {
     val context = LocalContext.current
@@ -82,9 +87,9 @@ fun PatchHistoryDialog(
     val languageTag = configuration.locales.get(0)?.toLanguageTag() ?: "in"
     val colors = DsTheme.colors
 
-    val state = remember(rawJsonOverride, installedVersionName, installedVersionCode) {
+    val state = remember(rawJsonOverride, installedIdentity) {
         val raw = rawJsonOverride ?: readPatchHistoryAsset(context)
-        PatchHistoryParser.loadFromJson(raw, installedVersionName, installedVersionCode)
+        PatchHistoryParser.loadFromJson(raw, installedIdentity)
     }
 
     var showOtherVersions by rememberSaveable { mutableStateOf(false) }
@@ -94,9 +99,9 @@ fun PatchHistoryDialog(
             title = stringResource(R.string.patch_history_title),
             subtitle = stringResource(
                 R.string.patch_history_installed_meta,
-                installedVersionName,
-                installedVersionCode,
-                distribution,
+                installedIdentity.versionName,
+                installedIdentity.versionCode,
+                installedIdentity.distribution,
             ),
             trailing = {
                 DsIconButton(
@@ -122,11 +127,50 @@ fun PatchHistoryDialog(
                     DsPill(
                         text = stringResource(
                             R.string.patch_history_installed_badge,
-                            installedVersionName,
-                            installedVersionCode,
+                            installedIdentity.versionName,
+                            installedIdentity.versionCode,
                         ),
                         selected = true,
                     )
+                    if (installedIdentity.buildId.isNotBlank()) {
+                        DsPill(text = installedIdentity.buildId)
+                    }
+                    if (installedIdentity.gitCommit.isNotBlank()) {
+                        val isDirty = installedIdentity.worktreeState.equals(
+                            InstalledBuildIdentity.WORKTREE_DIRTY,
+                            ignoreCase = true,
+                        )
+                        val commitLabel = if (isDirty) {
+                            "${installedIdentity.gitCommit.take(7)}-dirty"
+                        } else {
+                            installedIdentity.gitCommit.take(7)
+                        }
+                        DsPill(text = commitLabel, warn = isDirty)
+                    }
+                    if (state is PatchHistoryLoadState.Loaded) {
+                        when (state.identityStatus) {
+                            PatchHistoryIdentityStatus.VERIFIED -> DsPill(
+                                text = stringResource(R.string.patch_history_identity_verified),
+                                selected = true,
+                            )
+                            PatchHistoryIdentityStatus.MODIFIED_WORKTREE -> DsPill(
+                                text = stringResource(R.string.patch_history_identity_dirty_badge),
+                                warn = true,
+                            )
+                            PatchHistoryIdentityStatus.UNAVAILABLE -> DsPill(
+                                text = stringResource(R.string.patch_history_identity_unavailable_badge),
+                                warn = true,
+                            )
+                            PatchHistoryIdentityStatus.AMBIGUOUS -> DsPill(
+                                text = stringResource(R.string.patch_history_identity_ambiguous_badge),
+                                warn = true,
+                            )
+                            PatchHistoryIdentityStatus.NO_MATCH -> DsPill(
+                                text = stringResource(R.string.patch_history_identity_unmatched_badge),
+                                warn = true,
+                            )
+                        }
+                    }
                 }
             }
 
@@ -136,8 +180,8 @@ fun PatchHistoryDialog(
                         title = stringResource(R.string.patch_history_unavailable_title),
                         body = stringResource(
                             R.string.patch_history_unavailable_body,
-                            installedVersionName,
-                            installedVersionCode,
+                            installedIdentity.versionName,
+                            installedIdentity.versionCode,
                         ),
                     )
                 }
@@ -158,24 +202,72 @@ fun PatchHistoryDialog(
                         )
                     }
 
-                    if (state.currentEntries.isEmpty()) {
-                        item {
+                    when (state.identityStatus) {
+                        PatchHistoryIdentityStatus.UNAVAILABLE -> item {
+                            StatusMessageCard(
+                                title = stringResource(R.string.patch_history_identity_unavailable_title),
+                                body = stringResource(
+                                    R.string.patch_history_identity_unavailable_body,
+                                    state.installedVersionName,
+                                    state.installedVersionCode,
+                                    state.installedIdentity.distribution,
+                                ),
+                            )
+                        }
+
+                        PatchHistoryIdentityStatus.AMBIGUOUS -> item {
+                            StatusMessageCard(
+                                title = stringResource(R.string.patch_history_identity_ambiguous_title),
+                                body = stringResource(
+                                    R.string.patch_history_identity_ambiguous_body,
+                                    state.installedVersionName,
+                                    state.installedVersionCode,
+                                    state.installedIdentity.distribution,
+                                ),
+                            )
+                        }
+
+                        PatchHistoryIdentityStatus.NO_MATCH -> item {
                             StatusMessageCard(
                                 title = stringResource(R.string.patch_history_empty_title),
                                 body = stringResource(
                                     R.string.patch_history_empty_body,
                                     state.installedVersionName,
                                     state.installedVersionCode,
+                                    state.installedIdentity.distribution,
                                 ),
                             )
                         }
-                    } else {
-                        items(state.currentEntries, key = { it.id }) { entry ->
-                            PatchHistoryEntryCard(
-                                entry = entry,
-                                languageTag = languageTag,
-                                isInstalledVersion = true,
-                            )
+
+                        PatchHistoryIdentityStatus.MODIFIED_WORKTREE -> {
+                            item {
+                                StatusMessageCard(
+                                    title = stringResource(R.string.patch_history_identity_dirty_title),
+                                    body = stringResource(
+                                        R.string.patch_history_identity_dirty_body,
+                                        state.installedIdentity.buildId.ifBlank { state.installedVersionName },
+                                    ),
+                                )
+                            }
+                            items(state.currentEntries, key = { it.id }) { entry ->
+                                PatchHistoryEntryCard(
+                                    entry = entry,
+                                    languageTag = languageTag,
+                                    isInstalledBuild = true,
+                                    isModifiedWorktree = true,
+                                )
+                            }
+                        }
+
+                        PatchHistoryIdentityStatus.VERIFIED -> {
+                            items(state.currentEntries, key = { it.id }) { entry ->
+                                PatchHistoryEntryCard(
+                                    entry = entry,
+                                    languageTag = languageTag,
+                                    isInstalledBuild = true,
+                                    isModifiedWorktree = false,
+                                )
+                            }
                         }
                     }
 
@@ -208,7 +300,8 @@ fun PatchHistoryDialog(
                                 PatchHistoryEntryCard(
                                     entry = entry,
                                     languageTag = languageTag,
-                                    isInstalledVersion = false,
+                                    isInstalledBuild = false,
+                                    isModifiedWorktree = false,
                                 )
                             }
                         }
@@ -264,7 +357,8 @@ private fun StatusMessageCard(title: String, body: String) {
 private fun PatchHistoryEntryCard(
     entry: PatchHistoryEntry,
     languageTag: String,
-    isInstalledVersion: Boolean,
+    isInstalledBuild: Boolean,
+    isModifiedWorktree: Boolean,
 ) {
     val colors = DsTheme.colors
     val parsedStatus = PatchHistoryStatus.fromWire(entry.status)
@@ -288,9 +382,14 @@ private fun PatchHistoryEntryCard(
                 warn = parsedStatus?.isWarning != false,
             )
             DsPill(text = stageLabel(entry.stage))
-            if (!isInstalledVersion) {
+            if (!isInstalledBuild) {
                 DsPill(
                     text = stringResource(R.string.patch_history_not_installed_badge),
+                    warn = true,
+                )
+            } else if (isModifiedWorktree) {
+                DsPill(
+                    text = stringResource(R.string.patch_history_identity_dirty_badge),
                     warn = true,
                 )
             }
@@ -309,6 +408,17 @@ private fun PatchHistoryEntryCard(
             ).joinToString(" · ")
             if (meta.isNotEmpty()) {
                 Text(text = meta, style = DsType.small13, color = colors.labelTertiary)
+            }
+            if (entry.buildId.isNotBlank() || entry.distributions.isNotEmpty()) {
+                Text(
+                    text = stringResource(
+                        R.string.patch_history_build_meta,
+                        entry.buildId.ifBlank { "-" },
+                        entry.distributions.joinToString(", ").ifBlank { "-" },
+                    ),
+                    style = DsType.small13,
+                    color = colors.labelTertiary,
+                )
             }
         }
 

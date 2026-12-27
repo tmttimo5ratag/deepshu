@@ -6,8 +6,8 @@
     <string name="patch_history_installed_meta">المثبت %1$s (%2$d) · %3$s</string>
     <string name="patch_history_offline_badge">دون اتصال · محلي</string>
     <string name="patch_history_installed_badge">المثبت %1$s (%2$d)</string>
-    <string name="patch_history_not_installed_badge">غير مثبت</string>
-    <string name="patch_history_current_section">ملاحظات الإصدار المثبت</string>
+    <string name="patch_history_not_installed_badge">ليس هذا البناء</string>
+    <string name="patch_history_current_section">ملاحظات البناء المثبت</string>
     <string name="patch_history_other_section_notice">الملاحظات أدناه تخص إصدارات أو نسخ بناء أخرى، وليست للحزمة المثبتة.</string>
     <string name="patch_history_show_other_versions">إظهار سجل الإصدارات الأخرى (%1$d)</string>
     <string name="patch_history_hide_other_versions">إخفاء سجل الإصدارات الأخرى (%1$d)</string>
@@ -30,12 +30,24 @@
     <string name="patch_history_stage_pushed">مرفوع</string>
     <string name="patch_history_stage_tested">مُختبر</string>
     <string name="patch_history_stage_released">منشور</string>
-    <string name="patch_history_empty_title">لا توجد ملاحظات محلية لهذا الإصدار</string>
-    <string name="patch_history_empty_body">لا توجد ملاحظات إصدار محلية للإصدار %1$s (%2$d).</string>
+    <string name="patch_history_empty_title">لا توجد ملاحظات محلية لهذا البناء</string>
+    <string name="patch_history_empty_body">لا توجد ملاحظات إصدار محلية تطابق البناء %1$s (%2$d) · %3$s.</string>
     <string name="patch_history_unavailable_title">الملاحظات غير متاحة</string>
     <string name="patch_history_unavailable_body">ملف الملاحظات المحلي غير موجود في الإصدار %1$s (%2$d).</string>
     <string name="patch_history_invalid_title">تعذرت قراءة الملاحظات</string>
     <string name="patch_history_invalid_body">بيانات الملاحظات المحلية غير صالحة: %1$s</string>
     <string name="patch_history_github_hint">رابط اختياري لإصدارات GitHub العامة دون إرسال أي رمز أو هوية.</string>
     <string name="patch_history_open_github">فتح إصدارات GitHub</string>
+    <string name="patch_history_identity_verified">تم التحقق من هوية البناء</string>
+    <string name="patch_history_identity_dirty_badge">بناء محلي معدَّل (dirty)</string>
+    <string name="patch_history_identity_unavailable_badge">الهوية غير متاحة</string>
+    <string name="patch_history_identity_ambiguous_badge">هوية ملتبسة</string>
+    <string name="patch_history_identity_unmatched_badge">الملاحظات غير مطابقة</string>
+    <string name="patch_history_identity_unavailable_title">هوية البناء غير متاحة</string>
+    <string name="patch_history_identity_unavailable_body">هوية البناء وقت الترجمة لـ %1$s (%2$d) · %3$s غير متاحة. لن يتم التخمين؛ راجع سجل البناءات الأخرى أدناه.</string>
+    <string name="patch_history_identity_ambiguous_title">هوية البناء ملتبسة أو متعارضة</string>
+    <string name="patch_history_identity_ambiguous_body">تم العثور على أكثر من إدخال أو تعارض بيانات لـ %1$s (%2$d) · %3$s. لا تُعرض ملاحظات المرشحين الآخرين كهذا APK المثبت.</string>
+    <string name="patch_history_identity_dirty_title">البناء المحلي يحتوي على تغييرات غير ملتزمة</string>
+    <string name="patch_history_identity_dirty_body">تم بناء هذا APK من شجرة عمل معدلة (dirty) فوق المرشح %1$s. قد يختلف المحتوى الفعلي عن الملاحظات أدناه.</string>
+    <string name="patch_history_build_meta">معرف البناء: %1$s · التوزيعات: %2$s</string>
 </resources>

@@ -6,8 +6,8 @@
     <string name="patch_history_installed_meta">ইনস্টল করা %1$s (%2$d) · %3$s</string>
     <string name="patch_history_offline_badge">অফলাইন · স্থানীয়</string>
     <string name="patch_history_installed_badge">ইনস্টল করা %1$s (%2$d)</string>
-    <string name="patch_history_not_installed_badge">ইনস্টল করা নয়</string>
-    <string name="patch_history_current_section">ইনস্টল করা সংস্করণের নোট</string>
+    <string name="patch_history_not_installed_badge">এই বিল্ড নয়</string>
+    <string name="patch_history_current_section">ইনস্টল করা বিল্ডের নোট</string>
     <string name="patch_history_other_section_notice">নিচের নোটগুলো অন্য সংস্করণ বা বিল্ডের, বর্তমান APK-এর নয়।</string>
     <string name="patch_history_show_other_versions">অন্য সংস্করণের ইতিহাস দেখুন (%1$d)</string>
     <string name="patch_history_hide_other_versions">অন্য সংস্করণের ইতিহাস লুকান (%1$d)</string>
@@ -30,12 +30,24 @@
     <string name="patch_history_stage_pushed">পুশ করা</string>
     <string name="patch_history_stage_tested">পরীক্ষিত</string>
     <string name="patch_history_stage_released">প্রকাশিত</string>
-    <string name="patch_history_empty_title">এই সংস্করণের স্থানীয় নোট নেই</string>
-    <string name="patch_history_empty_body">সংস্করণ %1$s (%2$d)-এর জন্য অফলাইন রিলিজ নোট নেই।</string>
+    <string name="patch_history_empty_title">এই বিল্ডের স্থানীয় নোট নেই</string>
+    <string name="patch_history_empty_body">%1$s (%2$d) · %3$s বিল্ডের জন্য কোনো অফলাইন রিলিজ নোট মেলেনি।</string>
     <string name="patch_history_unavailable_title">নোট পাওয়া যায়নি</string>
     <string name="patch_history_unavailable_body">সংস্করণ %1$s (%2$d)-এ স্থানীয় নোট ফাইল পাওয়া যায়নি।</string>
     <string name="patch_history_invalid_title">নোট পড়া যায়নি</string>
     <string name="patch_history_invalid_body">স্থানীয় রিলিজ নোট ডেটা অবৈধ: %1$s</string>
     <string name="patch_history_github_hint">সর্বজনীন GitHub রিলিজের ঐচ্ছিক লিংক। কোনো টোকেন বা পরিচয় পাঠানো হয় না।</string>
     <string name="patch_history_open_github">GitHub রিলিজ খুলুন</string>
+    <string name="patch_history_identity_verified">বিল্ড পরিচয় যাচাইকৃত</string>
+    <string name="patch_history_identity_dirty_badge">পরিবর্তিত স্থানীয় বিল্ড (dirty)</string>
+    <string name="patch_history_identity_unavailable_badge">পরিচয় উপলব্ধ নয়</string>
+    <string name="patch_history_identity_ambiguous_badge">পরিচয় অস্পষ্ট</string>
+    <string name="patch_history_identity_unmatched_badge">বিল্ড নোট মেলেনি</string>
+    <string name="patch_history_identity_unavailable_title">বিল্ড পরিচয় উপলব্ধ নয়</string>
+    <string name="patch_history_identity_unavailable_body">%1$s (%2$d) · %3$s বিল্ডের কম্পাইল-টাইম পরিচয় পাওয়া যায়নি। অনুমান করে নোট দেখানো হয়নি; নিচে অন্যান্য বিল্ড দেখুন।</string>
+    <string name="patch_history_identity_ambiguous_title">বিল্ড পরিচয় অস্পষ্ট বা দ্বন্দ্বপূর্ণ</string>
+    <string name="patch_history_identity_ambiguous_body">%1$s (%2$d) · %3$s-এর জন্য একাধিক এন্ট্রি বা মেটাডেটা দ্বন্দ্ব পাওয়া গেছে। অন্য প্রার্থীর নোট এই APK হিসেবে দেখানো হয়নি।</string>
+    <string name="patch_history_identity_dirty_title">স্থানীয় বিল্ডে আনকমিটেড পরিবর্তন রয়েছে</string>
+    <string name="patch_history_identity_dirty_body">এই APK %1$s প্রার্থীর ওপর পরিবর্তিত (dirty) ওয়ার্কিং ট্রি থেকে তৈরি। প্রকৃত আচরণ নিচের নোটের চেয়ে ভিন্ন হতে পারে।</string>
+    <string name="patch_history_build_meta">বিল্ড আইডি: %1$s · ফ্লেভার: %2$s</string>
 </resources>

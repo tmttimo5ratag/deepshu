@@ -6,20 +6,100 @@
   "releasesUrl": "https://github.com/tmttimo5ratag/deepshu/releases",
   "entries": [
     {
+      "id": "deepshu-0.25.0-integrated-f01-f04-patch-history",
+      "component": "deepshu-apk",
+      "version": "0.25.0",
+      "versionCode": 2500,
+      "buildId": "deepshu-0.25.0-integrated-f01-f04-patch-history",
+      "distributions": [
+        "github",
+        "play"
+      ],
+      "commitSha": "",
+      "candidateLabel": "feat/integrate-f01-f04-patch-history-build-id",
+      "date": "2026-12-26",
+      "status": "QA",
+      "stage": "pushed",
+      "summary": "Menyatukan perbaikan diagnostik F-01–F-04 dengan fitur offline \"Yang Baru\" serta memperbaiki pencocokan identitas build agar catatan kandidat lain tidak pernah diklaim sebagai APK yang terpasang.",
+      "summaryEn": "Integrates Android diagnostics fixes F-01–F-04 with the offline \"What's New\" screen and enforces build-identity matching so notes from other candidates are never shown as the installed APK.",
+      "added": [
+        "Identitas build kompilasi pada BuildConfig (VERSION_NAME, VERSION_CODE, DISTRIBUTION, BUILD_CANDIDATE_ID, GIT_COMMIT, GIT_WORKTREE_STATE) tanpa self-reference hash APK.",
+        "Keadaan jujur saat identitas build tidak tersedia (UNAVAILABLE), ambigu/berkonflik (AMBIGUOUS), atau berasal dari working tree lokal yang berubah (MODIFIED_WORKTREE).",
+        "Layar \"Yang Baru\" offline di Pengaturan > Tentang dengan dukungan 12 bahasa dan pemisahan tegas antara build terpasang vs riwayat build/kandidat lain."
+      ],
+      "fixed": [
+        "F-01 [HIGH]: Membaca endpointStates dari host/diagnosticCapabilities untuk membedakan disabled, unavailable, error, dan unsupported tanpa menyembunyikan status di balik banner endpoints: [].",
+        "F-02 [HIGH]: Memetakan kode RPC remote-access/denied ke DiagnosticErrorKind.ACCESS_DENIED tanpa membocorkan error.message.",
+        "F-03 [MEDIUM]: Memeriksa state dan reason per-endpoint dengan allowlist pesan aman Bahasa Indonesia (termasuk benchmark-pairs-invalid) serta menangani state drift secara jujur.",
+        "F-04 [MEDIUM]: Membaca flag terstruktur stale dan ageSeconds tanpa duplikasi label (stale).",
+        "Identitas Build \"Yang Baru\": Memperbaiki PatchHistoryParser agar entri dengan versionName 0.25.0 dan versionCode 2500 dari kandidat berbeda dipisahkan ke Riwayat build lain."
+      ],
+      "changed": [
+        "Label kartu non-terpasang diperjelas menjadi \"Bukan build terpasang\" dan tiap kartu menampilkan buildId serta distribusi targetnya.",
+        "Validator tools/patch-history/validate_patch_history.py kini memeriksa keunikan buildId, distributions, kesesuaian dengan app/build.gradle.kts, dan konsistensi status/stage."
+      ],
+      "impact": "Panel diagnostik Server membedakan kondisi host secara akurat, sementara layar \"Yang Baru\" hanya menampilkan catatan yang benar-benar cocok dengan identitas build APK terpasang.",
+      "knownIssues": [
+        "F-05 [LOW]: Field informatif isWorker/role, spanCount/eventCount/status, dan monitoringOnly belum ditampilkan pada kartu Server.",
+        "Divergensi origin/fork/dev: commit 0d96a4e (pembuangan draf diagnostik batal), a99666b, dan 61092f4 belum digabungkan ke kandidat integrasi ini.",
+        "Baseline instrumentation run 52004478428 pada SHA 5437a06c GAGAL (13/291) akibat ANR dialog sistem com.android.launcher3 sebelum tes dimulai; DiagnosticsSheetTest 5/5 lulus.",
+        "C08 visual emulator lokal tidak tersedia dan QA perangkat fisik belum dijalankan (NOT VERIFIED / NOT RUN)."
+      ],
+      "tests": {
+        "passed": [
+          "tools/patch-history unittest (11/11) & validate_patch_history.py --check-gradle --check-changelog",
+          ":app:testGithubDebugUnitTest & :app:testPlayDebugUnitTest (DiagnosticsDashboardTest 34/34, PatchHistoryModelTest 12/12, PatchHistoryStringsTest 2/2)",
+          ":app:lintGithubDebug & :app:lintPlayDebug",
+          ":app:compileGithubDebugAndroidTestKotlin & :app:compilePlayDebugAndroidTestKotlin",
+          ":conformance:test E2E terisolasi (:core <-> live dsh web: DiagnosticsConformanceTest 2/2 + EndpointCatalogueConformanceTest 2/2)"
+        ],
+        "failed": [],
+        "notRun": [
+          "QA perangkat fisik untuk kandidat integrasi feat/integrate-f01-f04-patch-history-build-id."
+        ],
+        "blocked": [
+          "Emulator dan pengujian UI APK lokal di VM devbox terblokir tanpa /dev/kvm, AVD, atau perangkat ADB (pengujian instrumentation UI mengandalkan runner CI Android)."
+        ]
+      },
+      "evidence": {
+        "branch": "feat/integrate-f01-f04-patch-history-build-id",
+        "baseCommit": "9a19223fb6cb6597b1631107d158ef410cb7da6b",
+        "commits": [
+          "9a19223fb6cb6597b1631107d158ef410cb7da6b",
+          "5437a06ceb61598b58070255159f69cc394752df"
+        ],
+        "ciRuns": [],
+        "issues": [
+          "F-01",
+          "F-02",
+          "F-03",
+          "F-04",
+          "F-05",
+          "F-10"
+        ],
+        "note": "Kandidat integrasi QA sebelum audit independen Luna. Hash SHA-256 APK final dicatat di luar APK (SHA256SUMS.txt) agar bebas self-reference."
+      },
+      "artifacts": []
+    },
+    {
       "id": "deepshu-0.25.0-patch-history-v1",
       "component": "deepshu-apk",
       "version": "0.25.0",
       "versionCode": 2500,
+      "buildId": "deepshu-0.25.0-patch-history-v1",
+      "distributions": [
+        "github",
+        "play"
+      ],
+      "commitSha": "9a19223fb6cb6597b1631107d158ef410cb7da6b",
       "candidateLabel": "feat/patch-history-release-notes",
       "date": "2026-12-26",
       "status": "QA",
-      "stage": "committed",
-      "summary": "Menambahkan layar lokal \"Yang Baru\" di Pengaturan > Tentang agar pengguna dapat memeriksa catatan perubahan, status rilis, keterbatasan, dan bukti pengujian secara offline.",
-      "summaryEn": "Adds an offline \"What's New\" screen under Settings > About showing version-matched release notes, status, known issues, and test evidence.",
+      "stage": "tested",
+      "summary": "Kandidat awal fitur offline \"Yang Baru\" di Pengaturan > Tentang sebelum integrasi F-01–F-04 dan perbaikan pencocokan identitas build.",
+      "summaryEn": "Initial offline \"What's New\" feature candidate prior to F-01–F-04 integration and build-identity matching fix.",
       "added": [
         "Layar \"Yang Baru\" (offline/lokal) di Pengaturan > Tentang yang menampilkan versi terpasang, status rilis, perubahan, dampak, keterbatasan, dan bukti uji.",
-        "Pemisahan otomatis antara catatan versi terpasang dan riwayat versi lain sehingga catatan versi berbeda tidak pernah ditampilkan seolah sudah terpasang.",
-        "Keadaan kosong dan penanganan error yang jujur bila data catatan tidak tersedia atau rusak.",
         "Kontrak catatan perubahan SHU v1.0, template entri patch, template GitHub Release, dan validator otomatis tools/patch-history/validate_patch_history.py."
       ],
       "fixed": [],
@@ -27,18 +107,16 @@
         "Lokalisasi teks antarmuka \"Yang Baru\" ditambahkan dalam file strings_patch_history.xml untuk seluruh 12 bahasa aplikasi tanpa menghapus dukungan bahasa yang ada.",
         "Branding DeepSHU v1.1 (paus putih, rantai putus, gembok merah, splash, teks DSHU), package ID com.deepshu.mobile, panel diagnostik, dan FLAG_SECURE dipertahankan utuh."
       ],
-      "impact": "Pengguna dan penguji QA dapat membaca perubahan serta keterbatasan versi APK yang terpasang langsung dari aplikasi tanpa koneksi internet dan tanpa mengirim token atau identitas.",
+      "impact": "Menyediakan dasar fitur catatan perubahan offline SHU v1.0; digantikan oleh kandidat integrasi setelah temuan identitas build.",
       "knownIssues": [
-        "F-01 [HIGH]: Panel diagnostik Android belum membaca field endpointStates dari host/diagnosticCapabilities sehingga status disabled/unavailable/error masih ditampilkan sebagai Unsupported.",
-        "F-02 [HIGH]: classifyRpcError() belum memetakan kode remote-access/denied ke ACCESS_DENIED.",
-        "F-03 [MEDIUM]: Panel diagnostik belum membedakan state dan reason per-endpoint saat daftar field kosong.",
-        "F-04 [MEDIUM]: Flag terstruktur stale dan ageSeconds belum dibaca langsung selain sufiks teks (stale).",
-        "F-05 [LOW]: Field informatif isWorker/role, spanCount/eventCount/status, dan monitoringOnly belum ditampilkan di kartu server.",
-        "Perbedaan branch: commit 0d96a4e (pembuangan draf diagnostik yang dibatalkan) berada pada origin/fork/dev dan belum digabungkan ke basis feat/android-diagnostics-branding-v1.1.",
-        "C08 visual emulator dan QA perangkat fisik untuk kandidat ini belum diterima (NOT VERIFIED)."
+        "Identitas build: pencocokan hanya memakai versionName + versionCode sehingga 3 kandidat 0.25.0 (2500) ikut masuk ke currentEntries (diperbaiki pada kandidat integrasi).",
+        "F-01 s.d. F-04 masih terbuka pada snapshot kandidat ini."
       ],
       "tests": {
-        "passed": [],
+        "passed": [
+          "fork-build run 52004378093 (9a19223f): 4680 unit test (0 gagal), lint githubDebug/playDebug, 2 APK.",
+          "patch-history-check run 52004378124 (9a19223f): SUCCESS."
+        ],
         "failed": [],
         "notRun": [
           "QA perangkat fisik untuk kandidat feat/patch-history-release-notes."
@@ -51,9 +129,13 @@
         "branch": "feat/patch-history-release-notes",
         "baseCommit": "6fe0f63d7c7c25d84562c0a429df53d5a22fb0f1",
         "commits": [
-          "6fe0f63d7c7c25d84562c0a429df53d5a22fb0f1"
+          "92e4497",
+          "9a19223fb6cb6597b1631107d158ef410cb7da6b"
         ],
-        "ciRuns": [],
+        "ciRuns": [
+          "52004378093",
+          "52004378124"
+        ],
         "issues": [
           "F-01",
           "F-02",
@@ -62,15 +144,31 @@
           "F-05",
           "F-10"
         ],
-        "note": "Kandidat ini belum dirilis dan belum di-merge. Hash SHA-256 APK final tidak ditulis di dalam file ini untuk menghindari self-reference."
+        "note": "Kandidat historis sebelum integrasi F-01–F-04 dan perbaikan buildId."
       },
-      "artifacts": []
+      "artifacts": [
+        {
+          "name": "app-github-debug.apk",
+          "target": "com.deepshu.mobile.debug (githubDebug)",
+          "sha256": "3b4708b773d7af8a74c6373f9fdfeffbfee497d1ed4209eb080f171a0643ef80"
+        },
+        {
+          "name": "app-github-release-unsigned.apk",
+          "target": "com.deepshu.mobile (githubRelease unsigned)",
+          "sha256": "1e0104aa4c03f6c6508fc508fcaaec2178bc81fa6834ba046c4970d7b7cc83cf"
+        }
+      ]
     },
     {
       "id": "deepshu-0.25.0-branding-v1.1-r2-qa",
       "component": "deepshu-apk",
       "version": "0.25.0",
       "versionCode": 2500,
+      "buildId": "deepshu-0.25.0-branding-v1.1-r2-qa",
+      "distributions": [
+        "github"
+      ],
+      "commitSha": "2d4991b411bbb7fe1efa19ce167e2135381774c2",
       "candidateLabel": "branding-v1.1-r2-qa-2d4991b",
       "date": "2026-12-26",
       "status": "QA",
@@ -125,6 +223,11 @@
       "component": "deepshu-apk",
       "version": "0.25.0",
       "versionCode": 2500,
+      "buildId": "deepshu-0.25.0-g7-acceptance-cdbbb63a",
+      "distributions": [
+        "github"
+      ],
+      "commitSha": "cdbbb63a1efb3522a1854b06e104e43bcb955677",
       "candidateLabel": "g7-acceptance-cdbbb63a",
       "date": "2026-12-24",
       "status": "PARTIAL",
